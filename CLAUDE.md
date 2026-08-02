@@ -9,7 +9,7 @@ Goal: mod **Ancient Dungeon VR** (ADVR) so it can be played as an **Archipelago*
 ## Start here each session
 1. Read `notes/roadmap.md` for current phase and next step.
 2. Read `notes/open-questions.md` — resolve blockers before designing around them.
-3. Read `notes/advr-modding.md` and `notes/archipelago.md` for the technical reference as needed.
+3. Read `notes/advr-modding.md` and `notes/archipelago.md` for the technical reference as needed; `notes/windows-setup.md` for the dev/test machine checklist.
 4. Append noteworthy findings to `notes/research-log.md` (dated entries); update the other notes files in place (they're living docs, not logs).
 
 No code has been written yet as of 2026-08-01 — project is in the research/scaffolding phase.
