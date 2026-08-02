@@ -1,0 +1,14 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python (Archipelago side, once code starts)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Lua / build artifacts
+*.log
