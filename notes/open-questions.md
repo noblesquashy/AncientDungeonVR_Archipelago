@@ -3,9 +3,8 @@
 ## Architecture-critical
 
 **Does ADVR's embedded Lua sandbox permit sockets or file I/O?**
-If yes: the mod can talk to an AP client process directly (e.g. local WebSocket).
-If no (likely, for a sandboxed game-scripting Lua): need a file-polling bridge instead — a companion process polls a file the mod writes/reads, similar to the `%AppData%` text-file pattern seen in other AP integrations.
-Resolve by: writing a tiny test mod that attempts a socket connection and a file write, see what the sandbox allows. (Step 3 in roadmap.)
+**Update 2026-08-01, now leaning "no":** confirmed the Lua runtime is **MoonSharp**, embedded by the game devs. Read through the full callback list and every modding tutorial (see `advr-modding.md`, `lua-callbacks-reference.md`) — nothing exposes `io.*`, `os.*`, or a socket library; the entire modding surface is mediated through specific bound objects (`pickup`, `player`, `game`, etc). MoonSharp doesn't expose host file/network APIs unless the embedder explicitly binds them, and ADVR's docs never mention doing so (if anything the trend is tightening: "Script class is no longer exposed due to security reasons" per the extension changelog).
+Working conclusion: **plan for the file-polling bridge pattern** (companion process polls a file the mod writes/reads), not a direct in-Lua socket. Still needs a real empirical test — write a tiny mod that tries `io.open(...)` or similar and see if it errors — before fully committing (Step 3 in roadmap), but no longer a coin-flip.
 
 ## Scope-critical
 

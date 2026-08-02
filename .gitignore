@@ -12,3 +12,6 @@ venv/
 
 # Lua / build artifacts
 *.log
+
+# raw saved wiki pages (content extracted into notes/, not needed in repo)
+fandomdownload/
