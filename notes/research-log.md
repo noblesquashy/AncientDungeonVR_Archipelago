@@ -19,3 +19,6 @@
 - Big finding: AP has built-in same-slot coop for "remote-items" games — multiple clients on one slot all get all items, and see each other's checks via `RoomUpdate`. This resolves the multiplayer-scope open question (see `open-questions.md`) — recommend building fully remote-items from the start, which gets ADVR's native co-op mapped onto AP coop for free. Still want a quick user confirm before treating it as locked in.
 - User clarified: currently researching/planning on Mac, but primary dev/test machine will be Windows 11 (that's where SteamVR + ADVR actually run). Updated `CLAUDE.md` and `roadmap.md` to default future setup guidance to Windows.
 - Reordered the roadmap to match the AP FAQ's recommended sequence: client proof-of-concept before the World skeleton (previously had these swapped).
+
+## 2026-08-01 (cont'd) — multiplayer design confirmed
+- User confirmed: build the client fully remote-items from the start, accepting no offline-solo-without-server as a tradeoff. Moved this from "scope-critical open question" to "resolved decision" in `open-questions.md` and updated `roadmap.md` accordingly (dropped the separate "confirm with user" step, added a same-slot-coop test step after solo end-to-end works).
