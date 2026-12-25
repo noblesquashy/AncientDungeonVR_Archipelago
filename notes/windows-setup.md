@@ -12,3 +12,10 @@ Checklist for setting up the primary dev/test machine (Windows 11). Reference on
 7. **Python 3** — installed (3.14, `py` launcher). Used by `tools/deploy_mod.py` now, and by Archipelago World/server work later.
 
 Anything not covered here — full Lua callback list, `mod.modinfo` schema, install path corrections, engine/runtime details — is in `advr-modding.md` and `lua-callbacks-reference.md`.
+
+## MelonLoader (C# mod loader), installed 2026-12-24 for testing
+- **v0.7.5**, installed manually from `MelonLoader.x64.zip` (GitHub releases). Its contents were extracted into the game folder `E:\SteamLibrary\steamapps\common\Ancient Dungeon VR\`, adding `winhttp.dll` (the proxy that boots the loader) and `MelonLoader\`. Requires the .NET 6 runtime, already installed (6.0.36).
+- C# mods (`.dll`) go in `<game>\Mods\`. ArcadeMovement 1.0.1 was tried and removed: it is built for the pre-ea0.1.11 `Assembly-CSharp` and fails.
+- **Our plugin:** `cd plugin/APClient` then `dotnet build -c Release`. It builds `ADVRArchipelago.dll` and copies it to `<game>\Mods\`. Needs the .NET SDK (6.0.428 and 8.0.x are installed). The game must have been launched once with MelonLoader so `MelonLoader\Il2CppAssemblies\` exists. Its log lines start with `[AP]` in `<game>\MelonLoader\Latest.log`.
+- First launch runs Cpp2IL to generate interop assemblies, which can take minutes with a console window on the desktop. The log is at `<game>\MelonLoader\Latest.log`.
+- **Uninstall:** delete `winhttp.dll`, `MelonLoader\`, `Mods\`, `Plugins\`, `UserData\` and `UserLibs\` from the game folder. Steam "verify files" does not remove these extras.

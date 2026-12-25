@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    MelonLoader plugin for the ADVR Archipelago client.
+    Builds against the assemblies MelonLoader generated in the game folder, which
+    are never copied into this repo. Override GameDir on another PC:
+      dotnet build -c Release -p:GameDir="D:\path\to\Ancient Dungeon VR"
+    A successful build copies the DLL into <GameDir>\Mods automatically.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>ADVRArchipelago</AssemblyName>
+    <RootNamespace>ADVRArchipelago</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <GameDir Condition="'$(GameDir)' == ''">E:\SteamLibrary\steamapps\common\Ancient Dungeon VR</GameDir>
+    <MLDir>$(GameDir)\MelonLoader</MLDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(MLDir)\net6\MelonLoader.dll" Private="false" />
+    <Reference Include="$(MLDir)\net6\0Harmony.dll" Private="false" />
+    <Reference Include="$(MLDir)\net6\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(MLDir)\net6\Il2CppInterop.Common.dll" Private="false" />
+    <!-- Every generated game/Unity assembly; none of them are copied to the output. -->
+    <Reference Include="$(MLDir)\Il2CppAssemblies\*.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CopyToGameMods" AfterTargets="Build" Condition="Exists('$(GameDir)\Mods')">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)\Mods" />
+    <Message Importance="high" Text="Copied $(TargetFileName) to $(GameDir)\Mods" />
+  </Target>
+
+</Project>

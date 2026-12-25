@@ -15,3 +15,7 @@ venv/
 
 # raw saved wiki pages (content extracted into notes/, not needed in repo)
 fandomdownload/
+
+# C# build output
+bin/
+obj/
