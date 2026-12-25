@@ -14,7 +14,7 @@ Dev/test machine: Windows 11, game at `E:\SteamLibrary\steamapps\common\Ancient 
 ## Next
 4b. **Retest plugin 0.1.1** (`py tools/game_mode.py ap`, then `py tools/ap_send.py --reset` + starter items, then the log watcher; the user's steps are in the 2026-12-25 session). Check the message feed (45° up, queued, readable), the Entangled Thicket and Maggot Caves "sealed" messages, keys arriving and gates opening, and the descent sealing and unsealing.
 4c. **Get the user's explanation of connectors vs floors**, then design the real progression items (what's progressive, what's a key, what gates what) and the location list. See `open-questions.md` → Design.
-4d. **Use a separate save slot for AP play** (see open questions), so AP runs don't advance the user's vanilla save.
+4d. ~~Separate save slot~~: not needed. The user is fine with AP runs counting toward their normal progress (decided 2026-12-25).
 5. **Real AP connection in the plugin.** Replace the file inbox with an AP websocket client: Connect → `ReceivedItems` → `LocationChecks` → `StatusUpdate` goal. Options: the game's bundled websocket-sharp, or the Archipelago.MultiClient.Net library. Keep the inbox as a debug/offline mode.
 6. **AP World (apworld)**: copy `worlds/apquest/` as the template; items and locations from `plugin/APClient/APData.cs` (ids: location `7_770_000 + floorIndex*100 + sub`, items `7_780_000 + n`); region logic per the 4c design.
 7. **First end-to-end test** against a local AP server.

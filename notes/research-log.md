@@ -45,3 +45,4 @@
 - Fixes in 0.1.1: own queued TextMeshPro feed 45° up; message on `Refuse`; no message from SetBlocked; descent helpers tracked by spawn floor; message on boss kill when the descent is sealed.
 - Build note: the game locks `Mods\ADVRArchipelago.dll` while running; close it before building (the copy step now only warns).
 - End of session 2026-12-25: built `tools/game_mode.py` (vanilla ↔ AP switch; the user still plays vanilla) and **left the game in vanilla mode**. Plugin 0.1.1 is deployed in `<game>\Mods` but untested; the test inbox was reset and holds Coins x10, Relic: gold_chime and Key. Noted that AP runs use the real save slot (open question). Roadmap rewritten around the plugin architecture.
+- User decision: AP runs counting toward their normal save progress is fine (achievements are blocked by the console anyway). The save-slot open question is closed.

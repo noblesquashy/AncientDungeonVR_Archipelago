@@ -6,7 +6,7 @@
 
 **In-headset messages (user feedback 2026-12-25):** AP text must not share the game's popup spot, must be queued (no overlap when several AP events happen at once), and should sit about 45° above normal gaze. Build 0.1.1 has its own TextMeshPro feed (`Messages.cs`) with `HudAngle`/`HudDistance`/`HudFontSize` in `<game>\UserData\MelonPreferences.cfg`.
 
-**AP runs currently use the user's real save slot.** The plugin doesn't write game saves itself, but an AP-mode run still advances normal progress (quests, unlocks, insight, encountered relics) in whichever slot is active. The user also plays vanilla. Before real AP play, either have the plugin force a dedicated save slot or ask the user to use a spare slot (3 exist: `Slot_0..2`). The plugin's own AP state lives separately in `<game>\UserData\ADVRArchipelago\`.
+**Save slot: AP runs may use the user's normal save. Decided by the user 2026-12-25.** AP play advancing their regular progress (quests, unlocks, insight) is fine with them. Achievements are already blocked whenever the in-game console is on. No separate save slot is needed. The plugin's own AP state still lives separately in `<game>\UserData\ADVRArchipelago\`.
 
 **Vanilla play must stay easy (user requirement 2026-12-25).** `py tools/game_mode.py vanilla|ap|status` turns MelonLoader on/off by renaming `winhttp.dll` and moves the AP Lua mod in/out of `ADVR_Mods`. Setting `Enabled = false` in `[ADVRArchipelago]` of `<game>\UserData\MelonPreferences.cfg` makes the plugin inert, but MelonLoader and the probe hooks still load, so vanilla mode is the clean option. The plugin itself has no in-game toggle: ADVR's mods panel only lists Lua mods. A real release needs a friendlier switch, e.g. an in-game toggle or a launcher option.
 
