@@ -1,14 +1,22 @@
 # Roadmap
 
-**Current status (2026-08-01):** Research phase complete on both sides (see `notes/advr-modding.md`, `notes/lua-callbacks-reference.md`, `notes/archipelago.md`). Both open architecture questions in `notes/open-questions.md` are now resolved decisions — remote-items/same-slot-coop design confirmed by the user; the Lua sandbox conclusion still wants an empirical check but is no longer blocking. No code yet. **Primary dev/test machine going forward is Windows 11** (current machine is Mac, used for research/planning only) — default any setup instructions, paths, and tooling choices to Windows unless noted otherwise.
+**Current status (2026-12-25):** Architecture settled and a working offline slice exists. The AP client is a **MelonLoader C# plugin** (`plugin/APClient`) running inside the game. A file inbox stands in for the AP server (`tools/ap_send.py`). In-game, the plugin already does location checks (reach floor, floor boss, first 3 relics per floor), grants items (relics, coins, keys, heal) and blocks floors and connectors with barriers. Plugin build **0.1.1** is installed but **not yet tested**. It fixes the first test's problems: the message feed, gate-refusal messages and the stale descent re-seal. The game is currently switched to **vanilla mode** (`py tools/game_mode.py ap` re-enables mods). Read `notes/open-questions.md` → Design before touching the item/region system.
 
-Per the AP dev FAQ, the recommended build order is **client proof-of-concept before World** — steps below are ordered accordingly.
+Dev/test machine: Windows 11, game at `E:\SteamLibrary\steamapps\common\Ancient Dungeon VR`, ea0.1.11.2. Setup, build, deploy and vanilla switching: `notes/windows-setup.md`.
 
-1. ~~Finish Archipelago research~~ — done 2026-08-01.
-2. ~~**Environment setup (on Windows)**~~ — DONE 2026-12-24. `mods/ap_hello` loads from a zip, `applyupgrade` grants it in a run, and pickup events fire. Only zips in `ADVR_Mods` load; `mods_in_development` doesn't work. Original plan: install VS Code + "ADVR Modding Tools" extension; confirm a minimal "hello world" mod loads via the PCVR mods folder (`C:\Users\<USER>\AppData\LocalLow\Erthu\Ancient_Dungeon\ADVR_Mods`, zipped — see `notes/advr-modding.md`). Also check whether the `mods_in_development` folder allows unzipped iteration.
-3. ~~**Resolve the sandbox question empirically**~~ — DONE 2026-12-24: no file or network I/O in Lua. **New step 3b: pick the inbound channel** (see `open-questions.md`). Next action: test whether `RoomCreator.ReadAllRoomFilesFromDisk` can read a folder the companion writes to, and in parallel check MelonLoader/BepInEx support for Unity 6000.2 IL2CPP. **3b result 2026-12-24:** the MelonLoader C# plugin route is proven (`plugin/APClient` reads player state and hooks game methods). Recommended architecture: an in-game C# plugin talking to AP directly. Pending user confirmation. Original step 3: (see `notes/open-questions.md`) — write a tiny mod that tries file/socket access from Lua and see what happens, to confirm the file-polling bridge assumption.
-4. **Client proof-of-concept** (per AP FAQ recommendation, before the World): in ADVR, grant one item and detect one location check via Lua; separately, get a companion process making a real AP websocket connection (can "pretend" to be an already-supported game to test protocol handling before our World exists). Build it remote-items from the start per the confirmed design.
-5. **Trivial AP World skeleton** — copy `worlds/apquest/` as the starting template (recommended in the docs), map a handful of ADVR relics to AP items/locations.
-6. **First end-to-end test** — generate a multiworld with the trivial World, run a local AP server, connect the real ADVR client, check one location in-game, confirm the item round-trips.
-7. **Same-slot coop test** — connect a second client to the same slot and confirm items/checks sync between two ADVR sessions, once solo end-to-end works.
-8. **Build out real item/location coverage.**
+## Done
+1. ~~Research (ADVR modding + Archipelago)~~: 2026-08-01.
+2. ~~Environment setup~~: 2026-12-24. VS Code extension, Lua `mods/ap_hello` loads from a zip in `ADVR_Mods` (the `mods_in_development` folder doesn't work).
+3. ~~Sandbox question~~: 2026-12-24. Lua has no file or network I/O, so a pure-Lua bridge is impossible.
+3b. ~~Inbound channel / architecture~~: 2026-12-24. MelonLoader 0.7.5 works on Unity 6000.2 IL2CPP; our own plugin reads and writes game state and Harmony-hooks game methods. The user proceeded on this route.
+4a. ~~Offline multi-step test (plugin 0.1.0)~~: 2026-12-25. Item grants, relic/boss/reach checks and the main-descent barrier with Progressive Depth all worked; connector gate messages/keys did not (fixed in 0.1.1, untested). Details in `research-log.md`.
+
+## Next
+4b. **Retest plugin 0.1.1** (`py tools/game_mode.py ap`, then `py tools/ap_send.py --reset` + starter items, then the log watcher; the user's steps are in the 2026-12-25 session). Check the message feed (45° up, queued, readable), the Entangled Thicket and Maggot Caves "sealed" messages, keys arriving and gates opening, and the descent sealing and unsealing.
+4c. **Get the user's explanation of connectors vs floors**, then design the real progression items (what's progressive, what's a key, what gates what) and the location list. See `open-questions.md` → Design.
+4d. **Use a separate save slot for AP play** (see open questions), so AP runs don't advance the user's vanilla save.
+5. **Real AP connection in the plugin.** Replace the file inbox with an AP websocket client: Connect → `ReceivedItems` → `LocationChecks` → `StatusUpdate` goal. Options: the game's bundled websocket-sharp, or the Archipelago.MultiClient.Net library. Keep the inbox as a debug/offline mode.
+6. **AP World (apworld)**: copy `worlds/apquest/` as the template; items and locations from `plugin/APClient/APData.cs` (ids: location `7_770_000 + floorIndex*100 + sub`, items `7_780_000 + n`); region logic per the 4c design.
+7. **First end-to-end test** against a local AP server.
+8. **Same-slot co-op test** (two ADVR clients on one slot).
+9. **Full item/location coverage + polish**, and decide distribution (Thunderstore package with a MelonLoader dependency, like ArcadeMovement).

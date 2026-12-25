@@ -19,3 +19,16 @@ Anything not covered here — full Lua callback list, `mod.modinfo` schema, inst
 - **Our plugin:** `cd plugin/APClient` then `dotnet build -c Release`. It builds `ADVRArchipelago.dll` and copies it to `<game>\Mods\`. Needs the .NET SDK (6.0.428 and 8.0.x are installed). The game must have been launched once with MelonLoader so `MelonLoader\Il2CppAssemblies\` exists. Its log lines start with `[AP]` in `<game>\MelonLoader\Latest.log`.
 - First launch runs Cpp2IL to generate interop assemblies, which can take minutes with a console window on the desktop. The log is at `<game>\MelonLoader\Latest.log`.
 - **Uninstall:** delete `winhttp.dll`, `MelonLoader\`, `Mods\`, `Plugins\`, `UserData\` and `UserLibs\` from the game folder. Steam "verify files" does not remove these extras.
+
+## Switching between vanilla and AP play (added 2026-12-25)
+- `py tools/game_mode.py status`: shows whether MelonLoader and the AP Lua mod are active.
+- `py tools/game_mode.py vanilla`: renames `winhttp.dll` → `winhttp.dll.off` (MelonLoader and our plugin never load, the game runs untouched) and moves `ap_hello.zip` to `...\Ancient_Dungeon\ADVR_Mods_disabled\`. **Current mode as of 2026-12-25: VANILLA.**
+- `py tools/game_mode.py ap`: reverses both. The game must be closed for either.
+- Lighter option: `Enabled = false` under `[ADVRArchipelago]` in `<game>\UserData\MelonPreferences.cfg` disables the plugin's behaviour, but MelonLoader still loads.
+
+## Offline AP test loop (plugin 0.1.x)
+1. `py tools/game_mode.py ap`, close the game, `cd plugin/APClient && dotnet build -c Release` (copies the DLL to `<game>\Mods`; fails to copy, with a warning, while the game runs).
+2. `py tools/ap_send.py --reset`, then queue items, e.g. `py tools/ap_send.py "Coins x10" "Relic: gold_chime"`.
+3. Optionally run a background log watcher that sends items when `[AP]` log lines appear (e.g. `gate refused player: ENTANGLED_THICKET` → send that Connector Key). **Guard it** so it waits for the current build's load line, because `Latest.log` still holds the previous session until the game starts.
+4. After play: read `<game>\MelonLoader\Latest.log` (`[AP]` lines, `probe #` lines) and `py tools/ap_send.py --status`.
+- Plugin settings in `<game>\UserData\MelonPreferences.cfg` `[ADVRArchipelago]`: `Enabled`, `HudAngle` (45), `HudDistance` (1.3), `HudFontSize` (0.45).
