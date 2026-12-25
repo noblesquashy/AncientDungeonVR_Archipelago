@@ -31,7 +31,7 @@
   </ItemGroup>
 
   <Target Name="CopyToGameMods" AfterTargets="Build" Condition="Exists('$(GameDir)\Mods')">
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)\Mods" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)\Mods" Retries="0" ContinueOnError="WarnAndContinue" />
     <Message Importance="high" Text="Copied $(TargetFileName) to $(GameDir)\Mods" />
   </Target>
 

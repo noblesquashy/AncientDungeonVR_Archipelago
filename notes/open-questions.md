@@ -9,6 +9,12 @@ The sandbox test showed Lua has no file or network access (see Resolved decision
 2. **Lua-callable game functions that read disk.** `RoomCreator.ReadAllRoomFilesFromDisk(folderName)` is exposed to Lua. If the folder is arbitrary, the companion could write data shaped like a room file and the mod could poll it. This is a hack, but needs no loader. Test it next.
 3. Anything else in `lua-definitions/library/` that reads mod files at runtime (language CSVs are only read on reload, so not useful mid-run).
 
+## Design (to work through before the real item/location system)
+
+**Connectors vs floors: my model is wrong (user flagged it 2026-12-25).** The offline test build treats `world_graph.json`'s three `kind: connector` floors (Entangled Thicket, Maggot Caves, Scorched Archives) as "side floors behind a ConnectorGate, opened by a Connector Key" and gates every after-boss descent by tier with Progressive Depth. The user says connectors and floors differ in ways this misses. Get their explanation of how the game actually flows (what a connector is to a player, how you enter and leave one, what the gates/keys mean in normal play) **before** designing the real progressive/key item system and the apworld region logic. Code to revisit: `plugin/APClient/Gates.cs`, `Floors.cs`, `APData.cs`.
+
+**In-headset messages (user feedback 2026-12-25):** AP text must not share the game's popup spot, must be queued (no overlap when several AP events happen at once), and should sit about 45° above normal gaze. Build 0.1.1 has its own TextMeshPro feed (`Messages.cs`) with `HudAngle`/`HudDistance`/`HudFontSize` in `<game>\UserData\MelonPreferences.cfg`.
+
 ## Resolved decisions
 
 **Lua sandbox: no file or network I/O. Confirmed in-game 2026-12-24** (ea0.1.11.2, WattleScript). `io`, `require`, `load`, `loadfile`, `dofile` and `loadstring` are all nil. `os` exists but only has `os.time` (`getenv`/`execute` are nil). `string`, `table`, `math`, `coroutine`, `bit32`, `json`, `package`, `print` and `_G` exist. Note that **`type` is NOT Lua's `type()`**: ADVR binds the C# `Type` class to that name, and calling it errors. The extension's API definitions show no HTTP, socket or file API. So a file-polling bridge cannot be written from pure Lua. See the new open question above.

@@ -1,89 +1,137 @@
 using System;
 using HarmonyLib;
 using Il2Cpp;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(ADVRArchipelago.APClientMod), "ADVR Archipelago", "0.0.1", "ADVR-AP")]
+[assembly: MelonInfo(typeof(ADVRArchipelago.APClientMod), "ADVR Archipelago", "0.1.1", "ADVR-AP")]
 [assembly: MelonGame("ErThu", "Ancient_Dungeon")]
 
 namespace ADVRArchipelago
 {
     /// <summary>
-    /// Minimal proof of concept: shows that C# can reach the game.
-    /// - logs when it loads and when scenes change
-    /// - polls the local player and logs cash / keys / health whenever they change
-    /// - Harmony-hooks a game method (PlayerLiving.OnCurrentCashChanged) and logs each call
-    /// Every line starts with "[AP]" in MelonLoader\Latest.log.
+    /// ADVR Archipelago client, offline test build. The "server" is the file inbox in
+    /// APState; everything else (checks, item grants, barriers) is the real in-game logic.
+    /// Log lines start with "[AP]" in MelonLoader\Latest.log.
     /// </summary>
     public class APClientMod : MelonMod
     {
         internal static MelonLogger.Instance Log;
+        static MelonPreferences_Entry<bool> _enabledPref;
+        public static bool Enabled => _enabledPref?.Value ?? false;
 
-        private float _nextPoll;
-        private string _lastState = "";
-        private bool _reportedPollError;
+        float _nextSlowTick;
+        float _nextGrantTry;
+        DUNGEON_FLOOR _lastFloor = DUNGEON_FLOOR.NONE;
 
         public override void OnInitializeMelon()
         {
             Log = LoggerInstance;
-            Log.Msg("[AP] ADVR Archipelago plugin loaded (proof of concept)");
-            // [HarmonyPatch] classes in this assembly are applied automatically by MelonLoader.
-        }
-
-        public override void OnSceneWasLoaded(int buildIndex, string sceneName)
-        {
-            Log.Msg($"[AP] scene loaded: {sceneName} (index {buildIndex})");
+            var cat = MelonPreferences.CreateCategory("ADVRArchipelago");
+            _enabledPref = cat.CreateEntry("Enabled", true, description: "Archipelago mode: barriers, checks and item grants. false = vanilla game.");
+            Messages.Init(cat);
+            Log.Msg($"[AP] ADVR Archipelago 0.1.1 (offline test build) loaded, enabled={Enabled}");
+            APState.Load();
+            Probe.Install(HarmonyInstance);
+            Log.Msg($"[AP] {APData.Locations.Count} locations defined");
         }
 
         public override void OnUpdate()
         {
-            if (Time.unscaledTime < _nextPoll) return;
-            _nextPoll = Time.unscaledTime + 2f;
+            if (!Enabled) return;
+            Messages.Tick();
+            if (Time.unscaledTime < _nextSlowTick) return;
+            _nextSlowTick = Time.unscaledTime + 0.5f;
 
             try
             {
-                var game = GameHandler.INSTANCE;
-                if (game == null) { Report("GameHandler not ready"); return; }
-
-                // GameHandler.playerLiving is the local player (the object Lua sees as "player")
-                var player = game.playerLiving;
-                if (player == null) { Report("no local player yet"); return; }
-
-                Report($"cash={player.CurrentCash} keys={player.CurrentKeys} health={player.Health}/{player.MaxHealth}");
-            }
-            catch (Exception e)
-            {
-                if (!_reportedPollError)
+                foreach (var name in APState.PollInbox())
                 {
-                    _reportedPollError = true;
-                    Log.Error("[AP] poll failed (reported once): " + e);
+                    Log.Msg($"[AP] RECEIVED \"{name}\"");
+                    if (!APState.IsOneShot(name)) Messages.Show($"Received: {name}" + (name == "Progressive Depth" ? $" (now {APState.Depth})" : ""));
                 }
-            }
-        }
 
-        /// <summary>Log only when the state text changes, so the log stays readable.</summary>
-        private void Report(string state)
-        {
-            if (state == _lastState) return;
-            _lastState = state;
-            Log.Msg("[AP] " + state);
-        }
-    }
+                var floor = Checks.CurrentFloor();
+                if (floor != _lastFloor)
+                {
+                    _lastFloor = floor;
+                    OnFloorChanged(floor);
+                }
 
-    [HarmonyPatch(typeof(PlayerLiving), nameof(PlayerLiving.OnCurrentCashChanged))]
-    internal static class CashChangedHook
-    {
-        private static void Postfix(PlayerLiving __instance)
-        {
-            try
-            {
-                APClientMod.Log.Msg($"[AP] hook: OnCurrentCashChanged -> cash={__instance.CurrentCash}");
+                Gates.Tick();
+                TryApplyOneShots(floor);
             }
             catch (Exception e)
             {
-                APClientMod.Log.Error("[AP] hook failed: " + e.Message);
+                Log.Error("[AP] update failed: " + e);
             }
+        }
+
+        void OnFloorChanged(DUNGEON_FLOOR floor)
+        {
+            Log.Msg($"[AP] current floor -> {floor}");
+            if (floor == DUNGEON_FLOOR.HOME_BASE)
+                Messages.Show($"Archipelago test mode. Depth {APState.Depth}, keys: {APState.KeysSummary}, checks {APState.CheckedCount}/{APData.Locations.Count}");
+            else if (Floors.Get(floor) is FloorInfo info)
+                Messages.Show($"{info.Label} (tier {info.Tier}). Depth {APState.Depth}");
+        }
+
+        /// <summary>Relics / coins / keys / heals only work inside a run, so they wait until then.</summary>
+        void TryApplyOneShots(DUNGEON_FLOOR floor)
+        {
+            if (Time.unscaledTime < _nextGrantTry) return;
+            var game = GameHandler.INSTANCE;
+            var player = game?.playerLiving;
+            var gen = game?.currentWorldGenerator;
+            if (player == null || Floors.Get(floor) == null || gen == null || !gen.hasFinishedGeneration) return;
+
+            var pending = APState.PendingOneShots();
+            if (pending.Count == 0) return;
+            var (_, name) = pending[0];
+            _nextGrantTry = Time.unscaledTime + 1.5f; // one per 1.5 s so popups stay readable
+
+            try
+            {
+                if (name.StartsWith("Relic: "))
+                {
+                    var id = name.Substring("Relic: ".Length).Trim();
+                    var pickup = game.itemInterpreter.GetPickupById(id);
+                    if (pickup == null)
+                    {
+                        Log.Warning($"[AP] unknown relic id '{id}', skipping");
+                        Messages.Show($"Unknown relic {id} (skipped)");
+                    }
+                    else
+                    {
+                        // Same path the console's applyupgrade takes: run the relic's Lua onPickup.
+                        pickup.Execute("onPickup", new Il2CppReferenceArray<Il2CppSystem.Object>(0));
+                        Messages.Show($"Received relic: {pickup.GetLocalizedName()}");
+                    }
+                }
+                else if (name == "Coins x10")
+                {
+                    player.CurrentCash += 10;
+                    Messages.Show("Received: 10 coins");
+                }
+                else if (name == "Key")
+                {
+                    player.CurrentKeys += 1;
+                    Messages.Show("Received: a key");
+                }
+                else if (name == "Heal")
+                {
+                    player.Health = (short)Math.Min(player.Health + 2, player.MaxHealth);
+                    Messages.Show("Received: healing");
+                }
+                Log.Msg($"[AP] applied one-shot \"{name}\"");
+            }
+            catch (Exception e)
+            {
+                Log.Error($"[AP] applying \"{name}\" failed: {e}");
+                Messages.Show($"Failed to apply {name}");
+            }
+            APState.MarkOneShotApplied(); // never retry forever; failures are logged
         }
     }
 }
