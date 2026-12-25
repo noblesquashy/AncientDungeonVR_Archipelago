@@ -2,8 +2,33 @@
 
 Sources: Ancient Dungeon VR Wiki (Fandom) pages saved locally to `fandomdownload/` and read in full on 2026-08-01 — `Intro_to_Making_Mods`, `Item_Modding_Tutorial`, `Room_Modding_Tutorial`, `Lua_Callbacks`, `Modding_SFX`, `Getting_Game_Files`, `Getting_started_with_modding_ADVR`, `Debug_Console_Documentation`, `Transferring_Saves_Files`, `Switching_to_an_old_version`; plus the ADVR Modding Tools VS Code extension page.
 
+## Current game version (checked 2026-12-24 on the Windows rig)
+- Installed: **ea0.1.11.2** (Player.log: `Game version is 'ea0.1.11.2' (90)`), Unity 6000.2.13f1, SteamVR build. Install path on this PC: `E:\SteamLibrary\steamapps\common\Ancient Dungeon VR`.
+- Version numbers have always been `ea0.1.x` — earlier notes saying "ea1.8.0" meant **ea0.1.8.0**.
+- The big release is **ea0.1.11.0**. VS Code extension **1.110.0** matches it. Changes that matter to us (from the extension's CHANGELOG.md):
+  - **The Lua runtime is now WattleScript** (`WattleScript.dll`, a MoonSharp fork), not plain MoonSharp.
+  - **The game is now an IL2CPP build**: `GameAssembly.dll` + `il2cpp_data/Metadata/global-metadata.dat`, and there is no `Managed/` folder or `ADVR.dll` to open in dnSpy. Reading C# now needs Il2CppDumper or Cpp2IL. The Lua definitions in the extension (`lua-definitions/library/*.lua`) are the practical API reference anyway.
+  - **Script functions are prefixed `ADVR.`**: `function ADVR.onLoad()`, `ADVR.onPickup()`, `ADVR.onPickupTaken(item)` and so on. A relic script can also define global-event handlers directly, e.g. `burlap_blindfold.lua`.
+  - **Text comes from translations**: relic name/desc come from `language/english.csv` lines like `relic_<id>_name;Text` (UTF-8 with BOM, `;`-separated), not `pickup.name`/`pickup.desc`. Mods can ship their own `language/` folder.
+  - New events useful for AP: **`onPrePickupTaken(item)`** (return false to block a relic pickup, which is a candidate for turning relics into AP checks), `onPreRunWon`, `onPostPlayerJoined`/`onPostPlayerLeft`, `onJoinedServer`, `onPostLocalPlayerSpawned`, `onPreRunSave`/`onPostRunSave`. POI scripts now hear global events.
+  - The event system was reworked: game code and Lua listen on the same events, so new game events reach mods automatically.
+  - RPC limit: a script may send **50 RPCs per 10 seconds**.
+  - ea0.1.10.1 changes: `game.isPlayerWhoStartedRun()` was removed (use `game.isMasterClient()`), run modifiers need a `UniqueSaveFileId`, the Script class is hidden, and **the `mods_in_development` folder was fixed**.
+  - The game also bundles `websocket-sharp.dll` (C# side, not reachable from Lua as far as we know).
+  - `relicPool.SPECIAL`/`relicPool.BOSS` constants replace the old string lists in `pickup.spawnsIn`; `pickup.weight` replaces `pickup.probability`.
+
+## Confirmed in-game on the Windows rig (2026-12-24, ea0.1.11.2)
+- **Mods folder: only `%USERPROFILE%\AppData\LocalLow\Erthu\Ancient_Dungeon\ADVR_Mods\<name>.zip` loads.** The game unpacks it to `...\Ancient_Dungeon\extracted_content\<name>\` on every start. Unzipped folders did NOT load from `ADVR_Mods\mods_in_development`, `Ancient_Dungeon\mods\mods_in_development`, `<install>\mods\mods_in_development` or `<install>\ADVR_Mods\mods_in_development`. Use `py tools/deploy_mod.py mods/<mod> zip`, which zips the mod in about a second.
+- **The game turns off all mods after a version update.** Turn them back on in the mods panel and press Reload. A renamed mod counts as new and needs turning on too.
+- **Player.log** (`...\Ancient_Dungeon\Player.log`) gets every `logging.Log` line plus full mod errors (`[ADVR Modding] Script Runtime Error!`). Claude reads it after each test, so the user never needs to copy errors out of VR.
+- **In-game console:** turn it on in Settings → Advanced → Ingame Console → Toggle Console. Open it by pressing Trigger + Grip on both controllers. It blocks saving, unlocks and achievements for that run. `applyupgrade <relic_id>` works; run it **inside a run**, because in the home base `pickup.RegisterItem()` throws (the game hides the reason).
+- **Global events reach a relic only after it's owned.** Before pickup, the relic's `onGlobalTick`/`onPickupTaken` never fired; after `applyupgrade` both did. An always-listening AP script therefore needs some other host, e.g. an owned relic, a POI or a run modifier. Still to be designed.
+- `onPrePickupTaken(item)` and `onPickupTaken(item)` both fire with `item.rolledItem.id` (e.g. `gold_chime`). That's a confirmed hook for location checks.
+- A trailing blank line in `language/english.csv` causes a `Translation "" is incorrectly formatted` error. Don't end the file with a newline.
+- Lua sandbox results: see `open-questions.md` → Resolved decisions.
+
 ## Engine & runtime
-- Base game: Unity/C#. Mods are written in **Lua**, run through **MoonSharp** (a pure C# Lua interpreter embedded in the game — confirmed by the wiki). MoonSharp only exposes what the host explicitly binds; nothing in any tutorial or the full callback list references `io.*`, `os.*`, or sockets. **Working assumption: no raw file or network I/O is available to mods** — everything is mediated through exposed objects (`pickup`, `potion`, `player`, `game`, `progress`, `modifier`, `helperMethods`, `audio`, `colors`, etc). Not yet empirically confirmed (roadmap step 3), but this is now a strong prior, not a guess.
+- Base game: Unity/C#. Mods are written in **Lua**, run through **WattleScript** (MoonSharp fork; the wiki, written earlier, said MoonSharp). MoonSharp only exposes what the host explicitly binds; nothing in any tutorial or the full callback list references `io.*`, `os.*`, or sockets. **Working assumption: no raw file or network I/O is available to mods** — everything is mediated through exposed objects (`pickup`, `potion`, `player`, `game`, `progress`, `modifier`, `helperMethods`, `audio`, `colors`, etc). Not yet empirically confirmed (roadmap step 3), but this is now a strong prior, not a guess.
 - Multiplayer netcode is very likely **Photon Fusion**: modding API exposes `NetworkObject`, `ADVRNetworkBehaviourSimple`, a `stateAuthority` param on `PotionEvents.onPotionBreak`, and `game.isMasterClient()` / `game.isProxy()` (the latter two replaced older `isHost()`/`isPlayerWhoStartedRun()`). In singleplayer `isMasterClient()` is always true.
 
 ## Mod structure
@@ -33,15 +58,15 @@ A mod is a folder (name = mod name) containing:
 ## Install / file paths (PCVR via Steam — this project's setup)
 - **Mods folder (Steam):** `C:\Users\<USER>\AppData\LocalLow\Erthu\Ancient_Dungeon\ADVR_Mods` (hidden `AppData` folder). There's also a mods folder alongside the game's own `.exe`/install at `Ancient_Dungeon\ADVR_Mods` — unclear if both are read or the AppData one is canonical for Steam; test both if a mod doesn't load.
 - **Game's own Lua/data files (for reference/examples):** `C:\Program Files (x86)\Steam\steamapps\common\Ancient Dungeon VR\Ancient_Dungeon_Data\StreamingAssets\gamedata` — default relics/quests/memories/etc. are here as real examples to copy patterns from.
-- **Game's C# code:** `...\Ancient_Dungeon_Data\Managed\ADVR.dll` — viewable (not editable) via dnSpy on Windows. Confirms C# is read-only for modders; Lua callbacks are the only real modding surface.
+- **Game's C# code:** IL2CPP since at least ea0.1.11, so there is no `Managed\ADVR.dll` any more (see "Current game version" above). Lua callbacks are the only real modding surface.
 - **Save files:** `C:\Users\<USER>\AppData\LocalLow\Erthu\Ancient_Dungeon\Slot_#\AncientSave_VERSION.es3` (plain JSON, `.bac` backup alongside). Don't hand-edit without backing up.
 - Enable a mod in-game: Options panel → mods panel (right side) → toggle it on → press reload.
 
 ## Tooling
 - VS Code + **ADVR Modding Tools** extension (`erthugames.advr-modding-tools`, free, requires VS Code ≥1.60). Auto-installs `sumneko.lua` as a dependency. Gives real-time linting, mod-structure validation, inline errors in the Problems panel, and a command palette action "Create New ADVR Mod" that scaffolds the folder + `mod.modinfo` for you. Also has a "Sort Translation CSVs" command for `language/english.csv`.
-- `dnSpy` (Windows) to read the game's compiled C# (`ADVR.dll`) for reference — the extension changelog notes "Script class is no longer exposed [to Lua] due to security reasons," so expect the devs to progressively lock down what C# internals are reachable from mods.
+- `dnSpy` no longer works (IL2CPP build). The extension changelog notes "Script class is no longer exposed [to Lua] due to security reasons," so expect the devs to progressively lock down what C# internals are reachable from mods.
 
-## Minimal relic example (from Item Modding Tutorial)
+## Minimal relic example (from the old Item Modding Tutorial: OUTDATED syntax, see `mods/ap_hello` and the game's `gamedata/items/*` for the current `ADVR.`-prefixed form)
 ```lua
 function onLoad()
   pickup.name = "Test Item"
