@@ -17,8 +17,8 @@ Where the project is and what's next. History is in `research-log.md`; unanswere
   (ea0.1.11.2), save slot 3 (`Slot_2`) for AP tests. Setup and test loop: `windows-setup.md`.
 
 ## Next
-1. **Finish the pre-apworld tests** (`open-questions.md` → "Being tested" and "Before building the
-   apworld"): message box, Beast goal hook, pickup hooks, relic logo and ghost relics, item effects.
+1. **Finish the pre-apworld tests** (`open-questions.md` → "Still to see in play" and "Before building
+   the apworld"): crystal pickup, story-beat endings, relic logo and ghost relics, item effects.
 2. **Real AP connection in the plugin.** Replace the file inbox with an AP websocket client: Connect →
    `ReceivedItems` → `LocationChecks` → `StatusUpdate` goal. Options: the game's bundled websocket-sharp,
    or Archipelago.MultiClient.Net. Keep the inbox as an offline/debug mode.
