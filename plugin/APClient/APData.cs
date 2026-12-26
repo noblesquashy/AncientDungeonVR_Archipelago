@@ -21,26 +21,20 @@ namespace ADVRArchipelago
         public static readonly Dictionary<string, long> Locations = new();
 
         // item name -> id. Relic items are "Relic: <relic_id>" and get ids at ItemBase + 10000 + n later.
+        // Ids 1 and 11-13 (Progressive Depth, Connector Keys of plugin 0.1.x) are retired: don't reuse them.
         public static readonly Dictionary<string, long> Items = new()
         {
-            ["Progressive Depth"] = ItemBase + 1,
-            ["Connector Key: Entangled Thicket"] = ItemBase + 11,
-            ["Connector Key: Maggot Caves"] = ItemBase + 12,
-            ["Connector Key: Scorched Archives"] = ItemBase + 13,
             ["Coins x10"] = ItemBase + 100,
             ["Key"] = ItemBase + 101,
             ["Heal"] = ItemBase + 102,
         };
 
-        public static readonly Dictionary<DUNGEON_FLOOR, string> ConnectorKeyItem = new()
-        {
-            [DUNGEON_FLOOR.ENTANGLED_THICKET] = "Connector Key: Entangled Thicket",
-            [DUNGEON_FLOOR.MAGGOT_CAVES] = "Connector Key: Maggot Caves",
-            [DUNGEON_FLOOR.SCORCHED_ARCHIVES] = "Connector Key: Scorched Archives",
-        };
-
         static APData()
         {
+            // One unlock item per floor and connector: "Infested Dungeon Floor", "Maggot Caves Connector" ...
+            foreach (var f in Floors.All)
+                if (f.UnlockItem != null) Items[f.UnlockItem] = ItemBase + 200 + f.Index;
+
             foreach (var f in Floors.All)
             {
                 long b = LocationBase + f.Index * 100;

@@ -11,7 +11,7 @@ namespace ADVRArchipelago
     /// <summary>
     /// Stand-in for the AP server connection, file based so the loop can be tested
     /// before an apworld exists. Folder: &lt;game&gt;\UserData\ADVRArchipelago\
-    ///   inbox.jsonl   received items, one JSON object per line: {"name":"Progressive Depth"}
+    ///   inbox.jsonl   received items, one JSON object per line: {"name":"Infested Dungeon Floor"}
     ///                 (append-only, the source of truth, like AP's ReceivedItems list)
     ///   checks.jsonl  location checks we sent, one line each (what LocationChecks would carry)
     ///   state.json    our own bookkeeping: checked locations, relic counts per floor,
@@ -37,8 +37,7 @@ namespace ADVRArchipelago
 
         // Derived from the inbox every poll.
         static List<string> _received = new();
-        public static int Depth { get; private set; }
-        static readonly HashSet<string> _keys = new();
+        static readonly HashSet<DUNGEON_FLOOR> _unlocked = new();
 
         static long _inboxLength = -1;
 
@@ -54,7 +53,7 @@ namespace ADVRArchipelago
             _checked.Clear();
             foreach (var c in _save.Checked) _checked.Add(c);
             PollInbox(force: true);
-            APClientMod.Log.Msg($"[AP] state loaded from {Dir}: {_checked.Count} checks done, {_received.Count} items received, depth={Depth}, keys=[{string.Join(", ", _keys)}]");
+            APClientMod.Log.Msg($"[AP] state loaded from {Dir}: {_checked.Count} checks done, {_received.Count} items received, unlocked=[{UnlocksSummary}]");
         }
 
         static void Save()
@@ -65,10 +64,13 @@ namespace ADVRArchipelago
 
         // ---------- received items ----------
 
-        public static bool HasConnectorKey(DUNGEON_FLOOR connector)
-            => APData.ConnectorKeyItem.TryGetValue(connector, out var item) && _keys.Contains(item);
+        /// <summary>True for the start floor, and for any floor or connector whose unlock item arrived.</summary>
+        public static bool HasUnlock(DUNGEON_FLOOR floor) => floor == Floors.StartFloor || _unlocked.Contains(floor);
 
-        public static string KeysSummary => _keys.Count == 0 ? "none" : string.Join(", ", _keys.Select(k => k.Replace("Connector Key: ", "")));
+        public static int UnlockCount => _unlocked.Count;
+
+        public static string UnlocksSummary => _unlocked.Count == 0 ? "none"
+            : string.Join(", ", Floors.All.Where(f => _unlocked.Contains(f.Floor)).Select(f => f.UnlockItem));
 
         /// <summary>Re-reads inbox.jsonl when it changed. Returns names of newly seen items.</summary>
         public static List<string> PollInbox(bool force = false)
@@ -101,9 +103,15 @@ namespace ADVRArchipelago
 
                 for (int i = _received.Count; i < names.Count; i++) fresh.Add(names[i]);
                 _received = names;
-                Depth = names.Count(n => n == "Progressive Depth");
-                _keys.Clear();
-                foreach (var n in names.Where(n => n.StartsWith("Connector Key: "))) _keys.Add(n);
+                _unlocked.Clear();
+                foreach (var n in names)
+                {
+                    var f = Floors.ByUnlockItem(n);
+                    if (f != null) _unlocked.Add(f.Floor);
+                }
+                for (int i = names.Count - fresh.Count; i < names.Count; i++)
+                    if (!IsOneShot(names[i]) && Floors.ByUnlockItem(names[i]) == null)
+                        APClientMod.Log.Warning($"[AP] unknown item \"{names[i]}\" (ignored)");
             }
             catch (Exception e)
             {

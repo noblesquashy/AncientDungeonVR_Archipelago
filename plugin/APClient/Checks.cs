@@ -1,6 +1,7 @@
 using System;
 using HarmonyLib;
 using Il2Cpp;
+using UnityEngine;
 
 namespace ADVRArchipelago
 {
@@ -18,10 +19,44 @@ namespace ADVRArchipelago
             }
         }
 
+        /// <summary>The game's current floor. Inside a connector this stays the floor the connector
+        /// hangs off (the game never "enters" a connector), see FloorAt.</summary>
         public static DUNGEON_FLOOR CurrentFloor()
         {
             var game = GameHandler.INSTANCE;
             return game == null ? DUNGEON_FLOOR.NONE : game.currentFloor;
+        }
+
+        /// <summary>Floor at a world position, connector-aware: a connector if the position lies in a
+        /// connector's rooms, else the game's current floor.</summary>
+        public static DUNGEON_FLOOR FloorAt(Vector3 position)
+        {
+            try
+            {
+                var g = WorldGeneratorEvolved.GetGeneratorAtRealPosAndHeight(position) ?? WorldGeneratorEvolved.GetGeneratorAtRealPos(position);
+                if (g != null && Floors.Get(g.worldGeneratorFloor)?.Kind == FloorKind.Connector) return g.worldGeneratorFloor;
+            }
+            catch { }
+            return CurrentFloor();
+        }
+
+        /// <summary>Where the local player is, connector-aware.</summary>
+        public static DUNGEON_FLOOR PlayerFloor()
+        {
+            var player = GameHandler.INSTANCE?.playerLiving;
+            if (player == null) return CurrentFloor();
+            return FloorAt(player.transform.position);
+        }
+
+        /// <summary>Connectors are never "entered" by the game (no RecordFloorEntered), so their
+        /// Reach check fires when the player's position is first inside one.</summary>
+        public static void OnPlayerFloorChanged(DUNGEON_FLOOR floor)
+        {
+            var info = Floors.Get(floor);
+            if (info == null || info.Kind != FloorKind.Connector) return;
+            APClientMod.Log.Msg($"[AP] floor entered: {floor} (connector, by position)");
+            Gates.ReportBreachIfLocked(info);
+            Send(APData.ReachName(floor));
         }
     }
 
@@ -55,7 +90,6 @@ namespace ADVRArchipelago
                 APClientMod.Log.Msg($"[AP] boss died on {floor}");
                 var info = Floors.Get(floor);
                 if (info != null && info.HasBoss) Checks.Send(APData.BossName(floor));
-                if (Gates.MainDescentLocked()) Messages.Show($"The way down is sealed: needs Progressive Depth {info?.Tier} (have {APState.Depth})");
             }
             catch (Exception e) { APClientMod.Log.Error("[AP] BossDeathHook: " + e); }
         }
@@ -69,7 +103,9 @@ namespace ADVRArchipelago
             if (!APClientMod.Enabled) return;
             try
             {
-                var floor = Checks.CurrentFloor();
+                // Where the player stands: the relic's own position still reads as the parent floor
+                // inside a connector (fresh-save test, 2026-12-25).
+                var floor = Checks.PlayerFloor();
                 var relic = __instance.rolledItem?.id ?? "?";
                 var info = Floors.Get(floor);
                 APClientMod.Log.Msg($"[AP] relic picked up: {relic} on {floor}");

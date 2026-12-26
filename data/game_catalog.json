@@ -1,0 +1,7148 @@
+{
+ "quests": [
+  {
+   "id": "a_battle_won",
+   "name": "A Battle Won",
+   "desc": "Defeat the Beast with the Mercenary's Armament.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "cosmetic:19",
+   "unlocks_note": "Beast Mask",
+   "predecessors": [
+    "MOSQUITO_BITE"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "a_contract_breached",
+   "name": "A Contract Breached",
+   "desc": "Collect all parts of the Assassin's Armament.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "PROG_FIRST_WEAPON_PART_COLLECTED"
+   ],
+   "events": [
+    "onPlayerDeathOrRunComplete",
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "a_contract_completed",
+   "name": "A Contract Completed",
+   "desc": "Defeat the Beast with the Assassin's Armament.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:pristine_fletching",
+   "unlocks_note": "",
+   "predecessors": [
+    "MOSQUITO_BITE",
+    "A_CONTRACT_BREACHED"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "a_dread_pact_fulfilled",
+   "name": "A Dread Pact Fulfilled",
+   "desc": "Defeat the Beast with the Magician's Armament in Hard Mode at 2.0x difficulty or higher.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "coins:50",
+   "unlocks_note": "",
+   "predecessors": [
+    "A_PACT_FULFILLED"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "a_hard_battle_won",
+   "name": "A Hard Battle Won",
+   "desc": "Defeat the Beast with the Mercenary's Armament in Hard Mode at 2.0x difficulty or higher.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "coins:50",
+   "unlocks_note": "",
+   "predecessors": [
+    "A_BATTLE_WON"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "a_hard_contract_completed",
+   "name": "A Hard Contract Completed",
+   "desc": "Defeat the Beast with the Assassin's Armament in Hard Mode at 2.0x difficulty or higher.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "coins:50",
+   "unlocks_note": "",
+   "predecessors": [
+    "A_CONTRACT_COMPLETED"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "a_modest_offering",
+   "name": "A Modest Offering",
+   "desc": "Donate 250 coins to Donation Scrying Glasses.",
+   "category": "economy",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "insight:10",
+   "unlocks_note": "",
+   "predecessors": [
+    "DEEP_POCKETS"
+   ],
+   "events": [
+    "onPostScryingGlassDonation"
+   ]
+  },
+  {
+   "id": "a_pact_fulfilled",
+   "name": "A Pact Fulfilled",
+   "desc": "Defeat the Beast with the Magician's Armament.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:avenging_angle",
+   "unlocks_note": "",
+   "predecessors": [
+    "MOSQUITO_BITE",
+    "A_PACT_SUNDERED"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "a_pact_sundered",
+   "name": "A Pact Sundered",
+   "desc": "Collect all parts of the Magician's Armament.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "A_CONTRACT_BREACHED"
+   ],
+   "events": [
+    "onPreGameReload"
+   ]
+  },
+  {
+   "id": "a_sacred_vow_upheld",
+   "name": "A Sacred Vow Upheld",
+   "desc": "Defeat the Beast with the Paladin's Armament in Hard Mode at 2.0x difficulty or higher.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "coins:50",
+   "unlocks_note": "",
+   "predecessors": [
+    "A_VOW_UPHELD"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "a_vow_forsworn",
+   "name": "A Vow Forsworn",
+   "desc": "Collect all parts of the Paladin's Armament.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "A_PACT_SUNDERED"
+   ],
+   "events": [
+    "onPlayerDeathOrRunComplete",
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "a_vow_upheld",
+   "name": "A Vow Upheld",
+   "desc": "Defeat the Beast with the Paladin's Armament.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:bottled_lightning",
+   "unlocks_note": "",
+   "predecessors": [
+    "MOSQUITO_BITE",
+    "A_VOW_FORSWORN"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "aberration_obliteration",
+   "name": "Aberration Obliteration",
+   "desc": "Defeat one hundred aberrant enemies.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:holy_underwear",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_BESTIARY"
+   ],
+   "events": [
+    "onEntityDeath"
+   ]
+  },
+  {
+   "id": "acquiring_blood",
+   "name": "Acquiring Blood",
+   "desc": "Defeat The Beast at least 3 times.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "MOSQUITO_BITE"
+   ],
+   "events": [
+    "onPlayerDeathOrRunComplete",
+    "onVersionUpgrade"
+   ]
+  },
+  {
+   "id": "art_critic",
+   "name": "Art Critic",
+   "desc": "Destroy 25 living paintings while they hang on the wall.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:tuning_fork",
+   "unlocks_note": "",
+   "predecessors": [
+    "SURPRISE_TEETH"
+   ],
+   "events": [
+    "onEntityDeath"
+   ]
+  },
+  {
+   "id": "attics_anonymous",
+   "name": "Attics Anonymous",
+   "desc": "Discover 10 secret rooms in the ceiling.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:ascetics_mark",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onEntityDeath"
+   ]
+  },
+  {
+   "id": "big_spender",
+   "name": "Big Spender",
+   "desc": "Acquire four items from shops during a single delve.",
+   "category": "economy",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:incentives_flyer",
+   "unlocks_note": "",
+   "predecessors": [
+    "PROG_ENCOUNTERED_A_MERCHANT_ROOM"
+   ],
+   "events": [
+    "onItemBought"
+   ]
+  },
+  {
+   "id": "black_friday",
+   "name": "Black Friday",
+   "desc": "Raise your merchant discount to 60%.",
+   "category": "economy",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:gaping_totem",
+   "unlocks_note": "",
+   "predecessors": [
+    "YOU_BREAK_IT_YOU_BUY_IT"
+   ],
+   "events": [
+    "onPlayerValueChanged",
+    "onRPCReceived"
+   ]
+  },
+  {
+   "id": "ceramic_panic",
+   "name": "Ceramic Panic",
+   "desc": "Destroy one thousand pots.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:withered_sapling",
+   "unlocks_note": "",
+   "predecessors": [
+    "PROG_DID_5_RUNS"
+   ],
+   "events": [
+    "onPreGameReload"
+   ]
+  },
+  {
+   "id": "clean_the_dungeon",
+   "name": "Clean the Dungeon",
+   "desc": "Enter every floor and connector in a single delve.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "cosmetic:63",
+   "unlocks_note": "Maid Dress",
+   "predecessors": [
+    "THE_HUNTER"
+   ],
+   "events": [
+    "onRoomEntered"
+   ]
+  },
+  {
+   "id": "cleared_out",
+   "name": "Cleared Out",
+   "desc": "Buy 4 items from a single Merchant's shop.",
+   "category": "economy",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "coins:15",
+   "unlocks_note": "",
+   "predecessors": [
+    "BIG_SPENDER"
+   ],
+   "events": [
+    "onItemBought"
+   ]
+  },
+  {
+   "id": "crush_capitalism",
+   "name": "Crush Capitalism",
+   "desc": "Defeat a Mad Merchant.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "cosmetic:27",
+   "unlocks_note": "Merchant Mask",
+   "predecessors": [
+    "PROG_ENCOUNTERED_A_MERCHANT_ROOM"
+   ],
+   "events": [
+    "onEntityDeath",
+    "onWeaponHitEntity"
+   ]
+  },
+  {
+   "id": "deep_cut",
+   "name": "Deep Cut",
+   "desc": "Deal at least twenty-five damage with a single strike.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:warthog_underbelly",
+   "unlocks_note": "",
+   "predecessors": [
+    "UR2OP"
+   ],
+   "events": [
+    "onPrimaryHitEntity",
+    "onSecondaryHitEntity"
+   ]
+  },
+  {
+   "id": "deep_pockets",
+   "name": "Deep Pockets",
+   "desc": "Hold at least 250 coins at once.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:velvet_purse",
+   "unlocks_note": "",
+   "predecessors": [
+    "BIG_SPENDER"
+   ],
+   "events": [
+    "onPlayerValueChanged"
+   ]
+  },
+  {
+   "id": "dentist_delight",
+   "name": "Dentist's Delight",
+   "desc": "Consume a food item made of gold.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:exotic_spice",
+   "unlocks_note": "",
+   "predecessors": [
+    "PROG_ORBS_GALORE_UNLOCKED"
+   ],
+   "events": [
+    "onFoodEaten"
+   ]
+  },
+  {
+   "id": "double_or_nothing",
+   "name": "Double or Nothing",
+   "desc": "Win 500 coins from Bandit Boxes.",
+   "category": "economy",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:fickle_teetotum",
+   "unlocks_note": "",
+   "predecessors": [
+    "YOU_HAVE_A_PROBLEM"
+   ],
+   "events": [
+    "onSlotMachineGamble"
+   ]
+  },
+  {
+   "id": "down_the_hatch",
+   "name": "Down the Hatch",
+   "desc": "Have 250 enemies fall to their deaths in pits.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:cruel_screw",
+   "unlocks_note": "",
+   "predecessors": [
+    "HIT_THE_BRICKS"
+   ],
+   "events": [
+    "onEntityDeath",
+    "onPreGameReload"
+   ]
+  },
+  {
+   "id": "eldritch_mage",
+   "name": "Eldritch Mage",
+   "desc": "Buy at least 5 different augments for the Magician's Armament.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "HAMMER_TIME",
+    "A_PACT_SUNDERED"
+   ],
+   "events": [
+    "onProgressBought",
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "empty_belly",
+   "name": "Empty Belly",
+   "desc": "Escape the Ancient Dungeon without eating any food or dying.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:fragranced_letter",
+   "unlocks_note": "",
+   "predecessors": [
+    "MOSQUITO_BITE"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "errant_entrance",
+   "name": "Errant Entrances",
+   "desc": "Discover 10 secret rooms in the wall.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:thiefs_mark",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onRoomEntered"
+   ]
+  },
+  {
+   "id": "feed_the_friend",
+   "name": "Feed The Friend",
+   "desc": "Throw a dragonfruit into a pit.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:pit_friend",
+   "unlocks_note": "",
+   "predecessors": [
+    "PROG_ENCOUNTERED_A_DRAGONFRUIT"
+   ],
+   "events": [
+    "onEntityDeath"
+   ]
+  },
+  {
+   "id": "fine_dining",
+   "name": "Fine Dining",
+   "desc": "Consume a golden dragonfruit.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "DENTIST_DELIGHT",
+    "PROG_EXOTIC_DELICACIES_UNLOCKED"
+   ],
+   "events": [
+    "onFoodEaten"
+   ]
+  },
+  {
+   "id": "good_luck",
+   "name": "Good Luck!",
+   "desc": "Enter the Ancient Dungeon for the first time.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:jade_turtleshell",
+   "unlocks_note": "",
+   "predecessors": [],
+   "events": [
+    "onDungeonGenerated"
+   ]
+  },
+  {
+   "id": "grand_cartographer",
+   "name": "Grand Cartographer",
+   "desc": "Discover a point of interest on every floor.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "cosmetic:62",
+   "unlocks_note": "",
+   "predecessors": [
+    "PROG_ENCOUNTERED_A_POI"
+   ],
+   "events": [
+    "onPlayerDeathOrRunComplete"
+   ]
+  },
+  {
+   "id": "grand_hunt",
+   "name": "Grand Hunt",
+   "desc": "Complete the Bestiary.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "GRAND_SLAMMED"
+   ],
+   "events": [
+    "onPlayerDeathOrRunComplete"
+   ]
+  },
+  {
+   "id": "grand_slammed",
+   "name": "Grand Slammed",
+   "desc": "Defeat 1000 enemies.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:ticking_treat",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_BESTIARY"
+   ],
+   "events": [
+    "onPreGameReload"
+   ]
+  },
+  {
+   "id": "grand_spammed",
+   "name": "Grand Spammed",
+   "desc": "Spend 1000 coins at shops.",
+   "category": "economy",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:spoiled_brat",
+   "unlocks_note": "",
+   "predecessors": [
+    "BIG_SPENDER"
+   ],
+   "events": [
+    "onPreGameReload"
+   ]
+  },
+  {
+   "id": "hale_and_hearty",
+   "name": "Hale And Hearty",
+   "desc": "Raise your maximum health to at least 5 full hearts.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:heavy_yoke",
+   "unlocks_note": "",
+   "predecessors": [
+    "FEED_THE_FRIEND"
+   ],
+   "events": [
+    "onPlayerValueChanged"
+   ]
+  },
+  {
+   "id": "hammer_time",
+   "name": "Hammer Time",
+   "desc": "Use The Blacksmith's Anvil to augment a weapon.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:threshing_blade",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_BLACKSMITHS_ANVIL"
+   ],
+   "events": [
+    "onProgressBought",
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "hasty_gatekeeper",
+   "name": "Hasty Gatekeeper",
+   "desc": "Complete the Overgrown Gatehouse in 75 seconds or less.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "QUICK_LIKE_A_BUNNY"
+   ],
+   "events": [
+    "onAfterBossAreaGenerated",
+    "onDungeonGenerated"
+   ]
+  },
+  {
+   "id": "hit_the_bricks",
+   "name": "Hit the Bricks",
+   "desc": "Defeat 50 enemies by slamming them into walls.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:crushing_jaws",
+   "unlocks_note": "",
+   "predecessors": [
+    "DEEP_CUT"
+   ],
+   "events": [
+    "onEntityDeath"
+   ]
+  },
+  {
+   "id": "holy_champion",
+   "name": "Holy Champion",
+   "desc": "Buy at least 5 different augments for the Paladin's Armament.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "HAMMER_TIME",
+    "A_VOW_FORSWORN"
+   ],
+   "events": [
+    "onProgressBought",
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "insistent_demands",
+   "name": "Insistent Demands",
+   "desc": "Gain at least three bonus attack damage from active Demanding Orbs.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "coins:25",
+   "unlocks_note": "",
+   "predecessors": [
+    "ORB_SOME_TRIO"
+   ],
+   "events": [
+    "onPotionEffectStarted"
+   ]
+  },
+  {
+   "id": "itsy_bitsy",
+   "name": "Itsy Bitsy",
+   "desc": "Use a Contracting Orb to shrink yourself.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:bee_stinger",
+   "unlocks_note": "",
+   "predecessors": [
+    "DENTIST_DELIGHT"
+   ],
+   "events": [
+    "onPlayerValueChanged"
+   ]
+  },
+  {
+   "id": "jackpot",
+   "name": "Jackpot!",
+   "desc": "Win big on The Merchant's slot machine.",
+   "category": "economy",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:lucky_horseshoe",
+   "unlocks_note": "",
+   "predecessors": [
+    "PROG_JACKPOT_JUNCTION_UNLOCKED"
+   ],
+   "events": [
+    "onPreGameReload"
+   ]
+  },
+  {
+   "id": "journals",
+   "name": "Seer-ious Work",
+   "desc": "Remind a sealed soul of who they used to be.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onPlayerDeathOrRunComplete",
+    "onVersionUpgrade"
+   ]
+  },
+  {
+   "id": "laid_to_rest",
+   "name": "Laid to Rest",
+   "desc": "Complete 3 unique sealed soul delves.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:lobster_bib",
+   "unlocks_note": "",
+   "predecessors": [
+    "LOST_SOUL"
+   ],
+   "events": [
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "lost_soul",
+   "name": "Lost Soul",
+   "desc": "Complete your first sealed soul delve.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:relentless_orchestrina",
+   "unlocks_note": "",
+   "predecessors": [
+    "JOURNALS"
+   ],
+   "events": [
+    "onSpawnInHomeBase",
+    "onVersionUpgrade"
+   ]
+  },
+  {
+   "id": "master_of_unlocking",
+   "name": "Master of Unlocking",
+   "desc": "Open 250 chests.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "coins:25",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onPreGameReload"
+   ]
+  },
+  {
+   "id": "merchant_shop_boycott",
+   "name": "Merchant Shop Boycott",
+   "desc": "Escape the Ancient Dungeon without entering a shop.",
+   "category": "economy",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:grinning_totem",
+   "unlocks_note": "",
+   "predecessors": [
+    "GRAND_SPAMMED"
+   ],
+   "events": [
+    "onDungeonGenerated",
+    "onRoomEntered",
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "merciless_killer",
+   "name": "Merciless Killer",
+   "desc": "Buy at least 5 different augments for the Assassin's Armament.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "HAMMER_TIME",
+    "A_CONTRACT_BREACHED"
+   ],
+   "events": [
+    "onProgressBought",
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "mind_if_we_pop_in",
+   "name": "Mind If We Pop In?",
+   "desc": "Overcome 5 Challenge Chest's trials.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:deafening_bell",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": []
+  },
+  {
+   "id": "mock_the_cradle",
+   "name": "Mock the Cradle",
+   "desc": "Survive the Arena until the Beast's Cradle with any weapon.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:jousting_lance",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_BESTIARY"
+   ],
+   "events": [
+    "onRoomEntered"
+   ]
+  },
+  {
+   "id": "model_adventurer",
+   "name": "Model Adventurer",
+   "desc": "Escape the Ancient Dungeon in Hard Mode at 3.0x difficulty or higher.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "A_HARD_BATTLE_WON",
+    "A_HARD_CONTRACT_COMPLETED",
+    "A_DREAD_PACT_FULFILLED",
+    "A_SACRED_VOW_UPHELD"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "mosquito_bite",
+   "name": "What lies below",
+   "desc": "Find out what lies at the end of the dungeon.",
+   "category": "exploration",
+   "main_quest": true,
+   "progression_milestone": false,
+   "unlocks": "insight:25",
+   "unlocks_note": "",
+   "predecessors": [],
+   "events": [
+    "onDungeonGenerated"
+   ]
+  },
+  {
+   "id": "orb_some_trio",
+   "name": "Orb-some Trio",
+   "desc": "Have three different Orb effects active on yourself at the same time.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "coins:25",
+   "unlocks_note": "",
+   "predecessors": [
+    "PROG_ORBS_GALORE_UNLOCKED"
+   ],
+   "events": [
+    "onPotionEffectStarted"
+   ]
+  },
+  {
+   "id": "out_of_business",
+   "name": "Out of Business",
+   "desc": "Enter an abandoned shop.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "CRUSH_CAPITALISM"
+   ],
+   "events": [
+    "onRoomEntered"
+   ]
+  },
+  {
+   "id": "overstuffed",
+   "name": "Overstuffed",
+   "desc": "Eat every tier of food during a single delve.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:cinched_belt",
+   "unlocks_note": "",
+   "predecessors": [
+    "HALE_AND_HEARTY"
+   ],
+   "events": [
+    "onDungeonGenerated",
+    "onFoodEaten"
+   ]
+  },
+  {
+   "id": "prog_did_5_runs",
+   "name": "prog_did_5_runs",
+   "desc": "",
+   "category": "",
+   "main_quest": false,
+   "progression_milestone": true,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onPlayerDeathOrRunComplete"
+   ]
+  },
+  {
+   "id": "prog_encountered_a_dragonfruit",
+   "name": "prog_encountered_a_dragonfruit",
+   "desc": "",
+   "category": "",
+   "main_quest": false,
+   "progression_milestone": true,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "PROG_EXOTIC_DELICACIES_UNLOCKED"
+   ],
+   "events": [
+    "onObjectGrab",
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "prog_encountered_a_merchant_room",
+   "name": "prog_encountered_a_merchant_room",
+   "desc": "",
+   "category": "",
+   "main_quest": false,
+   "progression_milestone": true,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onRoomEntered"
+   ]
+  },
+  {
+   "id": "prog_encountered_a_poi",
+   "name": "prog_encountered_a_poi",
+   "desc": "",
+   "category": "",
+   "main_quest": false,
+   "progression_milestone": true,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onRoomEntered"
+   ]
+  },
+  {
+   "id": "prog_exotic_delicacies_unlocked",
+   "name": "Exotic Delicacies",
+   "desc": "",
+   "category": "",
+   "main_quest": false,
+   "progression_milestone": true,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onProgressBought",
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "prog_first_weapon_part_collected",
+   "name": "prog_first_weapon_part_collected",
+   "desc": "",
+   "category": "",
+   "main_quest": false,
+   "progression_milestone": true,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onPlayerDeathOrRunComplete",
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "prog_jackpot_junction_unlocked",
+   "name": "prog_jackpot_junction_unlocked",
+   "desc": "",
+   "category": "",
+   "main_quest": false,
+   "progression_milestone": true,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onProgressBought",
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "prog_orbs_galore_unlocked",
+   "name": "Orbs Galore",
+   "desc": "",
+   "category": "",
+   "main_quest": false,
+   "progression_milestone": true,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onProgressBought",
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "prog_shiney_slimey_unlocked",
+   "name": "Shiney Slimey",
+   "desc": "",
+   "category": "",
+   "main_quest": false,
+   "progression_milestone": true,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onProgressBought",
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "quick_like_a_bunny",
+   "name": "Quick Like A Bunny",
+   "desc": "Escape the Ancient Dungeon in under twenty minutes.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:caged_match",
+   "unlocks_note": "",
+   "predecessors": [
+    "MOSQUITO_BITE"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "reliquary_carry",
+   "name": "Reliquary Carry",
+   "desc": "Collect more than 30 relics in a single run.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:cursed_knife",
+   "unlocks_note": "",
+   "predecessors": [
+    "THEY_BELONG_IN_A_MUSEUM"
+   ],
+   "events": [
+    "onPreGameReload"
+   ]
+  },
+  {
+   "id": "ride_the_waves",
+   "name": "Ride the Waves",
+   "desc": "Reach an arena score of 750 or more.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "coins:75",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_BESTIARY"
+   ],
+   "events": [
+    "onArenaWaveCleared",
+    "onPlayerDeath"
+   ]
+  },
+  {
+   "id": "risky_bossness",
+   "name": "Risky Boss-ness",
+   "desc": "Challenge and destroy a boss with only a half-heart of health.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:winged_shoe",
+   "unlocks_note": "",
+   "predecessors": [
+    "DEEP_CUT"
+   ],
+   "events": [
+    "onEntityDeath",
+    "onRoomEntered"
+   ]
+  },
+  {
+   "id": "savage_soldier",
+   "name": "Savage Soldier",
+   "desc": "Buy at least 5 different augments for the Mercenary's Armament.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "HAMMER_TIME"
+   ],
+   "events": [
+    "onProgressBought",
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "second_sight",
+   "name": "Second Sight",
+   "desc": "Take the Scribe's Monocle.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:scribes_monocle",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onPickupTaken"
+   ]
+  },
+  {
+   "id": "shiney_slimey",
+   "name": "Shiney Slimey",
+   "desc": "Defeat 10 Golden Slimes.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "cosmetic:17",
+   "unlocks_note": "Crown",
+   "predecessors": [
+    "PROG_SHINEY_SLIMEY_UNLOCKED"
+   ],
+   "events": [
+    "onPlayerDeathOrRunComplete"
+   ]
+  },
+  {
+   "id": "show_off",
+   "name": "Show Off",
+   "desc": "Escape the Ancient Dungeon with no active relics in your party.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:potluck_ladle",
+   "unlocks_note": "",
+   "predecessors": [
+    "EMPTY_BELLY"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "spoilsport",
+   "name": "Spoilsport",
+   "desc": "Defeat a boss at full health with a single weapon strike.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:fungal_growth",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_HUNTER"
+   ],
+   "events": [
+    "onEntityDeath"
+   ]
+  },
+  {
+   "id": "surprise_teeth",
+   "name": "Surprise! Teeth!",
+   "desc": "Defeat 15 Chest Mimics.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:two_headed_coin",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onEntityDeath"
+   ]
+  },
+  {
+   "id": "the_anosmic",
+   "name": "The Anosmic",
+   "desc": "Traverse The Noxious Sewers without taking any damage or reviving teammates.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:miasmic_toadskin",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_GATEKEEPER"
+   ],
+   "events": [
+    "onAfterBossAreaGenerated"
+   ]
+  },
+  {
+   "id": "the_bestiary",
+   "name": "The Bestiary",
+   "desc": "Record kills for 45 different creatures in the Acolyte's Bestiary.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onPlayerDeathOrRunComplete",
+    "onVersionUpgrade"
+   ]
+  },
+  {
+   "id": "the_blacksmiths_anvil",
+   "name": "The Blacksmith's Anvil",
+   "desc": "Repair the blacksmith's anvil.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": []
+  },
+  {
+   "id": "the_caretaker",
+   "name": "The Caretaker",
+   "desc": "Traverse The Beast's Cradle without taking any damage or reviving teammates.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:four_leaf_clover_new",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_MINER"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "the_cultivator",
+   "name": "The Cultivator",
+   "desc": "Traverse The Sunken Courtyard without taking any damage or reviving teammates.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:ram_horn",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_GATEKEEPER"
+   ],
+   "events": [
+    "onAfterBossAreaGenerated"
+   ]
+  },
+  {
+   "id": "the_delver",
+   "name": "The Delver",
+   "desc": "Traverse The Infested Dungeon without taking any damage or reviving teammates.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:slobbering_totem",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_GATEKEEPER"
+   ],
+   "events": [
+    "onAfterBossAreaGenerated"
+   ]
+  },
+  {
+   "id": "the_door",
+   "name": "The Rift",
+   "desc": "Defeat the Beast with each of the four Armaments.",
+   "category": "exploration",
+   "main_quest": true,
+   "progression_milestone": false,
+   "unlocks": "insight:25",
+   "unlocks_note": "",
+   "predecessors": [
+    "MOSQUITO_BITE"
+   ],
+   "events": [
+    "onPlayerDeathOrRunComplete"
+   ]
+  },
+  {
+   "id": "the_end",
+   "name": "???",
+   "desc": "Coming soon... Thank you for playing Ancient Dungeon!",
+   "category": "exploration",
+   "main_quest": true,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_DOOR"
+   ],
+   "events": []
+  },
+  {
+   "id": "the_gatekeeper",
+   "name": "The Gatekeeper",
+   "desc": "Traverse The Overgrown Gatehouse without taking any damage or reviving teammates.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:glowing_spot",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onAfterBossAreaGenerated"
+   ]
+  },
+  {
+   "id": "the_hunter",
+   "name": "The Hunter",
+   "desc": "Find out what the hunter roaming the dungeon is up to...",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "MOSQUITO_BITE"
+   ],
+   "events": [
+    "onPlayerDeathOrRunComplete",
+    "onVersionUpgrade"
+   ]
+  },
+  {
+   "id": "the_librarian",
+   "name": "The Librarian",
+   "desc": "Traverse The Forgotten Library without taking any damage or reviving teammates.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:dowry_chest",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_DELVER"
+   ],
+   "events": [
+    "onAfterBossAreaGenerated"
+   ]
+  },
+  {
+   "id": "the_miner",
+   "name": "The Miner",
+   "desc": "Traverse The Gloaming Mines without taking any damage or reviving teammates.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:durian_husk",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_LIBRARIAN"
+   ],
+   "events": [
+    "onAfterBossAreaGenerated"
+   ]
+  },
+  {
+   "id": "the_road_less_traveled",
+   "name": "The Road Less Traveled",
+   "desc": "Escape The Ancient Dungeon without entering the Infested Dungeon, Forgotten Library, or Gloaming Mines.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:ornate_fulcrum",
+   "unlocks_note": "",
+   "predecessors": [
+    "MOSQUITO_BITE"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "the_savant",
+   "name": "The Savant",
+   "desc": "Traverse The Whispering Rooms without taking any damage or reviving teammates.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:volatile_heart",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_CULTIVATOR"
+   ],
+   "events": [
+    "onAfterBossAreaGenerated"
+   ]
+  },
+  {
+   "id": "the_spelunker",
+   "name": "The Spelunker",
+   "desc": "Traverse The Luminous Depths without taking any damage or reviving teammates.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:burlap_blindfold",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_LIBRARIAN"
+   ],
+   "events": [
+    "onAfterBossAreaGenerated"
+   ]
+  },
+  {
+   "id": "they_belong_in_a_museum",
+   "name": "They Belong in a Museum!",
+   "desc": "Collect 500 relics in total.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:shining_catalyst",
+   "unlocks_note": "",
+   "predecessors": [
+    "UR2OP"
+   ],
+   "events": [
+    "onPreGameReload"
+   ]
+  },
+  {
+   "id": "try_hard",
+   "name": "Try Hard",
+   "desc": "Escape The Ancient Dungeon after re-entering once.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:vial_of_blue_blood",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_HUNTER"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "try_hard_with_a_vengeance",
+   "name": "Try Hard with a Vengeance",
+   "desc": "Escape The Ancient Dungeon after re-entering three times.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:thrice_baked_beans",
+   "unlocks_note": "",
+   "predecessors": [
+    "TRY_HARDER"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "try_harder",
+   "name": "Try Harder",
+   "desc": "Escape The Ancient Dungeon after re-entering twice.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:twice_baked_beans",
+   "unlocks_note": "",
+   "predecessors": [
+    "TRY_HARD"
+   ],
+   "events": [
+    "onRunComplete"
+   ]
+  },
+  {
+   "id": "un_parry_leled",
+   "name": "Un-parry-leled",
+   "desc": "Defeat 5 Possessed Armors.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:bargain_signed_in_blood",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onEntityDeath",
+    "onVersionUpgrade"
+   ]
+  },
+  {
+   "id": "unerring_daring",
+   "name": "Unerring Daring",
+   "desc": "Strike enemies with a ranged weapon twenty-five times in a row without missing.",
+   "category": "combat",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:needle_of_oroborous",
+   "unlocks_note": "",
+   "predecessors": [
+    "DEEP_CUT"
+   ],
+   "events": [
+    "onKnifeThrow",
+    "onRangedHitEntity",
+    "onRangedWeaponCollide"
+   ]
+  },
+  {
+   "id": "unsealed_souls",
+   "name": "Unsealed Souls",
+   "desc": "Complete the delve of every Sealed Soul.",
+   "category": "trial",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "",
+   "unlocks_note": "",
+   "predecessors": [
+    "LAID_TO_REST"
+   ],
+   "events": [
+    "onSpawnInHomeBase"
+   ]
+  },
+  {
+   "id": "untouchable_trek",
+   "name": "Untouchable Trek",
+   "desc": "Traverse two consecutive floors without taking any damage or reviving teammates.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "coins:20",
+   "unlocks_note": "",
+   "predecessors": [
+    "THE_ANOSMIC"
+   ],
+   "events": [
+    "onAfterBossAreaGenerated"
+   ]
+  },
+  {
+   "id": "ur2op",
+   "name": "UR2OP",
+   "desc": "Acquire three highly powerful items during a single delve.",
+   "category": "collection",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:whipping_toy",
+   "unlocks_note": "",
+   "predecessors": [
+    "PROG_DID_5_RUNS"
+   ],
+   "events": [
+    "onPickupTaken"
+   ]
+  },
+  {
+   "id": "wanderlust",
+   "name": "Wanderlust",
+   "desc": "Enter 250 rooms in the Ancient Dungeon.",
+   "category": "exploration",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:door_chime",
+   "unlocks_note": "",
+   "predecessors": [
+    "GOOD_LUCK"
+   ],
+   "events": [
+    "onRoomEntered",
+    "onVersionUpgrade"
+   ]
+  },
+  {
+   "id": "you_break_it_you_buy_it",
+   "name": "You Break It, You Buy It",
+   "desc": "Lower your merchant discount to -100%.",
+   "category": "economy",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:silver_chime",
+   "unlocks_note": "",
+   "predecessors": [
+    "CRUSH_CAPITALISM"
+   ],
+   "events": [
+    "onPlayerValueChanged",
+    "onRPCReceived"
+   ]
+  },
+  {
+   "id": "you_have_a_problem",
+   "name": "You Have A Problem",
+   "desc": "Use a Bandit Box at least twenty times during a single delve.",
+   "category": "economy",
+   "main_quest": false,
+   "progression_milestone": false,
+   "unlocks": "relic:chicken_dinner",
+   "unlocks_note": "",
+   "predecessors": [
+    "JACKPOT"
+   ],
+   "events": [
+    "onDungeonGenerated",
+    "onSlotMachineGamble"
+   ]
+  }
+ ],
+ "memories": [
+  {
+   "id": "alchemist_delve",
+   "name": "The Alchemist's Delve",
+   "desc": "The Alchemist concocted elixirs of terrible power. They will be your only defense within the dungeon.",
+   "special_event_requirement": "1021",
+   "weapons": [
+    "unarmed"
+   ],
+   "insight": "15",
+   "crystal": "AlchemistDelve"
+  },
+  {
+   "id": "ascetic_delve",
+   "name": "The Ascetic's Delve",
+   "desc": "The Ascetic believed in strength through deprivation. The dungeon will leave you with empty hands.",
+   "special_event_requirement": "1031",
+   "weapons": [
+    "magicwand",
+    "swordknife",
+    "crossbowdagger",
+    "flailbomb"
+   ],
+   "insight": "20",
+   "crystal": "AsceticDelve"
+  },
+  {
+   "id": "berserker_delve",
+   "name": "The Berserker's Delve",
+   "desc": "The Berserker exulted in death and danger. The dungeon will have an increased enemy count.",
+   "special_event_requirement": "1020",
+   "weapons": [
+    "swordknife"
+   ],
+   "insight": "8",
+   "crystal": "BersekerDelve"
+  },
+  {
+   "id": "biologist_delve",
+   "name": "The Biologist's Delve",
+   "desc": "The Biologist delighted in observing all creatures. The dungeon will contain a menagerie.",
+   "special_event_requirement": "1010",
+   "weapons": [
+    "magicwand"
+   ],
+   "insight": "10",
+   "crystal": "BiologistDelve"
+  },
+  {
+   "id": "cartographer_delve",
+   "name": "The Cartographer's Delve",
+   "desc": "The Cartographer thrilled in walking untrodden paths. The dungeon will be a lot larger than usual.",
+   "special_event_requirement": "1001",
+   "weapons": [
+    "swordknife",
+    "flailbomb",
+    "crossbowdagger",
+    "magicwand"
+   ],
+   "insight": "12",
+   "crystal": "CartographerDelve"
+  },
+  {
+   "id": "gambler_delve",
+   "name": "The Gambler's Delve",
+   "desc": "The Gambler reveled in risk. The dungeon will gift its boons at random, for weal or woe.",
+   "special_event_requirement": "1000",
+   "weapons": [
+    "swordknife",
+    "flailbomb",
+    "crossbowdagger",
+    "magicwand"
+   ],
+   "insight": "10",
+   "crystal": "GamblerDelve"
+  },
+  {
+   "id": "hunter_delve",
+   "name": "The Hunter's Delve",
+   "desc": "The Hunter demanded only the greatest of prey. The dungeon will accommodate.",
+   "special_event_requirement": "1011",
+   "weapons": [
+    "swordknife",
+    "flailbomb",
+    "crossbowdagger",
+    "magicwand"
+   ],
+   "insight": "10",
+   "crystal": "HunterDelve"
+  },
+  {
+   "id": "penitent_delve",
+   "name": "The Penitent's Delve",
+   "desc": "The Penitent humbled himself through constant flagellation. You will be hardy, but take constant damage every few seconds.",
+   "special_event_requirement": "1030",
+   "weapons": [
+    "swordknife",
+    "flailbomb",
+    "crossbowdagger",
+    "magicwand"
+   ],
+   "insight": "10",
+   "crystal": "PentitentDelve"
+  }
+ ],
+ "lore_pages": [
+  {
+   "file": "lore_id_11",
+   "belongs_to": "The Alchemist",
+   "journal_id": 11,
+   "title": "Page 1"
+  },
+  {
+   "file": "lore_id_30",
+   "belongs_to": "The Alchemist",
+   "journal_id": 30,
+   "title": "Page 2"
+  },
+  {
+   "file": "lore_id_33",
+   "belongs_to": "The Alchemist",
+   "journal_id": 33,
+   "title": "Page 3"
+  },
+  {
+   "file": "lore_id_37",
+   "belongs_to": "The Ascetic",
+   "journal_id": 37,
+   "title": "Page 1"
+  },
+  {
+   "file": "lore_id_40",
+   "belongs_to": "The Ascetic",
+   "journal_id": 40,
+   "title": "Page 2"
+  },
+  {
+   "file": "lore_id_41",
+   "belongs_to": "The Ascetic",
+   "journal_id": 41,
+   "title": "Page 3"
+  },
+  {
+   "file": "lore_id_2",
+   "belongs_to": "The Berserker",
+   "journal_id": 2,
+   "title": "Page 1"
+  },
+  {
+   "file": "lore_id_13",
+   "belongs_to": "The Berserker",
+   "journal_id": 13,
+   "title": "Page 2"
+  },
+  {
+   "file": "lore_id_21",
+   "belongs_to": "The Berserker",
+   "journal_id": 21,
+   "title": "Page 3"
+  },
+  {
+   "file": "lore_id_3",
+   "belongs_to": "The Biologist",
+   "journal_id": 3,
+   "title": "Page 1"
+  },
+  {
+   "file": "lore_id_22",
+   "belongs_to": "The Biologist",
+   "journal_id": 22,
+   "title": "Page 2"
+  },
+  {
+   "file": "lore_id_24",
+   "belongs_to": "The Biologist",
+   "journal_id": 24,
+   "title": "Page 3"
+  },
+  {
+   "file": "beasts_cradle",
+   "belongs_to": "The Cartographer",
+   "journal_id": 3004,
+   "title": "Beast's Cradle"
+  },
+  {
+   "file": "forgotten_library",
+   "belongs_to": "The Cartographer",
+   "journal_id": 3002,
+   "title": "Forgotten Library"
+  },
+  {
+   "file": "gloaming_mines",
+   "belongs_to": "The Cartographer",
+   "journal_id": 3003,
+   "title": "Gloaming Mines"
+  },
+  {
+   "file": "infested_dungeon",
+   "belongs_to": "The Cartographer",
+   "journal_id": 3001,
+   "title": "Infested Dungeon"
+  },
+  {
+   "file": "luminous_depths",
+   "belongs_to": "The Cartographer",
+   "journal_id": 3006,
+   "title": "Luminous Depths"
+  },
+  {
+   "file": "noxious_sewers",
+   "belongs_to": "The Cartographer",
+   "journal_id": 3005,
+   "title": "Noxious Sewers"
+  },
+  {
+   "file": "overgrown_gatehouse",
+   "belongs_to": "The Cartographer",
+   "journal_id": 3000,
+   "title": "Overgrown Gatehouse"
+  },
+  {
+   "file": "sunken_courtyard",
+   "belongs_to": "The Cartographer",
+   "journal_id": 3007,
+   "title": ""
+  },
+  {
+   "file": "whispering_rooms",
+   "belongs_to": "The Cartographer",
+   "journal_id": 3008,
+   "title": ""
+  },
+  {
+   "file": "lore_id_20",
+   "belongs_to": "The Cartographer",
+   "journal_id": 20,
+   "title": "Page 1"
+  },
+  {
+   "file": "lore_id_31",
+   "belongs_to": "The Cartographer",
+   "journal_id": 31,
+   "title": "Page 2"
+  },
+  {
+   "file": "lore_id_38",
+   "belongs_to": "The Cartographer",
+   "journal_id": 38,
+   "title": "Page 3"
+  },
+  {
+   "file": "lore_id_1",
+   "belongs_to": "The Gambler",
+   "journal_id": 1,
+   "title": "Page 1"
+  },
+  {
+   "file": "lore_id_10",
+   "belongs_to": "The Gambler",
+   "journal_id": 10,
+   "title": "Page 2"
+  },
+  {
+   "file": "lore_id_12",
+   "belongs_to": "The Gambler",
+   "journal_id": 12,
+   "title": "Page 3"
+  },
+  {
+   "file": "lore_id_34",
+   "belongs_to": "The Hunter",
+   "journal_id": 34,
+   "title": "Page 1"
+  },
+  {
+   "file": "lore_id_35",
+   "belongs_to": "The Hunter",
+   "journal_id": 35,
+   "title": "Page 2"
+  },
+  {
+   "file": "lore_id_36",
+   "belongs_to": "The Hunter",
+   "journal_id": 36,
+   "title": "Page 3"
+  },
+  {
+   "file": "lore_id_23",
+   "belongs_to": "The Penitent",
+   "journal_id": 23,
+   "title": "Page 1"
+  },
+  {
+   "file": "lore_id_32",
+   "belongs_to": "The Penitent",
+   "journal_id": 32,
+   "title": "Page 2"
+  },
+  {
+   "file": "lore_id_39",
+   "belongs_to": "The Penitent",
+   "journal_id": 39,
+   "title": "Page 3"
+  },
+  {
+   "file": "lore_id_2001",
+   "belongs_to": "The Scholar",
+   "journal_id": 2001,
+   "title": "Page 1"
+  },
+  {
+   "file": "lore_id_2002",
+   "belongs_to": "The Scholar",
+   "journal_id": 2002,
+   "title": "Page 2"
+  },
+  {
+   "file": "lore_id_2003",
+   "belongs_to": "The Scholar",
+   "journal_id": 2003,
+   "title": "Page 3"
+  },
+  {
+   "file": "lore_id_2004",
+   "belongs_to": "The Scholar",
+   "journal_id": 2004,
+   "title": "Page 4"
+  },
+  {
+   "file": "lore_id_2005",
+   "belongs_to": "The Scholar",
+   "journal_id": 2005,
+   "title": "Page 5"
+  },
+  {
+   "file": "lore_id_2006",
+   "belongs_to": "The Scholar",
+   "journal_id": 2006,
+   "title": "Page 6"
+  },
+  {
+   "file": "lore_id_2007",
+   "belongs_to": "The Scholar",
+   "journal_id": 2007,
+   "title": "Page 7"
+  },
+  {
+   "file": "lore_id_2008",
+   "belongs_to": "The Scholar",
+   "journal_id": 2008,
+   "title": "Page 8"
+  },
+  {
+   "file": "lore_id_2009",
+   "belongs_to": "The Scholar",
+   "journal_id": 2009,
+   "title": "Page 9"
+  },
+  {
+   "file": "lore_id_2011",
+   "belongs_to": "The Scholar",
+   "journal_id": 2011,
+   "title": "Page 10"
+  },
+  {
+   "file": "lore_id_2013",
+   "belongs_to": "The Scholar",
+   "journal_id": 2013,
+   "title": "Page 11"
+  },
+  {
+   "file": "lore_id_2015",
+   "belongs_to": "The Scholar",
+   "journal_id": 2015,
+   "title": "Page 12"
+  },
+  {
+   "file": "lore_id_2017",
+   "belongs_to": "The Scholar",
+   "journal_id": 2017,
+   "title": "Page 13"
+  },
+  {
+   "file": "lore_id_2010",
+   "belongs_to": "The Vagabond",
+   "journal_id": 2010,
+   "title": "Page 1"
+  },
+  {
+   "file": "lore_id_2012",
+   "belongs_to": "The Vagabond",
+   "journal_id": 2012,
+   "title": "Page 2"
+  },
+  {
+   "file": "lore_id_2014",
+   "belongs_to": "The Vagabond",
+   "journal_id": 2014,
+   "title": "Page 3"
+  },
+  {
+   "file": "lore_id_2016",
+   "belongs_to": "The Vagabond",
+   "journal_id": 2016,
+   "title": "Page 4"
+  }
+ ],
+ "relics": [
+  {
+   "id": "abacus_bead",
+   "name": "Abacus Bead",
+   "desc": "Ranged strikes have a chance to hit twice",
+   "tier": "2",
+   "price": "30",
+   "weight": "50",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "alchemists_mark",
+   "name": "Alchemist's Mark",
+   "desc": "Once charged, use to produce a random orb",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "anarchists_brand",
+   "name": "Anarchist's Brand",
+   "desc": "For a cost, use to cause an explosion",
+   "tier": "2",
+   "price": "20",
+   "weight": "75",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "anarchists_mark",
+   "name": "Anarchist's Mark",
+   "desc": "Once charged, use to cause an explosion",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "arena_curse_of_binding",
+   "name": "Curse of Binding",
+   "desc": "Your maximum heart containers are locked and protection hearts are capped at one",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "ARENA_SUPER_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "arena_curse_of_decay",
+   "name": "Curse of Decay",
+   "desc": "At the end of every wave you lose half a protection heart",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "ARENA_SUPER_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "arena_curse_of_echoes",
+   "name": "Curse of Echoes",
+   "desc": "Slain enemies have a 10% chance to return later in the wave",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "5",
+   "mark": false,
+   "pools": [
+    "ARENA_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "arena_curse_of_famine",
+   "name": "Curse of Famine",
+   "desc": "Food appears about a third less often in the relic picks between waves",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "ARENA_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "arena_curse_of_frailty",
+   "name": "Curse of Frailty",
+   "desc": "You lose one heart container",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "100",
+   "mark": false,
+   "pools": [
+    "ARENA_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "arena_curse_of_greed",
+   "name": "Curse of Greed",
+   "desc": "Shop prices are 25% higher",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "6",
+   "mark": false,
+   "pools": [
+    "ARENA_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "arena_curse_of_haste",
+   "name": "Curse of Haste",
+   "desc": "Groups arrive with one more enemy still alive. Time between individual spawns is reduced by 15%",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "ARENA_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "arena_curse_of_hunger",
+   "name": "Curse of Hunger",
+   "desc": "No food heals more than one heart. With two, none heals more than half a heart",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "2",
+   "mark": false,
+   "pools": [
+    "ARENA_SUPER_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true",
+    "preObjectSpawnListeners": "{"
+   }
+  },
+  {
+   "id": "arena_curse_of_leaden_feet",
+   "name": "Curse of Leaden Feet",
+   "desc": "When hit, your movement speed is reduced by 50% for 3 seconds",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "ARENA_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "arena_curse_of_mortality",
+   "name": "Curse of Mortality",
+   "desc": "The first hit you take in each wave costs at least a whole heart",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "ARENA_SUPER_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "arena_curse_of_retribution",
+   "name": "Curse of Retribution",
+   "desc": "The first hit you take in each wave deals double damage",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "ARENA_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "arena_curse_of_rust",
+   "name": "Curse of Rust",
+   "desc": "Your weapons deal 10% less damage",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "ARENA_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "arena_curse_of_scarcity",
+   "name": "Curse of Scarcity",
+   "desc": "On the next floor, relic picks offer one relic fewer",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "10",
+   "mark": false,
+   "pools": [
+    "ARENA_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "arena_curse_of_the_horde",
+   "name": "Curse of the Horde",
+   "desc": "Each wave brings 15% more enemies",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "4",
+   "mark": false,
+   "pools": [
+    "ARENA_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "arena_curse_of_vitality",
+   "name": "Curse of Vitality",
+   "desc": "Enemies have 20% more health",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "50",
+   "mark": false,
+   "pools": [
+    "ARENA_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "arena_curse_of_wrath",
+   "name": "Curse of Wrath",
+   "desc": "Enemies have a 10% chance to deal double damage",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "ARENA_CURSE"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "ascetics_mark",
+   "name": "Ascetic's Mark",
+   "desc": "Once charged, use to improve a random characteristic",
+   "tier": "2",
+   "price": "50",
+   "weight": "50",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "assassins_mark",
+   "name": "Assassin's Mark",
+   "desc": "Once charged, use to destroy a nearby enemy",
+   "tier": "2",
+   "price": "30",
+   "weight": "70",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "avenging_angle",
+   "name": "Avenging Angle",
+   "desc": "When hit by a regular enemy, the enemy will be destroyed",
+   "tier": "2",
+   "price": "30",
+   "weight": "70",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "bamboo_firecracker",
+   "name": "Bamboo Firecracker",
+   "desc": "Your projectile strikes cause an explosion",
+   "tier": "3",
+   "price": "60",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "",
+   "extra": {
+    "priority": "-75"
+   }
+  },
+  {
+   "id": "bargain_signed_in_blood",
+   "name": "Bargain Signed in Blood",
+   "desc": "When hit, gain five coins",
+   "tier": "1",
+   "price": "20",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isVanishItem": "true",
+    "popupSound": "sounds.SFX_BARGAIN_SIGNED_IN_BLOOD"
+   }
+  },
+  {
+   "id": "bat_ear",
+   "name": "Bat Ear",
+   "desc": "Area maps are fully revealed.",
+   "tier": "3",
+   "price": "60",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "bee_stinger",
+   "name": "Bee Stinger",
+   "desc": "Slightly increases melee damage, but decreases the size of your melee weapon",
+   "tier": "2",
+   "price": "30",
+   "weight": "60",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "befouling_sludge",
+   "name": "Befouling Sludge",
+   "desc": "Melee strikes cause additional damage after a short delay",
+   "tier": "2",
+   "price": "40",
+   "weight": "55",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "beloved_keepsake",
+   "name": "Beloved Keepsake",
+   "desc": "Gain one protection",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "20",
+   "mark": false,
+   "pools": [
+    "CHEST",
+    "GOLDEN_CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "berserkers_mark",
+   "name": "Berserker's Mark",
+   "desc": "Once charged, use to temporarily increase critical chance",
+   "tier": "2",
+   "price": "30",
+   "weight": "80",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "bitter_tears",
+   "name": "Bitter Tears",
+   "desc": "When health is low, weapon damage is significantly increased",
+   "tier": "2",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isVanishItem": "true",
+    "globalTickDelay": "0.25"
+   }
+  },
+  {
+   "id": "black_box",
+   "name": "Black Box",
+   "desc": "Gain a random relic",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "blood_sausage",
+   "name": "Blood Sausage",
+   "desc": "Weapon damage is temporarily increased after destroying an enemy",
+   "tier": "2",
+   "price": "30",
+   "weight": "80",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "globalTickDelay": "0.25"
+   }
+  },
+  {
+   "id": "bloodshot_eye",
+   "name": "Bloodshot Eye",
+   "desc": "Moderately increases weapon damage, but decreases your number of hearts",
+   "tier": "2",
+   "price": "30",
+   "weight": "100",
+   "max": "10",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "bloody_fingerprint",
+   "name": "Bloody Fingerprint",
+   "desc": "Slightly increases ranged critical chance",
+   "tier": "1",
+   "price": "15",
+   "weight": "50",
+   "max": "20",
+   "mark": false,
+   "pools": [
+    "CHEST",
+    "GOLDEN_CHEST",
+    "SHOP",
+    "BOSS",
+    "PODEST"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "blunted_knucklebone",
+   "name": "Blunted Knucklebone",
+   "desc": "Melee strikes have a chance to increase your number of coins",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "popupSound": "sounds.SFX_BLUNTED_KNUCKLEBONE"
+   }
+  },
+  {
+   "id": "bone_dice",
+   "name": "Bone Dice",
+   "desc": "Improves a random characteristic",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "20",
+   "mark": false,
+   "pools": [
+    "CHEST",
+    "GOLDEN_CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "bottled_lightning",
+   "name": "Bottled Lightning",
+   "desc": "Projectiles slowly increase in size and damage, but reset after each strike",
+   "tier": "3",
+   "price": "60",
+   "weight": "44",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "globalTickDelay": "0.05"
+   }
+  },
+  {
+   "id": "broken_shackle",
+   "name": "Broken Shackle",
+   "desc": "Pots have a small chance of containing keys",
+   "tier": "1",
+   "price": "20",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "broken_shield",
+   "name": "Broken Shield",
+   "desc": "Massively increases critical chance, but incoming damage is sometimes increased",
+   "tier": "2",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "popupSound": "sounds.SFX_BROKEN_SHIELD",
+    "isVanishItem": "true"
+   }
+  },
+  {
+   "id": "burlap_blindfold",
+   "name": "Burlap Blindfold",
+   "desc": "Drastically increases all your characteristics, but relics will no longer be identifiable in advance",
+   "tier": "3",
+   "price": "60",
+   "weight": "66",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "caged_match",
+   "name": "Caged Match",
+   "desc": "Weapon damage is increased while in a sealed room",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "globalTickDelay": "1.0",
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "calcified_pustule",
+   "name": "Calcified Pustule",
+   "desc": "Ranged strikes produce a damaging spores cloud, but projectiles are slower",
+   "tier": "3",
+   "price": "40",
+   "weight": "33",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "catgut_mesh",
+   "name": "Catgut Mesh",
+   "desc": "Deflected enemy projectiles do more damage",
+   "tier": "1",
+   "price": "15",
+   "weight": "60",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "charm_of_a_first_love",
+   "name": "Charm of a First Love",
+   "desc": "Gain one heart",
+   "tier": "2",
+   "price": "30",
+   "weight": "100",
+   "max": "5",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "chicken_dinner",
+   "name": "Chicken Dinner",
+   "desc": "Bandit Boxes are guaranteed to provide a good reward after several attempts",
+   "tier": "1",
+   "price": "30",
+   "weight": "95",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "cinched_belt",
+   "name": "Cinched Belt",
+   "desc": "When health is low, eating food provides more health than usual",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "clock_key",
+   "name": "Clock Key",
+   "desc": "When hit, time is temporarily slowed",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "",
+   "extra": {}
+  },
+  {
+   "id": "covetous_heart",
+   "name": "Covetous Heart",
+   "desc": "Gain one golden protection",
+   "tier": "1",
+   "price": "15",
+   "weight": "0",
+   "max": "20",
+   "mark": false,
+   "pools": [],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "cracked_powderhorn",
+   "name": "Cracked Powderhorn",
+   "desc": "Pots and crates explode when broken",
+   "tier": "2",
+   "price": "45",
+   "weight": "70",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "entityDeathListeners": "{\"prop_pot\", \"prop_crate\", \"prop_crate_small\"}"
+   }
+  },
+  {
+   "id": "cruel_screw",
+   "name": "Cruel Screw",
+   "desc": "Drastically increases critical damage, but weapon critical chances cannot be increased past 40%",
+   "tier": "2",
+   "price": "45",
+   "weight": "35",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "BOSS",
+    "GOLDEN_CHEST",
+    "SHOP",
+    "SECRET"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "crushing_jaws",
+   "name": "Crushing Jaws",
+   "desc": "Massively increases critical damage, but decreases weapon critical chances by 5%",
+   "tier": "1",
+   "price": "40",
+   "weight": "35",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "BOSS",
+    "GOLDEN_CHEST",
+    "SHOP",
+    "SECRET"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "cursed_knife",
+   "name": "Cursed Knife",
+   "desc": "The next enemy you kill will have a drastically reduced amount of HP from that point on. Resets on every floor.",
+   "tier": "3",
+   "price": "60",
+   "weight": "70",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "false"
+   }
+  },
+  {
+   "id": "customer_card",
+   "name": "Customer Card",
+   "desc": "Moderately increases merchant discount",
+   "tier": "1",
+   "price": "30",
+   "weight": "60",
+   "max": "7",
+   "mark": false,
+   "pools": [
+    "CHEST",
+    "GOLDEN_CHEST",
+    "PODEST",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "dead_weight",
+   "name": "Dead Weight",
+   "desc": "Your projectile does significantly more damage, but is larger and slower",
+   "tier": "3",
+   "price": "50",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "PODEST"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "deafening_bell",
+   "name": "Deafening Bell",
+   "desc": "When hit, nearby enemies are knocked back",
+   "tier": "1",
+   "price": "50",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "dis_armor",
+   "name": "Dis Armor",
+   "desc": "Damage from traps is negated thrice every floor",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "priority": "-500",
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "door_chime",
+   "name": "Door Chime",
+   "desc": "Summon a wisp when entering a room for the first time",
+   "tier": "2",
+   "price": "30",
+   "weight": "40",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "dowry_chest",
+   "name": "Dowry Chest",
+   "desc": "Gain two hearts but you fail to collect coins half of the time.",
+   "tier": "2",
+   "price": "30",
+   "weight": "75",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "priority": "-500"
+   }
+  },
+  {
+   "id": "dragon_lung",
+   "name": "Dragon Lung",
+   "desc": "When hit, nearby enemies are set on fire",
+   "tier": "2",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "popupSound": "sounds.SFX_DRAGON_LUNG"
+   }
+  },
+  {
+   "id": "dueling_glove",
+   "name": "Dueling Gloves",
+   "desc": "Significantly increases weapon damage against undamaged enemies",
+   "tier": "2",
+   "price": "40",
+   "weight": "50",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "durian_husk",
+   "name": "Durian Husk",
+   "desc": "Eating food will damage nearby enemies.",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "embroidered_sleeve",
+   "name": "Embroidered Sleeve",
+   "desc": "Gain a large amount of protection after destroying the next boss, but that boss's damage is doubled",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "engagement_ring",
+   "name": "Engagement Ring",
+   "desc": "Sacrifice all hearts to gain twice that amount of protection",
+   "tier": "2",
+   "price": "50",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "estate_keys",
+   "name": "Estate Keys",
+   "desc": "Gain ten keys",
+   "tier": "2",
+   "price": "40",
+   "weight": "44",
+   "max": "99",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "exotic_spice",
+   "name": "Exotic Spice",
+   "desc": "Eating food has a chance to restore more health than usual",
+   "tier": "3",
+   "price": "60",
+   "weight": "35",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "fickle_teetotum",
+   "name": "Fickle Teetotum",
+   "desc": "After completing an area, one characteristic significantly increases, another moderately decreases, but resets at the start of each floor",
+   "tier": "1",
+   "price": "30",
+   "weight": "75",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "foam_bat",
+   "name": "Foam Bat",
+   "desc": "Initially decreases weapon damage, but destroying enemies will increase it past the original values, up to a limit",
+   "tier": "2",
+   "price": "30",
+   "weight": "40",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "forge_embers",
+   "name": "Forge Embers",
+   "desc": "Weapon strikes have a chance to set enemies on fire",
+   "tier": "2",
+   "price": "30",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "fossilized_leech",
+   "name": "Fossilized Leech",
+   "desc": "Marks charge more quickly",
+   "tier": "2",
+   "price": "30",
+   "weight": "50",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "four_leaf_clover_new",
+   "name": "Four Leaf Clover",
+   "desc": "Increases all attributes and maximizes luck.",
+   "tier": "3",
+   "price": "50",
+   "weight": "50",
+   "max": "20",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "fragranced_letter",
+   "name": "Fragranced Letter",
+   "desc": "Gain one protection after completing an area",
+   "tier": "3",
+   "price": "60",
+   "weight": "25",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true",
+    "globalTickDelay": "1.0"
+   }
+  },
+  {
+   "id": "fungal_growth",
+   "name": "Fungal Growth",
+   "desc": "Projectiles emit damaging particles during flight.",
+   "tier": "2",
+   "price": "30",
+   "weight": "60",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "gamblers_mark",
+   "name": "Gambler's Mark",
+   "desc": "Once charged, use to either gain one heart of health or lose a half-heart",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "gaping_totem",
+   "name": "Gaping Totem",
+   "desc": "Significantly increases weapon damage, but each strike costs a coin",
+   "tier": "3",
+   "price": "40",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "globalTickDelay": "0.8",
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "glass_cannon",
+   "name": "Glass Cannon",
+   "desc": "Massively increases weapon damage, but your maximum number of hearts cannot exceed one",
+   "tier": "3",
+   "price": "50",
+   "weight": "33",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isVanishItem": "true"
+   }
+  },
+  {
+   "id": "glowing_spot",
+   "name": "Glowing Spot",
+   "desc": "Reduce bosses' health by 25% with your first weapon strike",
+   "tier": "1",
+   "price": "30",
+   "weight": "75",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "priority": "-100",
+    "isVanishItem": "true",
+    "popupSound": "sounds.SFX_GLOWING_ORANGE_SPOT"
+   }
+  },
+  {
+   "id": "gluttons_mark",
+   "name": "Glutton's Mark",
+   "desc": "Once charged, use to deal a small amount of damage to nearby enemies",
+   "tier": "2",
+   "price": "30",
+   "weight": "90",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "gnawed_off_paw",
+   "name": "Gnawed-Off Paw",
+   "desc": "When health is low, evasion is massively increased",
+   "tier": "2",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "popupSound": "sounds.SFX_GNAWED_OFF_PAW",
+    "globalTickDelay": "0.1"
+   }
+  },
+  {
+   "id": "gold_chime",
+   "name": "Gold Chime",
+   "desc": "When hit, summon a wisp",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "priority": "-501",
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "gold_tooth",
+   "name": "Gold Tooth",
+   "desc": "Slightly increases melee damage",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "20",
+   "mark": false,
+   "pools": [
+    "CHEST",
+    "GOLDEN_CHEST",
+    "SHOP",
+    "PODEST",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "granite_pestle",
+   "name": "Granite Pestle",
+   "desc": "While under an orb's effects, weapon strikes cause an explosion",
+   "tier": "2",
+   "price": "30",
+   "weight": "75",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "grinning_totem",
+   "name": "Grinning Totem",
+   "desc": "Consumes half of your keys and coins, but increases luck accordingly",
+   "tier": "1",
+   "price": "20",
+   "weight": "50",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "GOLDEN_CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "gruesome_trophy",
+   "name": "Gruesome Trophy",
+   "desc": "Slightly increases melee critical chance",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "20",
+   "mark": false,
+   "pools": [
+    "CHEST",
+    "GOLDEN_CHEST",
+    "SHOP",
+    "PODEST",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "hagglers_mark",
+   "name": "Haggler's Mark",
+   "desc": "Once charged, use to teleport to the area merchant",
+   "tier": "2",
+   "price": "30",
+   "weight": "75",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "GOLDEN_CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "halved_worm",
+   "name": "Halved Worm",
+   "desc": "The next relic that can be picked up multiple times is applied twice",
+   "tier": "3",
+   "price": "25",
+   "weight": "40",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "hat_buckle",
+   "name": "Hat Buckle",
+   "desc": "Pots are more likely to contain coins",
+   "tier": "1",
+   "price": "20",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "healers_mark",
+   "name": "Healer's Mark",
+   "desc": "Once charged, use to gain a half-heart of health",
+   "tier": "2",
+   "price": "30",
+   "weight": "40",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "heartstring_harp",
+   "name": "Heartstring Harp",
+   "desc": "Gain a heart of health after completing an area",
+   "tier": "1",
+   "price": "20",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "heavy_yoke",
+   "name": "Heavy Yoke",
+   "desc": "Doubles your number of hearts, but sets current health to half a heart",
+   "tier": "3",
+   "price": "60",
+   "weight": "33",
+   "max": "2",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "holy_underwear",
+   "name": "Holy Underwear",
+   "desc": "Drastically increases weapon damage against aberrant enemies",
+   "tier": "2",
+   "price": "40",
+   "weight": "75",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "hummingbird_feather",
+   "name": "Hummingbird Feather",
+   "desc": "Projectiles are not affected by gravity",
+   "tier": "2",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "impassioned_heart",
+   "name": "Impassioned Heart",
+   "desc": "Sets enemies on fire when hit",
+   "tier": "1",
+   "price": "15",
+   "weight": "0",
+   "max": "20",
+   "mark": false,
+   "pools": [],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "incentives_flyer",
+   "name": "Incentives Flyer",
+   "desc": "Merchants provide health when you buy an item",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "innocents_mark",
+   "name": "Innocent's Mark",
+   "desc": "Once charged, use to summon a wisp",
+   "tier": "2",
+   "price": "20",
+   "weight": "100",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "iron_stomach",
+   "name": "Iron Stomach",
+   "desc": "Gain some protection after eating food that restores more health than needed",
+   "tier": "3",
+   "price": "60",
+   "weight": "40",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "priority": "-100",
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "jade_turtleshell",
+   "name": "Jade Turtleshell",
+   "desc": "When hit, gain a brief period of invulnerability",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "2",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "jail_keys",
+   "name": "Jail Key",
+   "desc": "Gain three keys",
+   "tier": "1",
+   "price": "20",
+   "weight": "100",
+   "max": "99",
+   "mark": false,
+   "pools": [
+    "CHEST",
+    "GOLDEN_CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "jousting_lance",
+   "name": "Jousting Lance",
+   "desc": "Critical strikes knock enemies back a great distance",
+   "tier": "1",
+   "price": "50",
+   "weight": "50",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "knights_mark",
+   "name": "Knight's Mark",
+   "desc": "Once charged, use to gain a period of invulnerability",
+   "tier": "2",
+   "price": "30",
+   "weight": "50",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "lobster_bib",
+   "name": "Lobster Bib",
+   "desc": "Eating food will grant coins in addition to health",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "2",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "GOLDEN_CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "popupSound": "sounds.SFX_LOBSTER_BIB"
+   }
+  },
+  {
+   "id": "lockpick_set",
+   "name": "Lockpick Set",
+   "desc": "Locks have a chance to open without consuming a key",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "entityDeathListeners": "{\"prop_lock\"}",
+    "isSharedItem": "true",
+    "popupSound": "sounds.SFX_LOCKPICK_SET"
+   }
+  },
+  {
+   "id": "lost_lodestone",
+   "name": "Lost Lodestone",
+   "desc": "Either melee or ranged damage slightly increases after completing an area",
+   "tier": "2",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "lucky_horseshoe",
+   "name": "Lucky Horseshoe",
+   "desc": "Subsequent areas will contain more golden chests",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "magicians_mark",
+   "name": "Magician's Mark",
+   "desc": "Once charged, use to transform nearby relics",
+   "tier": "3",
+   "price": "50",
+   "weight": "50",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "magpie_wing",
+   "name": "Magpie Wing",
+   "desc": "Increases your luck and discount significantly but breakable objects no longer drop items",
+   "tier": "1",
+   "price": "10",
+   "weight": "60",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "merchants_mark",
+   "name": "Merchant's Mark",
+   "desc": "Once charged, use to convert nearby relics to coins",
+   "tier": "2",
+   "price": "30",
+   "weight": "75",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "messengers_mark",
+   "name": "Messenger's Mark",
+   "desc": "Once charged, use to dash",
+   "tier": "1",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "PODEST",
+    "SECRET",
+    "SACRIFICE"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "miasmic_toadskin",
+   "name": "Miasmic Toadskin",
+   "desc": "Poison a random enemy when entering a room for the first time",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "GOLDEN_CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "miners_mark",
+   "name": "Miner's Mark",
+   "desc": "Once charged, use to produce a line of damaging spikes",
+   "tier": "2",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "myopic_lens",
+   "name": "Myopic Lens",
+   "desc": "Your damage is totally random, but averages higher overall.",
+   "tier": "2",
+   "price": "30",
+   "weight": "40",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "needle_of_oroborous",
+   "name": "Needle of Ouroboros",
+   "desc": "Ranged strikes deal drastically increased damage, but misses damage you",
+   "tier": "3",
+   "price": "30",
+   "weight": "33",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "old_pouch",
+   "name": "Old Pouch",
+   "desc": "Gain fifteen coins",
+   "tier": "1",
+   "price": "100",
+   "weight": "33",
+   "max": "99",
+   "mark": false,
+   "pools": [
+    "CHEST",
+    "GOLDEN_CHEST",
+    "PODEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "ominous_fingerprint",
+   "name": "Ominous Fingerprint",
+   "desc": "Slightly increases ranged damage",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "20",
+   "mark": false,
+   "pools": [
+    "CHEST",
+    "GOLDEN_CHEST",
+    "SHOP",
+    "PODEST",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "ornate_fulcrum",
+   "name": "Ornate Fulcrum",
+   "desc": "Balances all characteristics",
+   "tier": "1",
+   "price": "40",
+   "weight": "60",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "BOSS",
+    "SHOP",
+    "GOLDEN_CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "overstock_flyer",
+   "name": "Overstock Flyer",
+   "desc": "Merchants offer another item for sale after one is purchased",
+   "tier": "2",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "packrat_mandible",
+   "name": "Packrat Mandible",
+   "desc": "Significantly increases all characteristics, but acquiring other relics will damage you",
+   "tier": "2",
+   "price": "50",
+   "weight": "75",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "popupSound": "sounds.SFX_PACKRAT_MANDIBLE"
+   }
+  },
+  {
+   "id": "penitents_mark",
+   "name": "Penitent's Mark",
+   "desc": "Once charged, sacrifice a small amount of health to have a chance to receive a random relic",
+   "tier": "3",
+   "price": "60",
+   "weight": "33",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "penny_whistle",
+   "name": "Penny Whistle",
+   "desc": "Gain ten coins after completing an area",
+   "tier": "1",
+   "price": "20",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "pickaxe_head",
+   "name": "Pickaxe Head",
+   "desc": "Striking the ground with your melee weapon produces a line of damaging spikes",
+   "tier": "3",
+   "price": "50",
+   "weight": "50",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "pit_friend",
+   "name": "Pit Friend",
+   "desc": "Throwing food into pits has a chance to improve a random characteristic",
+   "tier": "2",
+   "price": "35",
+   "weight": "80",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true",
+    "entityDeathListeners": "foods",
+    "postObjectSpawnListeners": "prefabs"
+   }
+  },
+  {
+   "id": "porcupine_quills",
+   "name": "Porcupine Quills",
+   "desc": "Ranged attacks produce a burst of quills in addition to your projectile",
+   "tier": "2",
+   "price": "50",
+   "weight": "40",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "possessed_hammer",
+   "name": "Possessed Hammer",
+   "desc": "Increases the size of your melee weapon",
+   "tier": "2",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "CHEST",
+    "PODEST"
+   ],
+   "multiplayer": "",
+   "extra": {}
+  },
+  {
+   "id": "potluck_ladle",
+   "name": "Potluck Ladle",
+   "desc": "Rare relics may appear where they previously could not",
+   "tier": "3",
+   "price": "80",
+   "weight": "70",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "pristine_fletching",
+   "name": "Pristine Fletching",
+   "desc": "Your projectile speed is massively increased and critical chance is slightly increased.",
+   "tier": "2",
+   "price": "30",
+   "weight": "80",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "promotional_flyer",
+   "name": "Promotional Flyer",
+   "desc": "The next merchant visited will offer a free item",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "99",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "punctured_breastplate",
+   "name": "Punctured Breastplate",
+   "desc": "Ranged strikes have a chance to do massively more damage",
+   "tier": "2",
+   "price": "30",
+   "weight": "70",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "rabid_bearskin",
+   "name": "Rabid Bearskin",
+   "desc": "Gain a brief period of invulnerability after destroying an enemy",
+   "tier": "2",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isVanishItem": "true"
+   }
+  },
+  {
+   "id": "ram_horn",
+   "name": "Ram Horn",
+   "desc": "Significantly increases weapon damage, but your weapons\u2019 critical chances stay at zero for the rest of the run",
+   "tier": "1",
+   "price": "35",
+   "weight": "75",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "BOSS",
+    "SHOP",
+    "GOLDEN_CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "relentless_orchestrina",
+   "name": "Relentless Orchestrina",
+   "desc": "Summon an eternal wisp companion",
+   "tier": "2",
+   "price": "30",
+   "weight": "40",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "resolute_heart",
+   "name": "Resolute Heart",
+   "desc": "On hit, gain invincibility for a few seconds",
+   "tier": "1",
+   "price": "15",
+   "weight": "0",
+   "max": "20",
+   "mark": false,
+   "pools": [],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "rodent_cache",
+   "name": "Rodent Cache",
+   "desc": "Gain an assortment of simple items",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "rusty_keyring",
+   "name": "Rusty Keyring",
+   "desc": "Enemies may drop keys when destroyed",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true",
+    "popupSound": "sounds.SFX_RUSTY_KEYRING"
+   }
+  },
+  {
+   "id": "scarred_pincers",
+   "name": "Scarred Pincers",
+   "desc": "Significantly increases critical damage",
+   "tier": "1",
+   "price": "40",
+   "weight": "35",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "BOSS",
+    "GOLDEN_CHEST",
+    "SHOP",
+    "SECRET"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "scribes_monocle",
+   "name": "Scribe's Monocle",
+   "desc": "A golden seal marks breakable secret walls.",
+   "tier": "2",
+   "price": "25",
+   "weight": "50",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "globalTickDelay": "0.045"
+   }
+  },
+  {
+   "id": "sharpened_eagle_talon",
+   "name": "Sharpened Eagle Talon",
+   "desc": "Projectiles seek their target",
+   "tier": "3",
+   "price": "60",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "shattered_mirror",
+   "name": "Shattered Mirror",
+   "desc": "Moderately increases all characteristics, but significantly decreases luck",
+   "tier": "2",
+   "price": "35",
+   "weight": "85",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "sheet_music",
+   "name": "Sheet Music",
+   "desc": "Enemies have a chance to spawn a wisp when destroyed",
+   "tier": "2",
+   "price": "30",
+   "weight": "70",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "shining_catalyst",
+   "name": "Shining Catalyst",
+   "desc": "Orbs are converted to coins on pickup",
+   "tier": "2",
+   "price": "25",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "silk_chain",
+   "name": "Silk Chain",
+   "desc": "Ranged strikes teleport enemies to you",
+   "tier": "3",
+   "price": "100",
+   "weight": "50",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "silver_chime",
+   "name": "Silver Chime",
+   "desc": "Weapon strikes have a chance to summon wisps",
+   "tier": "3",
+   "price": "50",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "silver_spoon",
+   "name": "Silver Spoon",
+   "desc": "Marks have a chance to charge when coins are collected",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "slimy_i_o_u",
+   "name": "Slimy I.O.U.",
+   "desc": "Food in rest areas are replaced with relics",
+   "tier": "2",
+   "price": "30",
+   "weight": "75",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "preObjectSpawnListeners": "{game.stringToObjectMapper.GetObject(objects.ITEM_PODEST_FOOD_AFTER_BOSS)}",
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "slobbering_totem",
+   "name": "Slobbering Totem",
+   "desc": "Consumes all of your keys and coins, but increases weapon damage accordingly",
+   "tier": "2",
+   "price": "30",
+   "weight": "20",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "PODEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "spoiled_brat",
+   "name": "Spoiled Brat",
+   "desc": "Merchant items are free, but each item taken slightly decreases one characteristic",
+   "tier": "2",
+   "price": "30",
+   "weight": "50",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "sprout_of_ivy",
+   "name": "Sprout of Ivy",
+   "desc": "Your melee weapon slowly increases in size and damage, but resets after each strike",
+   "tier": "3",
+   "price": "60",
+   "weight": "35",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "globalTickDelay": "0.065"
+   }
+  },
+  {
+   "id": "sticky_finger",
+   "name": "Sticky Finger",
+   "desc": "Shop items are free, but only one item can be obtained.",
+   "tier": "2",
+   "price": "60",
+   "weight": "40",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "stone_arrowhead",
+   "name": "Stone Arrowhead",
+   "desc": "Drastically increases weapon damage against flying enemies",
+   "tier": "3",
+   "price": "30",
+   "weight": "25",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isVanishItem": "true"
+   }
+  },
+  {
+   "id": "swollen_tick",
+   "name": "Swollen Tick",
+   "desc": "Enemies explode when destroyed",
+   "tier": "2",
+   "price": "30",
+   "weight": "60",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "thiefs_mark",
+   "name": "Thief's Mark",
+   "desc": "Once charged, use to gain a random relic",
+   "tier": "2",
+   "price": "30",
+   "weight": "60",
+   "max": "1",
+   "mark": true,
+   "pools": [
+    "PODEST",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "third_card_monte",
+   "name": "Third Card Monte",
+   "desc": "Moderately increases two characteristics, but significantly decreases another",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "GOLDEN_CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "three_leaf_clover",
+   "name": "Three Leaf Clover",
+   "desc": "Slightly increases your luck.",
+   "tier": "1",
+   "price": "20",
+   "weight": "100",
+   "max": "10",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "threshing_blade",
+   "name": "Threshing Blade",
+   "desc": "Weapon damage is divided equally among nearby enemies",
+   "tier": "2",
+   "price": "30",
+   "weight": "60",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "priority": "-900"
+   }
+  },
+  {
+   "id": "thrice_baked_beans",
+   "name": "Thrice-Baked Beans",
+   "desc": "You leave a trail of burning magma behind when moving",
+   "tier": "2",
+   "price": "40",
+   "weight": "30",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "thundering_gong",
+   "name": "Thundering Gong",
+   "desc": "Melee strikes deal a small amount of damage to nearby enemies",
+   "tier": "2",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "ticking_treat",
+   "name": "Ticking Treat",
+   "desc": "Food explodes when striking enemies",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "tight_breeches",
+   "name": "Tight Breeches",
+   "desc": "Significantly increases all characteristics, but you can no longer store items",
+   "tier": "2",
+   "price": "60",
+   "weight": "50",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "tincture_of_beast_bile",
+   "name": "Tincture of Beast Bile",
+   "desc": "You probably shouldn't drink this...",
+   "tier": "3",
+   "price": "50",
+   "weight": "40",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "tortured_heart",
+   "name": "Tortured Heart",
+   "desc": "Gain one protection but your stats are lowered as long as the heart is active",
+   "tier": "1",
+   "price": "15",
+   "weight": "0",
+   "max": "20",
+   "mark": false,
+   "pools": [],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "toy_piano",
+   "name": "Toy Piano",
+   "desc": "Gain two keys after completing an area",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "PODEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true",
+    "popupSound": "sounds.SFX_TOY_PIANO"
+   }
+  },
+  {
+   "id": "treasure_map",
+   "name": "Treasure Map",
+   "desc": "Subsequent areas will contain more chests",
+   "tier": "2",
+   "price": "30",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "tress_of_silken_hair",
+   "name": "Tress of Silken Hair",
+   "desc": "You have a chance to gain some protection after destroying an enemy",
+   "tier": "3",
+   "price": "50",
+   "weight": "50",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "tuning_fork",
+   "name": "Tuning Fork",
+   "desc": "Deflecting an enemy projectile increases the damage of your next melee attack",
+   "tier": "1",
+   "price": "40",
+   "weight": "60",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "BOSS",
+    "SHOP",
+    "GOLDEN_CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "entityDeathListeners": "FindAllBulletBaseObjects()"
+   }
+  },
+  {
+   "id": "twice_baked_beans",
+   "name": "Twice-Baked Beans",
+   "desc": "You leave a trail of poisonous gas behind when moving",
+   "tier": "2",
+   "price": "30",
+   "weight": "70",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "two_headed_coin",
+   "name": "Two-Headed Coin",
+   "desc": "Slightly increases all characteristics",
+   "tier": "2",
+   "price": "30",
+   "weight": "30",
+   "max": "20",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SPECIAL",
+    "BOSS",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "valued_customer_card",
+   "name": "Valued Customer Card",
+   "desc": "Drastically increases merchant discount",
+   "tier": "1",
+   "price": "30",
+   "weight": "50",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "velvet_purse",
+   "name": "Velvet Purse",
+   "desc": "Gain one hundred coins",
+   "tier": "2",
+   "price": "100",
+   "weight": "30",
+   "max": "99",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "vial_of_blue_blood",
+   "name": "Vial of Blue Blood",
+   "desc": "When hit, your number of coins decrease instead of your health",
+   "tier": "3",
+   "price": "50",
+   "weight": "20",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true",
+    "globalTickDelay": "1.0",
+    "priority": "-9999"
+   }
+  },
+  {
+   "id": "vicious_barb",
+   "name": "Vicious Barb",
+   "desc": "Projectiles deal continuous damage while embedded in an enemy",
+   "tier": "3",
+   "price": "50",
+   "weight": "40",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "volatile_heart",
+   "name": "Volatile Heart",
+   "desc": "Gain one protection. When it is destroyed, deal damage to nearby enemies",
+   "tier": "1",
+   "price": "15",
+   "weight": "0",
+   "max": "20",
+   "mark": false,
+   "pools": [],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "warthog_underbelly",
+   "name": "Warthog Underbelly",
+   "desc": "Significantly increases weapon damage, but incoming damage is also increased",
+   "tier": "2",
+   "price": "30",
+   "weight": "50",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "wasp_nest",
+   "name": "Wasp Nest",
+   "desc": "The next five times you are hit, critical chance increases",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "GOLDEN_CHEST",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "weak_link",
+   "name": "Weak Link",
+   "desc": "Slightly increases evasion",
+   "tier": "1",
+   "price": "20",
+   "weight": "70",
+   "max": "20",
+   "mark": false,
+   "pools": [
+    "CHEST",
+    "GOLDEN_CHEST",
+    "SHOP",
+    "BOSS",
+    "PODEST"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "whipping_toy",
+   "name": "Whipping Toy",
+   "desc": "When hit by a boss the first time, you take no damage",
+   "tier": "1",
+   "price": "15",
+   "weight": "100",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST",
+    "SHOP"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "priority": "-1000",
+    "isSharedItem": "true",
+    "popupSound": "sounds.SFX_WHIPPING_TOY"
+   }
+  },
+  {
+   "id": "winged_shoe",
+   "name": "Winged Shoe",
+   "desc": "You float for four seconds when stepping over a pit",
+   "tier": "3",
+   "price": "60",
+   "weight": "80",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "SPECIAL"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "globalTickDelay": "0.05",
+    "isSharedItem": "true"
+   }
+  },
+  {
+   "id": "winsome_heart",
+   "name": "Winsome Heart",
+   "desc": "Gain one protection and charm shopkeepers for lesser prices",
+   "tier": "1",
+   "price": "15",
+   "weight": "0",
+   "max": "20",
+   "mark": false,
+   "pools": [],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "withered_sapling",
+   "name": "Withered Sapling",
+   "desc": "Pots may contain apples",
+   "tier": "1",
+   "price": "20",
+   "weight": "100",
+   "max": "3",
+   "mark": false,
+   "pools": [
+    "GOLDEN_CHEST"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true",
+    "popupSound": "sounds.SFX_WITHERED_SAPLING"
+   }
+  },
+  {
+   "id": "wolf_fang",
+   "name": "Wolf Fang",
+   "desc": "When hit, your next few weapon strikes do massively more damage",
+   "tier": "2",
+   "price": "30",
+   "weight": "80",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true",
+    "popupSound": "sounds.SFX_WOLF_FANG"
+   }
+  },
+  {
+   "id": "wool_slippers",
+   "name": "Wool Slippers",
+   "desc": "Significantly increases evasion",
+   "tier": "1",
+   "price": "30",
+   "weight": "70",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "PODEST",
+    "SHOP",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {}
+  },
+  {
+   "id": "worn_shovel",
+   "name": "Worn Shovel",
+   "desc": "Powerful relics will appear more commonly throughout the dungeon",
+   "tier": "3",
+   "price": "45",
+   "weight": "70",
+   "max": "1",
+   "mark": false,
+   "pools": [
+    "SHOP",
+    "SPECIAL",
+    "BOSS"
+   ],
+   "multiplayer": "true",
+   "extra": {
+    "isSharedItem": "true"
+   }
+  }
+ ],
+ "orbs": [
+  {
+   "id": "chiming_orb",
+   "name": "Chiming Orb",
+   "desc": "Throw to summon a few helpful wisps",
+   "fields": {
+    "weight": "100",
+    "effectTime": "0",
+    "price": "15",
+    "spawnsIn": "{relicPool.CHEST, relicPool.SHOP, relicPool.SACRIFICE}",
+    "color": "colors.Create(201.0/255.0,300.0/255.0,125.0/255.0,1)",
+    "swirlColor": "colors.Create(0.95, 1, 0.85, 1)",
+    "swirl": "0.35",
+    "swirlSpeed": "0.8",
+    "sparkleColor": "colors.Create(1, 1, 0.8, 1)",
+    "sparkle": "0.6",
+    "createEffectInstance": "false",
+    "supportedInMultiplayer": "true"
+   }
+  },
+  {
+   "id": "contracting_orb",
+   "name": "Contracting Orb",
+   "desc": "Throw to temporarily reduce the size of anything nearby.",
+   "fields": {
+    "weight": "25",
+    "effectTime": "30",
+    "price": "15",
+    "spawnsIn": "{relicPool.SHOP, relicPool.SECRET, relicPool.SACRIFICE}",
+    "color": "colors.Create(201.0/255.0,125.0/255.0,300.0/255.0,1)",
+    "swirlColor": "colors.Create(0.45, 0.2, 0.8, 1)",
+    "swirl": "0.5",
+    "swirlSpeed": "-1.5",
+    "affectsPlayer": "true",
+    "affectsEnemies": "false",
+    "affectsLiving": "true",
+    "breakEffectDistance": "2",
+    "showActiveVignette": "false",
+    "createEffectInstance": "true",
+    "supportedInMultiplayer": "false"
+   }
+  },
+  {
+   "id": "demanding_orb",
+   "name": "Demanding Orb",
+   "desc": "Throw at your feet to deal one additional damage until the next time you get hit.",
+   "fields": {
+    "weight": "100",
+    "effectTime": "-1",
+    "price": "10",
+    "spawnsIn": "{relicPool.SPECIAL, relicPool.SHOP}",
+    "color": "colors.Create(170.0/255.0, 255.0/255.0, 0.0/255.0, 1.0)",
+    "swirlColor": "colors.Create(0.25, 0.45, 0, 1)",
+    "swirl": "0.4",
+    "swirlSpeed": "1.5",
+    "priority": "-50",
+    "affectsPlayer": "true",
+    "affectsEnemies": "false",
+    "affectsLiving": "false",
+    "breakEffectDistance": "2",
+    "showActiveVignette": "true",
+    "activeVignetteDurationOverride": "0.75",
+    "createEffectInstance": "true",
+    "supportedInMultiplayer": "true"
+   }
+  },
+  {
+   "id": "flickering_orb",
+   "name": "Flickering Orb",
+   "desc": "Throw at your feet to temporarily increase your movement speed.",
+   "fields": {
+    "weight": "100",
+    "effectTime": "20",
+    "price": "15",
+    "spawnsIn": "{relicPool.GOLDEN_CHEST, relicPool.SHOP}",
+    "color": "colors.Create(3.0/255.0, 227.0/255.0, 252.0/255.0, 1.0)",
+    "swirlColor": "colors.Create(0.85, 1, 1, 1)",
+    "swirl": "0.45",
+    "swirlSpeed": "3",
+    "sparkleColor": "colors.Create(1, 1, 1, 1)",
+    "sparkle": "0.4",
+    "affectsPlayer": "true",
+    "affectsEnemies": "false",
+    "affectsLiving": "false",
+    "breakEffectDistance": "2",
+    "showActiveVignette": "true",
+    "createEffectInstance": "true",
+    "supportedInMultiplayer": "true"
+   }
+  },
+  {
+   "id": "glittering_orb",
+   "name": "Glittering Orb",
+   "desc": "Throw to transform nearby enemies or objects into gold.",
+   "fields": {
+    "weight": "15",
+    "effectTime": "10",
+    "price": "15",
+    "spawnsIn": "{relicPool.SACRIFICE}",
+    "color": "colors.Create(350.0/255.0,350.0/255.0,70.0/255.0,1)",
+    "swirlColor": "colors.Create(0.85, 0.55, 0.05, 1)",
+    "swirl": "0.35",
+    "swirlSpeed": "0.6",
+    "sparkleColor": "colors.Create(1, 1, 1, 1)",
+    "sparkle": "1",
+    "contactDamage": "false",
+    "createEffectInstance": "true",
+    "supportedInMultiplayer": "true"
+   }
+  },
+  {
+   "id": "ice_orb",
+   "name": "Ice Orb",
+   "desc": "Throw to temporarily freeze nearby enemies",
+   "fields": {
+    "weight": "50",
+    "effectTime": "15",
+    "price": "20",
+    "spawnsIn": "{relicPool.CHEST, relicPool.SHOP, relicPool.SACRIFICE}",
+    "color": "colors.Create(56/255.0, 135/255.0, 183/255.0, 1)",
+    "swirlColor": "colors.Create(0.75, 0.92, 1, 1)",
+    "swirl": "0.35",
+    "swirlSpeed": "0.3",
+    "sparkleColor": "colors.Create(1, 1, 1, 1)",
+    "sparkle": "0.5",
+    "createEffectInstance": "true",
+    "supportedInMultiplayer": "true",
+    "affectsPlayer": "false",
+    "affectsEnemies": "true",
+    "affectsLiving": "false",
+    "showActiveVignette": "false"
+   }
+  },
+  {
+   "id": "lethal_orb",
+   "name": "Lethal Orb",
+   "desc": "Throw at your feet to increase damage and crit chance, but your movement speed is lowered.",
+   "fields": {
+    "weight": "60",
+    "effectTime": "15",
+    "price": "10",
+    "spawnsIn": "{relicPool.SPECIAL, relicPool.SHOP}",
+    "color": "colors.Create(0.0, 94.0/255.0, 255.0/255.0, 1.0)",
+    "swirlColor": "colors.Create(0.02, 0.12, 0.45, 1)",
+    "swirl": "0.5",
+    "swirlSpeed": "1",
+    "sparkleColor": "colors.Create(0.7, 0.9, 1, 1)",
+    "sparkle": "0.3",
+    "affectsPlayer": "true",
+    "affectsEnemies": "false",
+    "affectsLiving": "false",
+    "breakEffectDistance": "2",
+    "showActiveVignette": "true",
+    "createEffectInstance": "true",
+    "supportedInMultiplayer": "true"
+   }
+  },
+  {
+   "id": "magma_orb",
+   "name": "Magma Orb",
+   "desc": "Throw to fill the ground with magma that sets enemies on fire.",
+   "fields": {
+    "weight": "100",
+    "effectTime": "0",
+    "price": "25",
+    "spawnsIn": "{relicPool.CHEST, relicPool.SHOP,relicPool.SACRIFICE}",
+    "color": "colors.Create(0.949, 0.35, 0.01, 1.0)",
+    "swirlColor": "colors.Create(1, 0.85, 0.2, 1)",
+    "swirl": "0.6",
+    "swirlSpeed": "0.5",
+    "contactDamage": "false",
+    "createEffectInstance": "false",
+    "supportedInMultiplayer": "true"
+   }
+  },
+  {
+   "id": "merchants_recall_orb",
+   "name": "Merchant's Recall",
+   "desc": "Throw to teleport back to the area merchant (disappears when entering boss rooms)",
+   "fields": {
+    "weight": "0",
+    "effectTime": "0",
+    "price": "25",
+    "spawnsIn": "{relicPool.SHOP}",
+    "color": "colors.Create(1.0, 0.843, 0.0, 1.0)",
+    "swirlColor": "colors.Create(0.75, 0.45, 0.05, 1)",
+    "swirl": "0.4",
+    "swirlSpeed": "0.8",
+    "sparkleColor": "colors.Create(1, 1, 1, 1)",
+    "sparkle": "0.3",
+    "contactDamage": "false",
+    "createEffectInstance": "false",
+    "supportedInMultiplayer": "true"
+   }
+  },
+  {
+   "id": "noxious_orb",
+   "name": "Noxious Orb",
+   "desc": "Throw to release a cloud of poisonous gas.",
+   "fields": {
+    "weight": "100",
+    "effectTime": "0",
+    "price": "15",
+    "spawnsIn": "{relicPool.CHEST, relicPool.SHOP, relicPool.SACRIFICE}",
+    "color": "colors.Create(53.0/255.0, 112.0/255.0, 26.0/255.0,1)",
+    "swirlColor": "colors.Create(0.55, 0.72, 0.15, 1)",
+    "swirl": "0.5",
+    "swirlSpeed": "0.8",
+    "contactDamage": "false",
+    "supportedInMultiplayer": "true",
+    "createEffectInstance": "false"
+   }
+  },
+  {
+   "id": "orb_of_obliteration",
+   "name": "Orb of Obliteration",
+   "desc": "Throw to cause an explosion that deals massive damage",
+   "fields": {
+    "weight": "10",
+    "effectTime": "0",
+    "price": "60",
+    "spawnsIn": "{ relicPool.GOLDEN_CHEST, relicPool.SECRET, relicPool.SACRIFICE }",
+    "color": "colors.Create(0, 0, 0, 1)",
+    "swirlColor": "colors.Create(0.45, 0.15, 0.9, 1)",
+    "swirl": "0.55",
+    "swirlSpeed": "1.2",
+    "sparkleColor": "colors.Create(0.9, 0.8, 1, 1)",
+    "sparkle": "0.6",
+    "supportedInMultiplayer": "true",
+    "createEffectInstance": "false"
+   }
+  },
+  {
+   "id": "potion_of_focus",
+   "name": "Orb of Focus",
+   "desc": "Throw at your feet to temporarily slow the world around you.",
+   "fields": {
+    "weight": "70",
+    "effectTime": "10",
+    "price": "30",
+    "spawnsIn": "{relicPool.CHEST, relicPool.SHOP}",
+    "color": "colors.Create(0.6,0.2,0.00,1)",
+    "swirlColor": "colors.Create(0.9, 0.5, 0.15, 1)",
+    "swirl": "0.4",
+    "swirlSpeed": "0.25",
+    "affectsPlayer": "true",
+    "affectsEnemies": "true",
+    "affectsLiving": "false",
+    "breakEffectDistance": "2",
+    "showActiveVignette": "true",
+    "createEffectInstance": "true",
+    "supportedInMultiplayer": "false"
+   }
+  },
+  {
+   "id": "potion_of_fury",
+   "name": "Orb of Fury",
+   "desc": "Throw at your feet to temporarily deal increased damage.",
+   "fields": {
+    "weight": "80",
+    "effectTime": "20",
+    "price": "30",
+    "spawnsIn": "{relicPool.CHEST, relicPool.GOLDEN_CHEST, relicPool.SHOP}",
+    "color": "colors.Create(0.5,0.137,0.45,1)",
+    "swirlColor": "colors.Create(0.9, 0.15, 0.2, 1)",
+    "swirl": "0.5",
+    "swirlSpeed": "2",
+    "affectsPlayer": "true",
+    "affectsEnemies": "true",
+    "affectsLiving": "false",
+    "breakEffectDistance": "2",
+    "showActiveVignette": "true",
+    "createEffectInstance": "true",
+    "supportedInMultiplayer": "true"
+   }
+  },
+  {
+   "id": "potion_of_protection",
+   "name": "Orb of Protection",
+   "desc": "Throw at your feet to temporarily become invincible.",
+   "fields": {
+    "weight": "30",
+    "effectTime": "10",
+    "price": "30",
+    "spawnsIn": "{relicPool.SECRET,relicPool.SACRIFICE}",
+    "color": "colors.Create(0.888,0.888,0.999,1)",
+    "swirlColor": "colors.Create(0.6, 0.75, 1, 1)",
+    "swirl": "0.35",
+    "swirlSpeed": "0.6",
+    "sparkleColor": "colors.Create(1, 1, 1, 1)",
+    "sparkle": "0.6",
+    "affectsPlayer": "true",
+    "affectsEnemies": "false",
+    "affectsLiving": "false",
+    "breakEffectDistance": "2",
+    "showActiveVignette": "true",
+    "createEffectInstance": "true",
+    "supportedInMultiplayer": "true"
+   }
+  },
+  {
+   "id": "unstable_orb",
+   "name": "Unstable Orb",
+   "desc": "Throw to cause an explosion that deals huge amounts of damage.",
+   "fields": {
+    "weight": "150",
+    "effectTime": "0",
+    "price": "25",
+    "spawnsIn": "{relicPool.CHEST, relicPool.SHOP, relicPool.SACRIFICE}",
+    "color": "colors.Create(0.317,0.266,0.184,1)",
+    "swirlColor": "colors.Create(0.55, 0.47, 0.33, 1)",
+    "swirl": "0.45",
+    "swirlSpeed": "2.5",
+    "sparkleColor": "colors.Create(1, 0.6, 0.2, 1)",
+    "sparkle": "0.5",
+    "contactDamage": "false",
+    "createEffectInstance": "false",
+    "supportedInMultiplayer": "true"
+   }
+  }
+ ],
+ "progress": [
+  {
+   "shop": "acolyte",
+   "id": "a_point_of_interest",
+   "name": "A Point of Interest",
+   "desc": "Areas featuring unique elements may be found",
+   "price": "30",
+   "predecessor": "orbs_galore",
+   "extra": {}
+  },
+  {
+   "shop": "acolyte",
+   "id": "a_walk_in_the_park",
+   "name": "A Walk in the Park",
+   "desc": "Movement speed increases when no enemies are present",
+   "price": "35",
+   "predecessor": "the_boss_stash",
+   "extra": {
+    "globalTickDelay": "0.66"
+   }
+  },
+  {
+   "shop": "acolyte",
+   "id": "another_interesting_point",
+   "name": "Another Interesting Point",
+   "desc": "Points of interest have a higher chance of appearing.",
+   "price": "50",
+   "predecessor": "a_point_of_interest",
+   "extra": {}
+  },
+  {
+   "shop": "acolyte",
+   "id": "business_senseless",
+   "name": "Business Sense(less)",
+   "desc": "Merchants offer an additional item for sale when a purchase is made.",
+   "price": "25",
+   "predecessor": "jackpot_junction",
+   "extra": {}
+  },
+  {
+   "shop": "acolyte",
+   "id": "carto_graphix",
+   "name": "Carto GraphiX",
+   "desc": "Chests, Relics and sacrifice statues you encounter are indicated on the map",
+   "price": "30",
+   "predecessor": "introspecd",
+   "extra": {}
+  },
+  {
+   "shop": "acolyte",
+   "id": "devilish_deals",
+   "name": "Devilish Deals",
+   "desc": "Some rooms contain mysterious statues with which a bargain can be made.",
+   "price": "20",
+   "predecessor": "hidden_passages",
+   "extra": {}
+  },
+  {
+   "shop": "acolyte",
+   "id": "dilemmatic_pedestals",
+   "name": "Dilemmatic Pedestals",
+   "desc": "Pedestals may offer two upgrade items to choose from.",
+   "price": "25",
+   "predecessor": "devilish_deals",
+   "extra": {
+    "preObjectSpawnListeners": "{game.stringToObjectMapper.GetObject(\"item_podest\")}"
+   }
+  },
+  {
+   "shop": "acolyte",
+   "id": "exotic_delicacies",
+   "name": "Exotic Delicacies",
+   "desc": "New food and health related relics may now be found in the dungeon",
+   "price": "10",
+   "predecessor": "hidden_passages",
+   "extra": {
+    "registerEventsWhenNotBought": "true",
+    "registerEventsWhenBought": "false",
+    "preObjectSpawnListeners": "{"
+   }
+  },
+  {
+   "shop": "acolyte",
+   "id": "gourmet_selections",
+   "name": "Gourmet Selections",
+   "desc": "A greater variety of food items can be found while exploring",
+   "price": "30",
+   "predecessor": "exotic_delicacies",
+   "extra": {
+    "preObjectSpawnListeners": "{"
+   }
+  },
+  {
+   "shop": "acolyte",
+   "id": "hidden_passages",
+   "name": "Hidden Passages",
+   "desc": "Secret areas may be found in walls, ceilings, or floors.",
+   "price": "3",
+   "predecessor": "nil",
+   "extra": {
+    "globalTickDelay": "2"
+   }
+  },
+  {
+   "shop": "acolyte",
+   "id": "honeypot",
+   "name": "Precious Pottery",
+   "desc": "Interspersed among the mundane ceramics, golden pots brimming with coin can rarely be found.",
+   "price": "50",
+   "predecessor": "devilish_deals",
+   "extra": {}
+  },
+  {
+   "shop": "acolyte",
+   "id": "i_have_a_system",
+   "name": "I have a system",
+   "desc": "Your chance of winning at The Merchant's Slot Machine is increased.",
+   "price": "20",
+   "predecessor": "jackpot_junction",
+   "extra": {}
+  },
+  {
+   "shop": "acolyte",
+   "id": "introspecd",
+   "name": "Introspec'd",
+   "desc": "The stat screen will show you more detailed information on your stats and the chances of your relics",
+   "price": "15",
+   "predecessor": "marvellous_marks",
+   "extra": {}
+  },
+  {
+   "shop": "acolyte",
+   "id": "jackpot_junction",
+   "name": "Jackpot Junction",
+   "desc": "Merchants may offer slot machines for players to gamble on",
+   "price": "15",
+   "predecessor": "hidden_passages",
+   "extra": {}
+  },
+  {
+   "shop": "acolyte",
+   "id": "last_meal",
+   "name": "Last Meal",
+   "desc": "Stored food is automatically consumed when lethal damage could occur",
+   "price": "50",
+   "predecessor": "gourmet_selections",
+   "extra": {
+    "priority": "-99999"
+   }
+  },
+  {
+   "shop": "acolyte",
+   "id": "magnetic_aesthetic",
+   "name": "Magnetic Aesthetic",
+   "desc": "Coins and keys are collected from a greater distance",
+   "price": "25",
+   "predecessor": "marvellous_marks",
+   "extra": {}
+  },
+  {
+   "shop": "acolyte",
+   "id": "marvellous_marks",
+   "name": "Marvellous Marks",
+   "desc": "Having a mark equipped grants an additional effect unique to the mark.",
+   "price": "20",
+   "predecessor": "orbs_galore",
+   "extra": {}
+  },
+  {
+   "shop": "acolyte",
+   "id": "orbs_galore",
+   "name": "Orbs Galore",
+   "desc": "Powerful orbs with different effects may now be found in the dungeon",
+   "price": "10",
+   "predecessor": "hidden_passages",
+   "extra": {
+    "registerEventsWhenBought": "false",
+    "registerEventsWhenNotBought": "true"
+   }
+  },
+  {
+   "shop": "acolyte",
+   "id": "relic_hunter",
+   "name": "Relic Hunter",
+   "desc": "Undiscovered relics have a greater chance of appearing",
+   "price": "40",
+   "predecessor": "i_have_a_system",
+   "extra": {}
+  },
+  {
+   "shop": "acolyte",
+   "id": "shiney_slimey",
+   "name": "Shiney Slimey",
+   "desc": "Golden Slimes may appear throughout all areas of The Ancient Dungeon.",
+   "price": "50",
+   "predecessor": "honeypot",
+   "extra": {
+    "preObjectSpawnListeners": "{"
+   }
+  },
+  {
+   "shop": "acolyte",
+   "id": "smorgasbord",
+   "name": "Smorgasbord",
+   "desc": "Merchants will always offer some food for adventurers that arrive with low health.",
+   "price": "50",
+   "predecessor": "business_senseless",
+   "extra": {}
+  },
+  {
+   "shop": "acolyte",
+   "id": "super_size_me",
+   "name": "Super Size Me",
+   "desc": "Food has a chance of getting upgraded to the next tier.",
+   "price": "25",
+   "predecessor": "exotic_delicacies",
+   "extra": {
+    "preObjectSpawnListeners": "{"
+   }
+  },
+  {
+   "shop": "acolyte",
+   "id": "the_boss_stash",
+   "name": "The Boss's Stash",
+   "desc": "You receive a potato after defeating boss enemies.",
+   "price": "20",
+   "predecessor": "exotic_delicacies",
+   "extra": {}
+  },
+  {
+   "shop": "acolyte",
+   "id": "willful_hearts",
+   "name": "Willful Hearts",
+   "desc": "Items offering different types of protection may appear within The Ancient Dungeon",
+   "price": "25",
+   "predecessor": "devilish_deals",
+   "extra": {
+    "postObjectSpawnListeners": "{"
+   }
+  },
+  {
+   "shop": "blacksmith_accessories_primary",
+   "id": "enchanted_emerald",
+   "name": "Enchanted Emerald",
+   "desc": "Damage from traps is negated once every floor",
+   "price": "3",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\"",
+    "priority": "-2000"
+   }
+  },
+  {
+   "shop": "blacksmith_accessories_primary",
+   "id": "enchanted_garnet",
+   "name": "Enchanted Garnet",
+   "desc": "Massively increases critical damage",
+   "price": "5",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_accessories_primary",
+   "id": "enchanted_ruby",
+   "name": "Enchanted Ruby",
+   "desc": "Start with increased critical chance for all weapons",
+   "price": "2",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_accessories_primary",
+   "id": "enchanted_sapphire",
+   "name": "Enchanted Sapphire",
+   "desc": "Increases movement speed",
+   "price": "1",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_accessories_primary",
+   "id": "imbued_emerald",
+   "name": "Imbued Emerald",
+   "desc": "Damage from pits is negated once every floor",
+   "price": "3",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\"",
+    "priority": "-2000"
+   }
+  },
+  {
+   "shop": "blacksmith_accessories_primary",
+   "id": "imbued_pearl",
+   "name": "Imbued Pearl",
+   "desc": "Gain one protection",
+   "price": "4",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_accessories_primary",
+   "id": "imbued_ruby",
+   "name": "Imbued Ruby",
+   "desc": "Significantly increases critical chance, but reduces your number of hearts by 1",
+   "price": "3",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_accessories_primary",
+   "id": "imbued_sapphire",
+   "name": "Imbued Sapphire",
+   "desc": "Significantly increases evasion until you are hit, but resets at the start of each floor.",
+   "price": "2",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_accessories_primary",
+   "id": "imbued_topaz",
+   "name": "Imbued Topaz",
+   "desc": "Relics that increase player stats may be applied twice",
+   "price": "2",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_crossbowdagger_primary",
+   "id": "boomerang_bolt",
+   "name": "Boomerang Bolt",
+   "desc": "The bolt returns significantly faster if you do not strike an enemy",
+   "price": "4",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_crossbowdagger_primary",
+   "id": "magnetic_coupler",
+   "name": "Magnetic Coupler",
+   "desc": "The bolt returns significantly faster, but strikes no longer cause explosions",
+   "price": "4",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\"",
+    "postObjectSpawnListeners": "{game.GetObjectMapping(objects.EFFECT_EXPLOSION_CROSSBOWBOLT)}"
+   }
+  },
+  {
+   "shop": "blacksmith_crossbowdagger_primary",
+   "id": "pressurized_capsule",
+   "name": "Pressurized Capsule",
+   "desc": "Bolt strikes cause a larger explosion",
+   "price": "2",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_crossbowdagger_primary",
+   "id": "tethered_bolt",
+   "name": "Tethered Bolt",
+   "desc": "The bolt returns more quickly and from a greater distance",
+   "price": "35",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"gold\""
+   }
+  },
+  {
+   "shop": "blacksmith_crossbowdagger_primary",
+   "id": "viscous_coating",
+   "name": "Viscous Coating",
+   "desc": "Increases weapon damage against aberrant and boss enemies",
+   "price": "15",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"gold\""
+   }
+  },
+  {
+   "shop": "blacksmith_crossbowdagger_secondary",
+   "id": "bodkin_blade",
+   "name": "Bodkin Blade",
+   "desc": "Increases dagger critical chance",
+   "price": "25",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"gold\""
+   }
+  },
+  {
+   "shop": "blacksmith_crossbowdagger_secondary",
+   "id": "concussive_plating",
+   "name": "Concussive Plating",
+   "desc": "Dagger strikes knock enemies back",
+   "price": "4",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_crossbowdagger_secondary",
+   "id": "elongated_blade",
+   "name": "Elongated Blade",
+   "desc": "Increases the length of your dagger",
+   "price": "2",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_crossbowdagger_secondary",
+   "id": "hematic_bolt",
+   "name": "Hematic Bolt",
+   "desc": "Destroying enemies with your dagger increases the damage of your next bolt strike",
+   "price": "8",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\"",
+    "priority": "-1000"
+   }
+  },
+  {
+   "shop": "blacksmith_crossbowdagger_secondary",
+   "id": "porous_grooving",
+   "name": "Porous Grooving",
+   "desc": "Dagger strikes deal additional poison damage",
+   "price": "6",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_flailbomb_primary",
+   "id": "condensed_links",
+   "name": "Condensed Links",
+   "desc": "Decreases the length of the flail's chain",
+   "price": "40",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"gold\""
+   }
+  },
+  {
+   "shop": "blacksmith_flailbomb_primary",
+   "id": "spliced_links",
+   "name": "Spliced Links",
+   "desc": "Increases the length of the flail's chain",
+   "price": "40",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"gold\""
+   }
+  },
+  {
+   "shop": "blacksmith_flailbomb_primary",
+   "id": "tearing_spikes",
+   "name": "Tearing Spikes",
+   "desc": "Flail strikes deal additional damage when striking the same enemy repeatedly, without interruption",
+   "price": "10",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_flailbomb_primary",
+   "id": "vacuolated_shell",
+   "name": "Vacuolated Shell",
+   "desc": "Flail strikes knock enemies back a greater distance",
+   "price": "3",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_flailbomb_primary",
+   "id": "viscous_coating",
+   "name": "Viscous Coating",
+   "desc": "Increases weapon damage against aberrant and boss enemies",
+   "price": "15",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"gold\""
+   }
+  },
+  {
+   "shop": "blacksmith_flailbomb_secondary",
+   "id": "bonding_shell",
+   "name": "Bonding Shell",
+   "desc": "The bomb sticks to enemies it strikes",
+   "price": "5",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_flailbomb_secondary",
+   "id": "gyrokinetic_shell",
+   "name": "Gyrokinetic Shell",
+   "desc": "Bomb shrapnel damages enemies that touch it",
+   "price": "8",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_flailbomb_secondary",
+   "id": "heavy_charge",
+   "name": "Heavy Charge",
+   "desc": "Bomb explosions are larger",
+   "price": "4",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_flailbomb_secondary",
+   "id": "immolating_charge",
+   "name": "Immolating Charge",
+   "desc": "Bomb explosions are weaker but set enemies on fire",
+   "price": "3",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_flailbomb_secondary",
+   "id": "siphoning_charge",
+   "name": "Siphoning Charge",
+   "desc": "The bomb draws enemies towards it during flight",
+   "price": "5",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_magicwand_primary",
+   "id": "deft_gesture",
+   "name": "Deft Gesture",
+   "desc": "Arcane Orb strikes may seek an additional enemy",
+   "price": "5",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_magicwand_primary",
+   "id": "forceful_flourish",
+   "name": "Forceful Flourish",
+   "desc": "Striking enemies with your charged wand will knock them back a great distance",
+   "price": "2",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_magicwand_primary",
+   "id": "guttural_tones",
+   "name": "Guttural Tones",
+   "desc": "Arcane Orb strikes deal more damage, but orbs travel more slowly and have reduced range",
+   "price": "4",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_magicwand_primary",
+   "id": "recursive_recitation",
+   "name": "Recursive Recitation",
+   "desc": "Arcane Orbs return immediately upon miss and gain a slight damage boost to their next strike.",
+   "price": "4",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_magicwand_primary",
+   "id": "words_of_vengeance",
+   "name": "Words of Vengeance",
+   "desc": "Your spell damage is increased when striking aberrant or boss enemies",
+   "price": "2",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_magicwand_secondary",
+   "id": "cutting_winds",
+   "name": "Cutting Winds",
+   "desc": "Gust strikes apply a bleed effect",
+   "price": "3",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_magicwand_secondary",
+   "id": "flawless_enunciation",
+   "name": "Flawless Enunciation",
+   "desc": "Incantations are available more quickly.",
+   "price": "4",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_magicwand_secondary",
+   "id": "freezing_winds",
+   "name": "Freezing Winds",
+   "desc": "Gust strikes temporarily freeze enemies",
+   "price": "6",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_magicwand_secondary",
+   "id": "mana_mastery",
+   "name": "Mana Mastery",
+   "desc": "You gain an additional Mana Spark",
+   "price": "10",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_magicwand_secondary",
+   "id": "mana_surge",
+   "name": "Mana Surge",
+   "desc": "Mana replenishes more quickly",
+   "price": "60",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"gold\""
+   }
+  },
+  {
+   "shop": "blacksmith_swordknife_primary",
+   "id": "blood_rune",
+   "name": "Blood Rune",
+   "desc": "When health is low, sword damage is significantly increased",
+   "price": "3",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\"",
+    "globalTickDelay": "0.25"
+   }
+  },
+  {
+   "shop": "blacksmith_swordknife_primary",
+   "id": "honed_edge",
+   "name": "Honed Edge",
+   "desc": "Increases sword critical chance",
+   "price": "25",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"gold\""
+   }
+  },
+  {
+   "shop": "blacksmith_swordknife_primary",
+   "id": "perfect_balance",
+   "name": "Perfect Balance",
+   "desc": "Sword damage is temporarily increased after destroying an enemy",
+   "price": "8",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\"",
+    "globalTickDelay": "0.25"
+   }
+  },
+  {
+   "shop": "blacksmith_swordknife_primary",
+   "id": "reinforced_spine",
+   "name": "Reinforced Spine",
+   "desc": "Sword strikes with the flat of your blade knock enemies back",
+   "price": "5",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_swordknife_primary",
+   "id": "viscous_coating",
+   "name": "Viscous Coating",
+   "desc": "Increases weapon damage against aberrant and boss enemies",
+   "price": "10",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"gold\""
+   }
+  },
+  {
+   "shop": "blacksmith_swordknife_primary",
+   "id": "weighted_pommel",
+   "name": "Weighted Pommel",
+   "desc": "Sword strikes deal additional damage to nearby enemies",
+   "price": "3",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_swordknife_secondary",
+   "id": "affinitive_alloys",
+   "name": "Affinitive Alloys",
+   "desc": "While the knife is embedded in an enemy, massively increases sword critical chance against that enemy",
+   "price": "2",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_swordknife_secondary",
+   "id": "double_edged",
+   "name": "Double Edged",
+   "desc": "Your knife deals its full damage when returning to your hand.",
+   "price": "3",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_swordknife_secondary",
+   "id": "heavy_metal",
+   "name": "Heavy Metal",
+   "desc": "Knife strikes do more damage to nearby enemies, but less damage to distant enemies",
+   "price": "3",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_swordknife_secondary",
+   "id": "serrated_edge",
+   "name": "Serrated Edge",
+   "desc": "Knife strikes deal additional damage when striking the same enemy repeatedly, without interruption",
+   "price": "10",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  },
+  {
+   "shop": "blacksmith_swordknife_secondary",
+   "id": "spiral_etching",
+   "name": "Spiral Etching",
+   "desc": "Knife strikes may pierce enemies",
+   "price": "8",
+   "predecessor": "",
+   "extra": {
+    "currency": "\"beastblood\""
+   }
+  }
+ ],
+ "weapons": [
+  {
+   "id": "accessories",
+   "name": "Accessories",
+   "primary": "-",
+   "secondary": "-",
+   "order": ""
+  },
+  {
+   "id": "crossbowdagger",
+   "name": "Crossbow & Dagger",
+   "primary": "Cbow",
+   "secondary": "Dagger",
+   "order": "1"
+  },
+  {
+   "id": "flailbomb",
+   "name": "Flail & Bomb",
+   "primary": "Flail",
+   "secondary": "Bomb",
+   "order": "4"
+  },
+  {
+   "id": "magicwand",
+   "name": "Tome & Wand",
+   "primary": "Spell",
+   "secondary": "Incantation",
+   "order": "3"
+  },
+  {
+   "id": "swordknife",
+   "name": "Sword & Knife",
+   "primary": "Sword",
+   "secondary": "Knife",
+   "order": "0"
+  },
+  {
+   "id": "unarmed",
+   "name": "Unarmed",
+   "primary": "Left",
+   "secondary": "Right",
+   "order": "-1"
+  }
+ ],
+ "pois": [
+  {
+   "id": "et_erthu_poi_the_sinkhole",
+   "name": "The Sinkhole",
+   "floor": "ENTANGLED_THICKET",
+   "probability": "0.7",
+   "replace_type": "deadend",
+   "insight": "8",
+   "leads_to": [
+    "INFESTED_DUNGEON",
+    "NOXIOUS_SEWERS",
+    "FORGOTTEN_LIBRARY",
+    "WHISPERING_ROOMS"
+   ]
+  },
+  {
+   "id": "og_erthu_poi_clarence",
+   "name": "Clarence's Lair",
+   "floor": "ENTANGLED_THICKET",
+   "probability": "0.33",
+   "replace_type": "secret",
+   "insight": "8",
+   "leads_to": []
+  },
+  {
+   "id": "fl_erthu_poi_arcane_rift",
+   "name": "Arcane Rift",
+   "floor": "FORGOTTEN_LIBRARY",
+   "probability": "0.7",
+   "replace_type": "enemy",
+   "insight": "8",
+   "leads_to": []
+  },
+  {
+   "id": "fl_erthu_poi_curators_gallery",
+   "name": "Curator's Gallery",
+   "floor": "FORGOTTEN_LIBRARY",
+   "probability": "1.0",
+   "replace_type": "item",
+   "insight": "5",
+   "leads_to": []
+  },
+  {
+   "id": "gm_erthu_poi_miner_rest_area",
+   "name": "Rest Area",
+   "floor": "GLOAMING_MINES",
+   "probability": "1.0",
+   "replace_type": "secret",
+   "insight": "3",
+   "leads_to": []
+  },
+  {
+   "id": "id_erthu_poi_the_jail",
+   "name": "The Jail",
+   "floor": "INFESTED_DUNGEON",
+   "probability": "1.0",
+   "replace_type": "enemy",
+   "insight": "5",
+   "leads_to": []
+  },
+  {
+   "id": "ld_erthu_poi_hot_springs",
+   "name": "Hot Springs",
+   "floor": "LUMINOUS_DEPTHS",
+   "probability": "1.0",
+   "replace_type": "secret",
+   "insight": "8",
+   "leads_to": []
+  },
+  {
+   "id": "mc_erthu_poi_breach",
+   "name": "The Breach",
+   "floor": "MAGGOT_CAVES",
+   "probability": "1.0",
+   "replace_type": "enemy",
+   "insight": "5",
+   "leads_to": []
+  },
+  {
+   "id": "ns_erthu_poi_climb_room",
+   "name": "Muddy Cistern",
+   "floor": "NOXIOUS_SEWERS",
+   "probability": "0.5",
+   "replace_type": "secret",
+   "insight": "5",
+   "leads_to": []
+  },
+  {
+   "id": "ns_erthu_poi_the_bog",
+   "name": "The Bog",
+   "floor": "NOXIOUS_SEWERS",
+   "probability": "1.0",
+   "replace_type": "enemy",
+   "insight": "5",
+   "leads_to": []
+  },
+  {
+   "id": "og_erthu_poi_hidden_room_below_ground",
+   "name": "Hidden Cellar",
+   "floor": "OVERGROWN_GATEHOUSE",
+   "probability": "1.0",
+   "replace_type": "deadend",
+   "insight": "5",
+   "leads_to": []
+  },
+  {
+   "id": "og_erthu_poi_storage_room",
+   "name": "Abandoned Storage",
+   "floor": "OVERGROWN_GATEHOUSE",
+   "probability": "1.0",
+   "replace_type": "item",
+   "insight": "3",
+   "leads_to": []
+  },
+  {
+   "id": "sa_erthu_poi_mirror_of_ashes",
+   "name": "Mirror of Ashes",
+   "floor": "SCORCHED_ARCHIVES",
+   "probability": "1.0",
+   "replace_type": "deadend",
+   "insight": "5",
+   "leads_to": []
+  },
+  {
+   "id": "sc_erthu_poi_drowned_archway",
+   "name": "Drowned Archway",
+   "floor": "SUNKEN_COURTYARD",
+   "probability": "1.0",
+   "replace_type": "item",
+   "insight": "5",
+   "leads_to": []
+  },
+  {
+   "id": "sc_erthu_poi_wishing_well",
+   "name": "Wishing Well",
+   "floor": "SUNKEN_COURTYARD",
+   "probability": "1.0",
+   "replace_type": "item",
+   "insight": "5",
+   "leads_to": []
+  },
+  {
+   "id": "wr_erthu_poi_scribes_annex",
+   "name": "Scribe's Annex",
+   "floor": "WHISPERING_ROOMS",
+   "probability": "1.0",
+   "replace_type": "deadend",
+   "insight": "5",
+   "leads_to": []
+  },
+  {
+   "id": "wr_erthu_poi_seance",
+   "name": "The S\u00e9ance",
+   "floor": "WHISPERING_ROOMS",
+   "probability": "1.0",
+   "replace_type": "deadend",
+   "insight": "5",
+   "leads_to": []
+  }
+ ],
+ "run_modifiers": [
+  {
+   "id": "modifier_bleeding",
+   "name": "Bleeding",
+   "desc": "Aberrant enemies appear in greater numbers"
+  },
+  {
+   "id": "modifier_clumsy",
+   "name": "Clumsy",
+   "desc": "Bosses are more difficult to destroy and deal double damage"
+  },
+  {
+   "id": "modifier_disoriented",
+   "name": "Disoriented",
+   "desc": "The dungeon is much larger"
+  },
+  {
+   "id": "modifier_feeble",
+   "name": "Feeble",
+   "desc": "Enemies are more difficult to destroy"
+  },
+  {
+   "id": "modifier_feverish",
+   "name": "Feverish",
+   "desc": "You start with fewer hearts"
+  },
+  {
+   "id": "modifier_odious",
+   "name": "Odious",
+   "desc": "You start with less luck and less discount"
+  },
+  {
+   "id": "modifier_perfumed",
+   "name": "Perfumed",
+   "desc": "Enemies appear in greater numbers"
+  },
+  {
+   "id": "modifier_queasy",
+   "name": "Queasy",
+   "desc": "You only encounter simple food items"
+  }
+ ],
+ "bestiary": [
+  {
+   "id": "abberrant_fg_book",
+   "name": "(Aberrant) Tome of Wizardry",
+   "aberrant": true
+  },
+  {
+   "id": "abberrant_fg_slime_phase",
+   "name": "(Aberrant) Orange Zip Slime",
+   "aberrant": true
+  },
+  {
+   "id": "abberrant_fg_wisp",
+   "name": "(Aberrant) Purple Wisp",
+   "aberrant": true
+  },
+  {
+   "id": "abberrant_id_bat",
+   "name": "(Aberrant) Infested Bounce Bat",
+   "aberrant": true
+  },
+  {
+   "id": "abberrant_id_exploding_maggot",
+   "name": "(Aberrant) Infested Bomb Grub",
+   "aberrant": true
+  },
+  {
+   "id": "abberrant_id_slime_big",
+   "name": "(Aberrant) Infested Great Slime",
+   "aberrant": true
+  },
+  {
+   "id": "abberrant_og_bat",
+   "name": "(Aberrant) Overgrown Bounce Bat",
+   "aberrant": true
+  },
+  {
+   "id": "abberrant_og_plant_4x",
+   "name": "(Aberrant) Azure Bloom",
+   "aberrant": true
+  },
+  {
+   "id": "abberrant_og_slime_bullet",
+   "name": "(Aberrant) Aberrant Gob Slime",
+   "aberrant": true
+  },
+  {
+   "id": "achievement_the",
+   "name": "The Bestiary",
+   "aberrant": false
+  },
+  {
+   "id": "boss_crystal_prisom",
+   "name": "(Boss) Crystal Prisom",
+   "aberrant": false
+  },
+  {
+   "id": "boss_deranged_adventurer",
+   "name": "(Boss) Deranged Adventurer",
+   "aberrant": false
+  },
+  {
+   "id": "boss_doomshroom",
+   "name": "(Boss) Doomshroom",
+   "aberrant": false
+  },
+  {
+   "id": "boss_elder_skeleton",
+   "name": "(Boss) Elder Skeleton",
+   "aberrant": false
+  },
+  {
+   "id": "boss_fly_hive",
+   "name": "(Boss) The Swarm",
+   "aberrant": false
+  },
+  {
+   "id": "boss_king_slime",
+   "name": "(Boss) King Slime",
+   "aberrant": false
+  },
+  {
+   "id": "boss_rabid_bestiary",
+   "name": "(Boss) Rabid Bestiary",
+   "aberrant": false
+  },
+  {
+   "id": "boss_sc_gardener",
+   "name": "(Boss) Growthsome Gardener",
+   "aberrant": false
+  },
+  {
+   "id": "boss_the_beast_stage3",
+   "name": "(Boss) The Beast",
+   "aberrant": false
+  },
+  {
+   "id": "boss_wr_cursed_masterpiece",
+   "name": "(Boss) Cursed Masterpiece",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_bc_skull_darkness",
+   "name": "Skull of Darkness",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_bg_slime_rotten_abberrant",
+   "name": "(Aberrant) Aberrant Glow Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_challenge_ghost",
+   "name": "(Special) Restless Soul",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_chest_mimic",
+   "name": "Mimic",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_corrupted_shopkeeper",
+   "name": "The Shopkeeper",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_et_plant_rotten",
+   "name": "Jade Bloom",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_fg_book",
+   "name": "Tome of Magic",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_fg_book_exploding",
+   "name": "Tome of Sorcery",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_fg_elemental_magic",
+   "name": "Forgotten Elemental",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_fg_possessed_armor",
+   "name": "Possessed Armor",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_fg_slime_phase",
+   "name": "Forgotten Zip Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_fg_targeting_beam",
+   "name": "Forgotten Prizm",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_fg_wisp",
+   "name": "Forgotten Wisp",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_gm_possessed_skull",
+   "name": "Gloaming Skull",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_gm_rock_elemental",
+   "name": "Gloaming Elemental",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_gm_sentryplant",
+   "name": "Gloaming Sprig",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_gm_skeleton",
+   "name": "Gloaming Skeleton",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_gm_skeleton_miner",
+   "name": "Gloaming Skeleton Miner",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_gm_slime_bone",
+   "name": "Gloaming Glob Burster",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_gm_slime_stone",
+   "name": "Gloaming Glob Spiker",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_healing_tome",
+   "name": "Healing Tome",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_id_bat",
+   "name": "Infested Bat",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_id_goo_exploding",
+   "name": "Exploding Goo",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_id_maggot",
+   "name": "Infested Grub",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_id_maggot_jockey",
+   "name": "(Special) Maggot Jockey",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_id_mushroom_rotten",
+   "name": "Infested Shroom",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_id_possessed_axe",
+   "name": "Possessed Axe",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_id_slime",
+   "name": "Infested Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_id_slime_bullet",
+   "name": "Infested Gob Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_id_wight",
+   "name": "Infested Zombie Lunger",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_invincibility_tome",
+   "name": "Invincibility Tome",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ld_crystal_elemental",
+   "name": "Luminous Elemental",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ld_fat_crystal_slime",
+   "name": "Luminous Great Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ld_plant_crystal",
+   "name": "Luminous Bloom",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ld_possessed_skull",
+   "name": "Luminous Skull",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ld_rotatingbeam",
+   "name": "Luminous Prizm",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ld_sentryplant",
+   "name": "Luminous Blossom",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ld_skeleton",
+   "name": "Luminous Skeleton",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ld_slime_crystal",
+   "name": "Luminous Glob Burster",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_mc_brood_sac",
+   "name": "Brood Sac",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_mc_hatchling",
+   "name": "Hatchling",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ns_fly",
+   "name": "Fly",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ns_fly_hive",
+   "name": "Fly Hive",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ns_maggot",
+   "name": "Noxious Grub",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ns_poison_spitter",
+   "name": "Noxious Spout",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ns_slime",
+   "name": "Noxious Puddle Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ns_slime_rotten",
+   "name": "Noxious Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ns_slime_tiny",
+   "name": "Noxious Smol Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_ns_wight_drowned",
+   "name": "Noxious Drowned Zombie",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_og_bat",
+   "name": "Overgrown Bat",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_og_plant_4x",
+   "name": "Scarlet Bloom",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_og_plant_homing",
+   "name": "Violet Bloom",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_og_slime_armored",
+   "name": "Overgrown Armor Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_og_slime",
+   "name": "Overgrown Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_og_slime_big",
+   "name": "Overgrown Great Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_og_slime_bullet",
+   "name": "Overgrown Gob Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_og_wight_advanced",
+   "name": "Overgrown Zombie Lunger",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_og_wight",
+   "name": "Overgrown Zombie",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_og_wight_crawling",
+   "name": "Overgrown Zombie Crawler",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_poi_poison_sentry",
+   "name": "Noxious Sprig",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_sa_ash_wisp",
+   "name": "Ash Wisp",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_sa_cinder_grimoire",
+   "name": "Cinder Grimoire",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_sa_leaping_ember",
+   "name": "Leaping Ember",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_sc_float_slime",
+   "name": "Float Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_sc_garden_golem",
+   "name": "Cairn Construct",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_sc_hedge_elemental",
+   "name": "Hedge Knight",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_sc_pale_flower",
+   "name": "Pearl Floret",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_sc_possessed_vine",
+   "name": "Possessed Vine",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_sc_sprout_slime",
+   "name": "Sprout Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_sc_water_pump",
+   "name": "Spigot Tendrill",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_shopkeeper_corrupted_mask",
+   "name": "Possessed Mask",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_slime_golden",
+   "name": "(Special) Golden Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_wr_floret_painting",
+   "name": "Floret Painting",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_wr_haunted_pages",
+   "name": "Haunted Pages",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_wr_haunted_painting",
+   "name": "Haunted Painting",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_wr_leaping_ember",
+   "name": "Chandelier Ember",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_wr_ledger",
+   "name": "Ledger",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_wr_librarian",
+   "name": "Librarian",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_wr_maggot_painting",
+   "name": "Maggot Painting",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_wr_ritual_slime",
+   "name": "Ritual Slime",
+   "aberrant": false
+  },
+  {
+   "id": "enemy_wr_royal_chandelier",
+   "name": "Royal Chandelier",
+   "aberrant": false
+  },
+  {
+   "id": "poi_arcane_rift",
+   "name": "Arcane Rift",
+   "aberrant": false
+  },
+  {
+   "id": "poi_clarence",
+   "name": "Clarence",
+   "aberrant": false
+  },
+  {
+   "id": "poi_seance_ghost",
+   "name": "(Special) The Medium",
+   "aberrant": false
+  }
+ ],
+ "speechbubbles": [
+  "speechbubble_descendant_blacksmith",
+  "speechbubble_ghost_id_1000",
+  "speechbubble_ghost_id_1001",
+  "speechbubble_ghost_id_1010",
+  "speechbubble_ghost_id_1011",
+  "speechbubble_ghost_id_1020",
+  "speechbubble_ghost_id_1021",
+  "speechbubble_ghost_id_1030",
+  "speechbubble_ghost_id_1031",
+  "speechbubble_ghost_id_1100",
+  "speechbubble_hunter_entangled_thicket",
+  "speechbubble_hunter_maggot_caves",
+  "speechbubble_hunter_scorched_archives",
+  "speechbubble_hunter_whispering_rooms",
+  "speechbubble_kickstarter_baisley",
+  "speechbubble_kickstarter_cat",
+  "speechbubble_kickstarter_radar_man",
+  "speechbubble_kickstarter_the_morrigan",
+  "speechbubble_ngplus_adventurer",
+  "speechbubble_scribe",
+  "speechbubble_scrying_glass_augment_crystals",
+  "speechbubble_scrying_glass_donating",
+  "speechbubble_scrying_glass_journal",
+  "speechbubble_scrying_glass_weapon_parts",
+  "speechbubble_seer",
+  "speechbubble_studious_acolyte",
+  "speechbubble_the_craven"
+ ],
+ "rooms_with_unlock_req": {
+  "progress_devilish_deals": [
+   "generic_rooms/Erthu Sacrifice Normal 1 (1)",
+   "generic_rooms/Erthu Sacrifice Normal 1 (2)",
+   "generic_rooms/Erthu Sacrifice Normal 1 (3)"
+  ]
+ }
+}

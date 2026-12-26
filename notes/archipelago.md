@@ -65,3 +65,68 @@ DeathLink (optional, standard AP feature): a `Bounce` packet variant broadcast t
 - `docs/running from source.md` (local server setup for testing)
 - `worlds/apquest/` itself, once we're ready to copy it
 - `CommonClient.py` (reference Python client implementation) if we build the bridge in Python
+
+## ADVR route map and region logic (decided 2026-12-25)
+From `gamedata/world/world_graph.json` (ea0.1.11.2) plus the user's explanation. Connectors (C) have no boss. "drop" = a way down after the boss, or at a connector's end. "side" = a side opening after the boss. "gate" = a connector gate inside the floor.
+
+| Floor | Kind, tier, boss | Ways on |
+|---|---|---|
+| Overgrown Gatehouse | main 1, King Slime | gate → Entangled Thicket; drop → Infested Dungeon; side → Maggot Caves |
+| Entangled Thicket | C | end → Sunken Courtyard |
+| Maggot Caves | C | end → Noxious Sewers |
+| Sunken Courtyard | alt 2, The Gardener | drop → Forgotten Library, Whispering Rooms |
+| Infested Dungeon | main 2, Doomshroom | drop → Forgotten Library |
+| Noxious Sewers | alt 2, The Swarm | drop → Forgotten Library, Whispering Rooms |
+| Forgotten Library | main 3, Rabid Bestiary | drop → Gloaming Mines; side → Scorched Archives |
+| Scorched Archives | C | end → Luminous Depths |
+| Whispering Rooms | alt 3, Cursed Masterpiece | drop → Gloaming Mines, Luminous Depths |
+| Gloaming Mines | main 4, Elder Skeleton | drop → The Cradle |
+| Luminous Depths | alt 4, Crystal Prism | drop → The Cradle |
+| The Cradle | main 5, The Beast (goal) | none |
+
+Graph rule `og_early_maggot_caves`: in 15% of non-challenge runs, if the save has the Maggot Caves gate open, the Maggot Caves entrance moves inside the Gatehouse with no gate, replacing the after-boss side opening. Plugin 0.2.0 makes the save's `gatesOpen` follow the AP unlocks at run start, so this only happens once the connector is unlocked. Route tag `elevator_detour` ("Ancient Elevator Short Detour") exists too; unknown how it is triggered.
+
+**Region logic for the apworld** (each region needs its own unlock item plus a reachable region that leads into it; items persist across runs, so "reachable" = some run can get there):
+- Overgrown Gatehouse: start.
+- Entangled Thicket: ET Connector. Sunken Courtyard: ET Connector + SC Floor.
+- Infested Dungeon: ID Floor. Maggot Caves: MC Connector. Noxious Sewers: MC Connector + NS Floor.
+- Forgotten Library: FL Floor + (SC or ID or NS). Whispering Rooms: WR Floor + (SC or NS).
+- Scorched Archives: SA Connector + FL. Gloaming Mines: GM Floor + (FL or WR).
+- Luminous Depths: LD Floor + (SA or WR). The Cradle: TC Floor + (GM or LD). Goal: The Cradle Boss.
+- Locations per region: "Reach X" (not for the start floor), "X Boss" (floors only), "X Relic 1-3". Sphere 0 is just the Gatehouse's boss and 3 relics, so one of ET Connector, ID Floor or MC Connector must land there (or be precollected). Combat difficulty (relics/power needed for deeper bosses) isn't modeled yet.
+
+## Check and item design (decided with the user, 2026-12-25)
+Required sections: **floors/connectors, bosses, primary relics**. Every other section is an option (build them as options from the start, test options at the end; keep this list current). The test watcher's auto-unlock is test-only: in the real game unlock items come from the multiworld.
+
+| Section | Locations (checks) | Items | Default |
+|---|---|---|---|
+| Floors & connectors | Reach each floor/connector | "X Floor" / "X Connector" unlocks (one each, no Progressive Depth) | required |
+| Bosses | Beat each floor boss | — | required |
+| Primary relics | **First appearance of each unique relic, anywhere** (not floor-based). It shows as a 3D Archipelago logo instead of the relic; hovering shows what it sends ("Power Star for SM64"). Grabbing it sends the check. | One unlock item per relic. Until unlocked, the relic appears **transparent and can't be picked up**; once unlocked it's normal. | required |
+| Bestiary | First kill of each enemy (104) | — | option |
+| Lore pages | Each page (50) | — | option |
+| Quests | Completing a quest, in tiers: **Easy** and **Difficult** (2+ tiers, each an option). Sorted in the shared sheet's **Quests** tab (from `data/quest_list.csv`) in two columns: **Mode** (Dungeon Mode / Horde / Soul Delve / Not a Check) and **Difficulty** (Easy / Difficult / **Happens after beating game at least once**: impossible before the Beat The Beast goal ends the AP run, so excluded for now). **Group's final sort (read back 2026-12-25, saved in `data/quest_list.csv`): Dungeon Mode 39 Easy + 27 Difficult + 23 after-beating-the-game (excluded for now); Soul Delve 3 (disabled section); Horde 2; Not a Check 10.** Seer-ious Work counts as Dungeon Mode. So the Quests options are Easy Quests (39) and Difficult Quests (27) | Quest relic rewards are covered by relic unlocks | option |
+| POIs | Discovering each POI (17) | — | option |
+| Weapons | Each weapon part, each finished weapon, augment crystals (weapon slots), beast-blood weapon enhancements | the same things as items | option |
+| Horde mode | For now only the arena's final boss as one check | (Horde mode unlock TBD) | option |
+| **Soul Delve** (= the Seer's "Memories", 8 delves; "sealed souls") | everything delve-related goes here | — | **disabled** |
+
+- **Goal:** release with **Beat The Beast**. Later options: finish New Game+, finish New Game++. Beat Horde mode much later (maybe after release).
+- **Insight** comes from the normal sources (bestiary finds, relics ...); players spend it on whatever insight upgrades they like. "+10 Insight" is a filler item.
+- **Filler:** coins, keys, heart containers, +10 insight. **Bonuses/traps:** heal 1 heart, take 1 damage, speed up (Flickering Orb effect), slow down (Lethal Orb / Curse of Leaden Feet effect), possibly slow time (Potion of Focus).
+- **More decisions (user, 2026-12-25, later):**
+  - **NPC first talk = check:** talking for the first time to each NPC marked with an arrow: **the Blacksmith and the desk NPC at the start of the home base**. The user calls the desk NPC "the scribe"; in the game files he is **the Acolyte** (`speechbubble_studious_acolyte.lua`, story id `acolyte`, intro line "Greetings! You are the very first adventurer to arrive!", takes notes through the scrying glass). The game's separate "The Scribe" (`speechbubble_scribe.lua`) only murmurs gibberish and has no story; probably the Scribe's Annex POI NPC. Detection: `HomeBaseStoryHandler.StoryEventEnded(npcId)` already fired for `acolyte` then `blacksmith` on the fresh save (their "introduction" story events). Two easy checks right at the start. Part of the required set unless the user says otherwise.
+  - **Weapons:** 4 full weapons, each its own entity. Weapon parts are pickups found along the way; the weapon is built at the home base from its parts. Needs a full test of the parts flow.
+  - **Bestiary:** all entries count (104); the user knows of no horde-only enemies.
+  - **Death Link:** include as an option.
+  - **Relic unlocks:** keep all 164 non-horde relic unlock items in the pool.
+  - **Starting state:** as discussed: the Gatehouse (start floor) and the starting weapon, nothing else unlocked.
+- **Augment crystals** are not tied to Soul Delves: delves are only one source. Like weapon parts, crystals are **picked up in the dungeon** (user); each pickup is a Weapons-section check. Hooks to confirm in a scout session (`SpecialEventGraph.CollectCrystal`, `SpawnAugmentCrystal.MetRequirement`, `AugmentCrystalItem.SpawnCrystals`).
+- **Relic pool:** all primary relics can appear from the start, even ones a fresh save locks behind quests: as the AP logo until checked, then a transparent, ungrabbable ghost until the unlock item arrives, then normal (user agreed).
+- **Primary relics:** exact list later. Horde-mode curse relics (`arena_curse_*`, pools ARENA_CURSE / ARENA_SUPER_CURSE, 16) are never primary. The user and friends sort relics into **Progressive / Important / Filler / Horde-Only** in a shared Google Sheet, "ADVR Archipelago - Relic Categories" (https://docs.google.com/spreadsheets/d/1G4QXMK-Lwv784mahy1yn1l7gf4H97IjgL8WAtnjxh2A/edit), uploaded from `data/relic_list.csv` (180 relics: effect, tier, price, game pools, vanilla quest unlock). Read back 2026-12-25 (rankings copied into `data/relic_list.csv`, column Category):
+  - **No Progressive relics.**
+  - **Important (13)**, small stackable boosts that are very nice to have: Bloody Fingerprint, Fickle Teetotum, Fragranced Letter, Gold Tooth, Gruesome Trophy, Heartstring Harp, Lost Lodestone, Ominous Fingerprint, Penny Whistle, Three Leaf Clover, Toy Piano, Two-Headed Coin, Weak Link. AP classification `useful`. **Placement: roughly the front half of the seed** (user: "just a gist", keep it simple; e.g. mark them `useful` and keep them off late-game locations, no custom fill algorithm). Five of them appear only once per run (max 1); the group keeps them Important anyway.
+  - **Filler (151):** fully random.
+  - **Horde-Only (16):** the arena curses, not in the pool.
+- **Heart container filler:** lasts for the current run only (held until the next run if received at home). Permanent maybe later.
+- Memories turned out to be the Soul Delves: the Seer's "Enter Memories", one per weapon combo ("Memory unavailable until corresponding weapon combo is unlocked"), reward insight + an augment crystal named after the delve (`ChallengeDiskRepresentation.crystalAward`).

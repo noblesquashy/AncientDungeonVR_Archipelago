@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using Il2Cpp;
 using UnityEngine;
@@ -7,37 +8,38 @@ using UnityEngine;
 namespace ADVRArchipelago
 {
     /// <summary>
-    /// AP barriers, built on the game's own barrier objects:
-    ///  - Main descent after a boss (CollapsedTransitionMultiplayerHelper, the co-op "wait for
-    ///    the party" blocker): needs Progressive Depth >= tier of the current floor, since every
-    ///    after-boss descent goes down exactly one tier.
-    ///  - Connector gates (ConnectorGate.leadsTo = Entangled Thicket / Maggot Caves / Scorched
-    ///    Archives): need that floor's Connector Key. The save-file unlock is ignored in AP mode.
-    ///  - Side openings after a boss (SideOpeningTransitionBarrier) stay blocked while the
-    ///    connector they lead to is locked.
-    /// If the player still ends up on a floor they shouldn't reach, it is logged as a BREACH
-    /// (test diagnostic, nothing else happens).
+    /// AP barriers. Every floor and connector except the start floor has its own unlock item
+    /// ("Infested Dungeon Floor", "Maggot Caves Connector" ...); each way into a floor is shut
+    /// while that floor is locked. The ways in, all built on the game's own barrier objects:
+    ///  - Drops (holes after a boss, the end of a connector; every floor entry is a drop):
+    ///    CollapsedTransitionMultiplayerHelper, the co-op "wait for the party" blocker, one per hole.
+    ///    Its target floor comes from the game: WorldGeneratorEvolved.WayDownTargetAt(helper position).
+    ///    Each hole is sealed on its own, so a floor with two ways down can have one open, one shut.
+    ///  - Connector gates (ConnectorGate.leadsTo): the save-file unlock is replaced by the AP unlock.
+    ///  - Side openings after a boss (SideOpeningTransitionBarrier._targetFloor).
+    ///  - The 15% "early Maggot Caves inside the Gatehouse" rule has no gate; it only fires when the
+    ///    save says the gate is open, so StartNewRunHook makes gatesOpen follow the AP unlocks.
+    /// If the player still ends up on a locked floor, it is logged as a BREACH (test diagnostic).
     /// </summary>
     public static class Gates
     {
         static float _lastRefuseMsg;
+        static readonly DUNGEON_FLOOR[] None = new DUNGEON_FLOOR[0];
 
-        public static bool MainDescentLocked()
+        public static bool Locked(DUNGEON_FLOOR floor)
+            => APClientMod.Enabled && Floors.Get(floor) != null && !APState.HasUnlock(floor);
+
+        public static DUNGEON_FLOOR[] DropTargets() => Floors.Get(Checks.CurrentFloor())?.DropsTo ?? None;
+
+        /// <summary>Fallback for a hole whose target the game didn't tell us: every drop target of the current floor is locked.</summary>
+        public static bool DescentLocked()
         {
             if (!APClientMod.Enabled) return false;
-            var info = Floors.Get(Checks.CurrentFloor());
-            return info != null && info.Tier < 5 && APState.Depth < info.Tier;
+            var t = DropTargets();
+            return t.Length > 0 && t.All(Locked);
         }
 
-        public static string MainDescentHint()
-        {
-            var info = Floors.Get(Checks.CurrentFloor());
-            int need = info?.Tier ?? 1;
-            return $"Archipelago: descent sealed\nNeeds Progressive Depth {need} (have {APState.Depth})";
-        }
-
-        public static bool ConnectorLocked(DUNGEON_FLOOR connector)
-            => APClientMod.Enabled && APData.ConnectorKeyItem.ContainsKey(connector) && !APState.HasConnectorKey(connector);
+        public static string NeedsText(IEnumerable<DUNGEON_FLOOR> floors) => "Needs " + string.Join(" or ", floors.Select(Floors.UnlockItem));
 
         public static void RefuseMessage(string text)
         {
@@ -48,21 +50,80 @@ namespace ADVRArchipelago
 
         public static void ReportBreachIfLocked(FloorInfo entered)
         {
-            int allowedTier = APState.Depth + 1;
-            bool tooDeep = entered.Tier > allowedTier;
-            bool lockedConnector = entered.Kind == FloorKind.Connector && !APState.HasConnectorKey(entered.Floor);
-            if (tooDeep || lockedConnector)
+            if (!Locked(entered.Floor)) return;
+            APClientMod.Log.Warning($"[AP] BREACH: entered {entered.Floor} without {entered.UnlockItem}; unlocked=[{APState.UnlocksSummary}]");
+            Messages.Show($"(test) Barrier was bypassed into {entered.Label}");
+        }
+
+        // ---------- holes: which floor each one leads to ----------
+
+        /// <summary>Which floor each descent helper was spawned on (helpers of floors above linger).</summary>
+        public static readonly Dictionary<IntPtr, DUNGEON_FLOOR> HelperFloor = new();
+        static readonly Dictionary<IntPtr, DUNGEON_FLOOR> _helperTarget = new();
+        static readonly HashSet<IntPtr> _targetUnknownLogged = new();
+
+        /// <summary>The floor this hole leads to, asked from the game; NONE if it can't tell (yet).</summary>
+        public static DUNGEON_FLOOR TargetOf(CollapsedTransitionMultiplayerHelper helper)
+        {
+            var ptr = helper.Pointer;
+            if (_helperTarget.TryGetValue(ptr, out var known)) return known;
+            var pos = helper.transform.position;
+            var t = ResolveWayDown(pos);
+            if (Floors.Get(t) != null)
             {
-                APClientMod.Log.Warning($"[AP] BREACH: entered {entered.Floor} (tier {entered.Tier}) with depth={APState.Depth}, keys=[{APState.KeysSummary}]");
-                Messages.Show($"(test) Barrier was bypassed into {entered.Label}");
+                _helperTarget[ptr] = t;
+                APClientMod.Log.Msg($"[AP] way down at {pos} leads to {t}");
             }
+            else if (_targetUnknownLogged.Add(ptr))
+                APClientMod.Log.Warning($"[AP] way down at {pos}: target unknown, falling back to the current floor's drops [{string.Join(", ", DropTargets())}]");
+            return t;
+        }
+
+        static DUNGEON_FLOOR ResolveWayDown(Vector3 pos)
+        {
+            var tried = new List<WorldGeneratorEvolved>();
+            void Add(WorldGeneratorEvolved g) { if (g != null && !tried.Any(x => x.Pointer == g.Pointer)) tried.Add(g); }
+            try { Add(WorldGeneratorEvolved.GetGeneratorAtRealPosAndHeight(pos)); } catch { }
+            try { Add(WorldGeneratorEvolved.GetGeneratorAtRealPos(pos)); } catch { }
+            var game = GameHandler.INSTANCE;
+            try { Add(game?.currentWorldGenerator); } catch { }
+            try
+            {
+                var list = game?.worldGeneratorList;
+                if (list != null) for (int i = 0; i < list.Count; i++) Add(list[i]);
+            }
+            catch { }
+            foreach (var g in tried)
+            {
+                try
+                {
+                    var t = g.WayDownTargetAt(pos);
+                    if (Floors.Get(t) != null) return t;
+                }
+                catch { }
+            }
+            return DUNGEON_FLOOR.NONE;
+        }
+
+        /// <summary>Should this hole be shut right now?</summary>
+        public static bool HelperLocked(CollapsedTransitionMultiplayerHelper helper)
+        {
+            if (!APClientMod.Enabled) return false;
+            var t = TargetOf(helper);
+            if (Floors.Get(t) != null) return Locked(t);
+            if (HelperFloor.TryGetValue(helper.Pointer, out var on) && on != Checks.CurrentFloor()) return false;
+            return DescentLocked();
+        }
+
+        public static string HelperNeeds(CollapsedTransitionMultiplayerHelper helper)
+        {
+            var t = TargetOf(helper);
+            return Floors.Get(t) != null ? NeedsText(new[] { t }) : NeedsText(DropTargets().Where(Locked));
         }
 
         // ---------- per-frame upkeep (called ~2x per second) ----------
 
         static readonly HashSet<IntPtr> _blockedByUs = new();
-        /// <summary>Which floor each descent helper was spawned on (helpers of floors above linger).</summary>
-        public static readonly Dictionary<IntPtr, DUNGEON_FLOOR> HelperFloor = new();
         static readonly HashSet<IntPtr> _gatesOpenedByUs = new();
 
         public static void Tick()
@@ -70,46 +131,59 @@ namespace ADVRArchipelago
             if (!APClientMod.Enabled || GameHandler.INSTANCE == null) return;
             TickMainDescent();
             TickConnectorGates();
+            TickSideOpenings();
+        }
+
+        static void TickSideOpenings()
+        {
+            foreach (var kv in SideOpeningHook.Held.ToList())
+            {
+                try
+                {
+                    var barrier = kv.Value;
+                    var target = barrier?._targetFloor;
+                    if (barrier == null || target == null) { SideOpeningHook.Held.Remove(kv.Key); continue; }
+                    var floor = target.worldGeneratorFloor;
+                    if (Locked(floor)) continue;
+                    SideOpeningHook.Held.Remove(kv.Key);
+                    barrier.SetBlocked(false);
+                    if (barrier._hintText != null) barrier._hintText.text = "";
+                    APClientMod.Log.Msg($"[AP] released side opening to {floor}");
+                    Messages.Show($"The way to {Floors.Label(floor)} is open!");
+                }
+                catch (Exception e) { SideOpeningHook.Held.Remove(kv.Key); APClientMod.Log.Warning("[AP] side opening tick: " + e.Message); }
+            }
         }
 
         static void TickMainDescent()
         {
-            bool locked = MainDescentLocked();
-            var current = Checks.CurrentFloor();
             foreach (var helper in UnityEngine.Object.FindObjectsByType<CollapsedTransitionMultiplayerHelper>(FindObjectsSortMode.None))
             {
                 var ptr = helper.Pointer;
-                if (HelperFloor.TryGetValue(ptr, out var spawnedOn) && spawnedOn != current) continue;
                 try
                 {
+                    bool locked = HelperLocked(helper);
+                    var t = TargetOf(helper);
+                    var label = Floors.Get(t) != null ? Floors.Label(t) : "the next floor";
                     if (locked)
                     {
                         if (_blockedByUs.Add(ptr))
-                            APClientMod.Log.Msg($"[AP] sealing main descent (helper {ptr}) on {Checks.CurrentFloor()}");
+                        {
+                            APClientMod.Log.Msg($"[AP] SEALED way down to {t} (helper {ptr}) on {Checks.CurrentFloor()}");
+                            Messages.Show($"The way down to {label} is sealed. {HelperNeeds(helper)}");
+                        }
                         helper.ToggleBlockers(true);
-                        if (helper.multiplayerText != null) helper.multiplayerText.text = MainDescentHint();
+                        if (helper.multiplayerText != null) helper.multiplayerText.text = "Archipelago: sealed\n" + HelperNeeds(helper);
                     }
                     else if (_blockedByUs.Remove(ptr))
                     {
-                        APClientMod.Log.Msg($"[AP] unsealing main descent (helper {ptr})");
+                        APClientMod.Log.Msg($"[AP] unsealing way down to {t} (helper {ptr})");
                         helper.ToggleBlockers(false);
                         if (helper.multiplayerText != null) helper.multiplayerText.text = "";
-                        Messages.Show("The descent is open!");
+                        Messages.Show($"The way down to {label} is open!");
                     }
                 }
-                catch (Exception e) { APClientMod.Log.Warning("[AP] main descent tick: " + e.Message); }
-            }
-            foreach (var handler in UnityEngine.Object.FindObjectsByType<CollapsedTransitionHandler>(FindObjectsSortMode.None))
-            {
-                try
-                {
-                    if (locked && handler.multiplayerBlocker != null && !handler.multiplayerBlocker.activeSelf)
-                    {
-                        APClientMod.Log.Msg("[AP] enabling CollapsedTransitionHandler.multiplayerBlocker");
-                        handler.multiplayerBlocker.SetActive(true);
-                    }
-                }
-                catch (Exception e) { APClientMod.Log.Warning("[AP] handler tick: " + e.Message); }
+                catch (Exception e) { APClientMod.Log.Warning("[AP] descent tick: " + e.Message); }
             }
         }
 
@@ -120,10 +194,10 @@ namespace ADVRArchipelago
                 try
                 {
                     var to = gate.leadsTo;
-                    if (!APData.ConnectorKeyItem.ContainsKey(to) || ConnectorLocked(to) || gate.IsOpen) continue;
+                    if (Floors.Get(to) == null || Locked(to) || gate.IsOpen) continue;
                     if (_gatesOpenedByUs.Add(gate.Pointer))
                     {
-                        APClientMod.Log.Msg($"[AP] key held for {to}: opening gate via ApplySaved(ALL_BROKEN={ConnectorGate.ALL_BROKEN})");
+                        APClientMod.Log.Msg($"[AP] {Floors.UnlockItem(to)} held: opening gate via ApplySaved(ALL_BROKEN={ConnectorGate.ALL_BROKEN})");
                         gate.ApplySaved(ConnectorGate.ALL_BROKEN);
                         Messages.Show($"{Floors.Label(to)} gate unlocked!");
                     }
@@ -133,25 +207,59 @@ namespace ADVRArchipelago
         }
     }
 
+    // ---------- run start: the save's open gates follow the AP unlocks ----------
+
+    [HarmonyPatch(typeof(RunRouteSession), nameof(RunRouteSession.StartNewRun))]
+    static class StartNewRunHook
+    {
+        static void Prefix(WorldGraphUnlockState pUnlocks)
+        {
+            if (!APClientMod.Enabled || pUnlocks?.gatesOpen == null) return;
+            try
+            {
+                foreach (var f in Floors.All)
+                {
+                    if (f.Floor == Floors.StartFloor) continue;
+                    if (Gates.Locked(f.Floor)) pUnlocks.gatesOpen.Remove(f.Floor);
+                    else if (f.Kind == FloorKind.Connector) pUnlocks.gatesOpen.Add(f.Floor);
+                }
+                var open = new List<string>();
+                foreach (var f in Floors.All) if (pUnlocks.gatesOpen.Contains(f.Floor)) open.Add(f.Floor.ToString());
+                APClientMod.Log.Msg($"[AP] run start: gatesOpen set to [{string.Join(", ", open)}]");
+            }
+            catch (Exception e) { APClientMod.Log.Warning("[AP] StartNewRunHook: " + e.Message); }
+        }
+    }
+
     // ---------- main descent ----------
 
     [HarmonyPatch(typeof(CollapsedTransitionMultiplayerHelper), nameof(CollapsedTransitionMultiplayerHelper.ToggleBlockers))]
     static class ToggleBlockersHook
     {
-        static void Prefix(ref bool enable)
+        static void Prefix(CollapsedTransitionMultiplayerHelper __instance, ref bool enable)
         {
-            if (!enable && Gates.MainDescentLocked()) enable = true;
+            try { if (!enable && Gates.HelperLocked(__instance)) enable = true; }
+            catch (Exception e) { APClientMod.Log.Warning("[AP] ToggleBlockersHook: " + e.Message); }
         }
     }
 
     [HarmonyPatch(typeof(CollapsedTransitionMultiplayerHelper), nameof(CollapsedTransitionMultiplayerHelper.EvaluatePartyGate))]
     static class EvaluatePartyGateHook
     {
-        static void Postfix(ref bool __result, Il2CppTMPro.TextMeshPro pHintText)
+        /// <summary>The party gate of an after-boss area stays shut only if every hole in that area is sealed;
+        /// with one hole open and one sealed, the sealed one is held shut by ToggleBlockersHook.</summary>
+        static void Postfix(ref bool __result, WorldGeneratorEvolved pFloor, RoomCreator.RoomFile pAfterBossRoom, Il2CppTMPro.TextMeshPro pHintText)
         {
-            if (!Gates.MainDescentLocked()) return;
-            __result = false;
-            if (pHintText != null) pHintText.text = Gates.MainDescentHint();
+            if (!__result || !APClientMod.Enabled || pFloor == null || pAfterBossRoom == null) return;
+            try
+            {
+                var inRoom = UnityEngine.Object.FindObjectsByType<CollapsedTransitionMultiplayerHelper>(FindObjectsSortMode.None)
+                    .Where(h => pFloor.IsInRoomBounds(h.transform.position, pAfterBossRoom)).ToList();
+                if (inRoom.Count == 0 || !inRoom.All(Gates.HelperLocked)) return;
+                __result = false;
+                if (pHintText != null) pHintText.text = "Archipelago: sealed\n" + Gates.HelperNeeds(inRoom[0]);
+            }
+            catch (Exception e) { APClientMod.Log.Warning("[AP] EvaluatePartyGateHook: " + e.Message); }
         }
     }
 
@@ -162,8 +270,8 @@ namespace ADVRArchipelago
     {
         static bool Prefix(DUNGEON_FLOOR connector, ref bool __result)
         {
-            if (!APClientMod.Enabled || !APData.ConnectorKeyItem.ContainsKey(connector)) return true;
-            __result = APState.HasConnectorKey(connector);
+            if (!APClientMod.Enabled || Floors.Get(connector) == null) return true;
+            __result = APState.HasUnlock(connector);
             return false;
         }
     }
@@ -173,8 +281,8 @@ namespace ADVRArchipelago
     {
         static bool Prefix(DUNGEON_FLOOR connector, ref bool __result)
         {
-            if (!APClientMod.Enabled || !APData.ConnectorKeyItem.ContainsKey(connector)) return true;
-            __result = APState.HasConnectorKey(connector);
+            if (!APClientMod.Enabled || Floors.Get(connector) == null) return true;
+            __result = APState.HasUnlock(connector);
             return false;
         }
     }
@@ -184,10 +292,10 @@ namespace ADVRArchipelago
         public static bool Allow(ConnectorGate gate, string via)
         {
             var to = gate.leadsTo;
-            if (!Gates.ConnectorLocked(to)) return true;
-            APClientMod.Log.Msg($"[AP] refused {via} on gate to {to} (no key)");
+            if (!Gates.Locked(to)) return true;
+            APClientMod.Log.Msg($"[AP] refused {via} on gate to {to} (locked)");
             try { gate.Refuse(gate.transform.position); } catch { }
-            Gates.RefuseMessage($"{Floors.Label(to)} is sealed. Needs {APData.ConnectorKeyItem[to]}");
+            Gates.RefuseMessage($"{Floors.Label(to)} is sealed. {Gates.NeedsText(new[] { to })}");
             return false;
         }
     }
@@ -220,8 +328,8 @@ namespace ADVRArchipelago
     {
         static bool Prefix(ConnectorGate __instance, int saved)
         {
-            if (!Gates.ConnectorLocked(__instance.leadsTo)) return true;
-            APClientMod.Log.Msg($"[AP] blocked ApplySaved({saved}) on gate to {__instance.leadsTo} (no key)");
+            if (!Gates.Locked(__instance.leadsTo)) return true;
+            APClientMod.Log.Msg($"[AP] blocked ApplySaved({saved}) on gate to {__instance.leadsTo} (locked)");
             return false;
         }
     }
@@ -237,9 +345,9 @@ namespace ADVRArchipelago
             try
             {
                 var to = __instance.leadsTo;
-                if (!Gates.ConnectorLocked(to)) return;
-                APClientMod.Log.Msg($"[AP] gate refused player: {to} (no key)");
-                Gates.RefuseMessage($"{Floors.Label(to)} is sealed. Needs {APData.ConnectorKeyItem[to]}");
+                if (!Gates.Locked(to)) return;
+                APClientMod.Log.Msg($"[AP] gate refused player: {to} (locked)");
+                Gates.RefuseMessage($"{Floors.Label(to)} is sealed. {Gates.NeedsText(new[] { to })}");
             }
             catch (Exception e) { APClientMod.Log.Warning("[AP] RefuseHook: " + e.Message); }
         }
@@ -254,7 +362,8 @@ namespace ADVRArchipelago
             {
                 var floor = Checks.CurrentFloor();
                 Gates.HelperFloor[__instance.Pointer] = floor;
-                APClientMod.Log.Msg($"[AP] descent helper {__instance.Pointer} spawned on {floor}");
+                APClientMod.Log.Msg($"[AP] descent helper {__instance.Pointer} spawned on {floor} at {__instance.transform.position}");
+                Gates.TargetOf(__instance);
             }
             catch { }
         }
@@ -265,6 +374,11 @@ namespace ADVRArchipelago
     [HarmonyPatch(typeof(SideOpeningTransitionBarrier), nameof(SideOpeningTransitionBarrier.SetBlocked))]
     static class SideOpeningHook
     {
+        /// <summary>Side-opening barriers the plugin is holding shut. Released in Gates.TickSideOpenings
+        /// once the floor is unlocked: the game stops calling SetBlocked when its gate opens, so a
+        /// barrier forced shut would otherwise stay shut (bug found in the 0.2.0 test).</summary>
+        public static readonly Dictionary<IntPtr, SideOpeningTransitionBarrier> Held = new();
+
         static void Prefix(SideOpeningTransitionBarrier __instance, ref bool pBlocked)
         {
             if (pBlocked || !APClientMod.Enabled) return;
@@ -273,13 +387,30 @@ namespace ADVRArchipelago
                 var target = __instance._targetFloor;
                 if (target == null) return;
                 var floor = target.worldGeneratorFloor;
-                if (Gates.ConnectorLocked(floor))
+                if (!Gates.Locked(floor)) return;
+                // With a connector gate in front, the locked gate blocks the way, as in the normal game.
+                // Forcing the barrier too only put a red wall (and its text) hidden behind the gate.
+                if (__instance._connectorGate != null) return;
+                pBlocked = true;
+                if (!Held.ContainsKey(__instance.Pointer))
                 {
-                    pBlocked = true;
-                    if (__instance._hintText != null) __instance._hintText.text = $"Archipelago: needs {APData.ConnectorKeyItem[floor]}";
+                    Held[__instance.Pointer] = __instance;
+                    APClientMod.Log.Msg($"[AP] SEALED side opening to {floor}");
                 }
+                if (__instance._hintText != null) __instance._hintText.text = "Archipelago: " + Gates.NeedsText(new[] { floor });
             }
             catch (Exception e) { APClientMod.Log.Warning("[AP] SideOpeningHook: " + e.Message); }
+        }
+    }
+
+    /// <summary>Logs where each connector gate leads (test diagnostic: is there a gate to the Whispering Rooms?).</summary>
+    [HarmonyPatch(typeof(ConnectorGate), nameof(ConnectorGate.Spawned))]
+    static class GateSpawnedHook
+    {
+        static void Postfix(ConnectorGate __instance)
+        {
+            try { APClientMod.Log.Msg($"[AP] connector gate spawned on {Checks.CurrentFloor()}: leads to {__instance.leadsTo} at {__instance.transform.position}"); }
+            catch { }
         }
     }
 }

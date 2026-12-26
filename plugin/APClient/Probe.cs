@@ -16,11 +16,11 @@ namespace ADVRArchipelago
     {
         static readonly (Type type, string[] methods)[] Targets =
         {
-            (typeof(CollapsedTransitionMultiplayerHelper), new[] { "Spawned", "ToggleBlockers", "LockAsBlockedPath", "Rpc_DisableTransition", "OnEnteredFirstRoom", "SealWayToWhisperingRooms", "EvaluatePartyGate" }),
+            (typeof(CollapsedTransitionMultiplayerHelper), new[] { "Spawned", "ToggleBlockers", "LockAsBlockedPath", "Rpc_DisableTransition", "OnEnteredFirstRoom", "SealWayToWhisperingRooms", "EvaluatePartyGate", "LockTransitionsForFloor" }),
             (typeof(CollapsedTransitionHandler), new[] { "Start", "EnableTotallyCollapsedPart", "OutliveFloorAbove" }),
             (typeof(SideOpeningTransitionBarrier), new[] { "Spawn", "SetBlocked", "OnEnteredFirstRoom", "LockAsBlockedPath", "OnHostCommittedToSideOpening" }),
             (typeof(ConnectorGate), new[] { "Spawned", "ApplySaved", "OpenPiece", "RpcOpenPiece", "TryKey", "Refuse", "SwapLocks" }),
-            (typeof(WorldGeneratorEvolved), new[] { "AttachNextDungeonAndGenerate", "AttachBySide", "LeaveConnectorFromHost", "AttachPoiFloorFromHost" }),
+            (typeof(WorldGeneratorEvolved), new[] { "AttachNextDungeonAndGenerate", "AttachBySide", "LeaveConnectorFromHost", "LeaveConnector", "WatchConnectorEnd", "OpenArenaHole", "StartGatherAtArenaHole", "StartGatherAtSideOpening", "AttachPoiFloorFromHost" }),
             (typeof(BossRoom), new[] { "RpcGenerateNextDungeons", "BossDeathEvent", "OnBossSpawnedNetwork" }),
             (typeof(RunRouteSession), new[] { "RecordFloorEntered", "StartNewRun", "Restore" }),
         };

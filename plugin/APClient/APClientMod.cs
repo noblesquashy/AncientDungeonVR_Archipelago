@@ -5,7 +5,7 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(ADVRArchipelago.APClientMod), "ADVR Archipelago", "0.1.1", "ADVR-AP")]
+[assembly: MelonInfo(typeof(ADVRArchipelago.APClientMod), "ADVR Archipelago", ADVRArchipelago.APClientMod.Version, "ADVR-AP")]
 [assembly: MelonGame("ErThu", "Ancient_Dungeon")]
 
 namespace ADVRArchipelago
@@ -17,6 +17,7 @@ namespace ADVRArchipelago
     /// </summary>
     public class APClientMod : MelonMod
     {
+        public const string Version = "0.3.2";
         internal static MelonLogger.Instance Log;
         static MelonPreferences_Entry<bool> _enabledPref;
         public static bool Enabled => _enabledPref?.Value ?? false;
@@ -31,9 +32,10 @@ namespace ADVRArchipelago
             var cat = MelonPreferences.CreateCategory("ADVRArchipelago");
             _enabledPref = cat.CreateEntry("Enabled", true, description: "Archipelago mode: barriers, checks and item grants. false = vanilla game.");
             Messages.Init(cat);
-            Log.Msg($"[AP] ADVR Archipelago 0.1.1 (offline test build) loaded, enabled={Enabled}");
+            Log.Msg($"[AP] ADVR Archipelago {Version} (offline test build) loaded, enabled={Enabled}");
             APState.Load();
             Probe.Install(HarmonyInstance);
+            Scout.Init(cat, HarmonyInstance);
             Log.Msg($"[AP] {APData.Locations.Count} locations defined");
         }
 
@@ -49,10 +51,10 @@ namespace ADVRArchipelago
                 foreach (var name in APState.PollInbox())
                 {
                     Log.Msg($"[AP] RECEIVED \"{name}\"");
-                    if (!APState.IsOneShot(name)) Messages.Show($"Received: {name}" + (name == "Progressive Depth" ? $" (now {APState.Depth})" : ""));
+                    if (!APState.IsOneShot(name)) Messages.Show($"Received: {name}");
                 }
 
-                var floor = Checks.CurrentFloor();
+                var floor = Checks.PlayerFloor();
                 if (floor != _lastFloor)
                 {
                     _lastFloor = floor;
@@ -60,6 +62,7 @@ namespace ADVRArchipelago
                 }
 
                 Gates.Tick();
+                Scout.Tick();
                 TryApplyOneShots(floor);
             }
             catch (Exception e)
@@ -68,13 +71,21 @@ namespace ADVRArchipelago
             }
         }
 
+        public override void OnLateUpdate()
+        {
+            if (Enabled) Messages.LateTick();
+        }
+
+        public override void OnApplicationQuit() => Scout.WriteCounts("game closing");
+
         void OnFloorChanged(DUNGEON_FLOOR floor)
         {
             Log.Msg($"[AP] current floor -> {floor}");
+            Checks.OnPlayerFloorChanged(floor);
             if (floor == DUNGEON_FLOOR.HOME_BASE)
-                Messages.Show($"Archipelago test mode. Depth {APState.Depth}, keys: {APState.KeysSummary}, checks {APState.CheckedCount}/{APData.Locations.Count}");
+                Messages.Show($"Archipelago test mode. {APState.UnlockCount} of {Floors.All.Count - 1} floors unlocked, checks {APState.CheckedCount}/{APData.Locations.Count}");
             else if (Floors.Get(floor) is FloorInfo info)
-                Messages.Show($"{info.Label} (tier {info.Tier}). Depth {APState.Depth}");
+                Messages.Show(info.Kind == FloorKind.Connector ? $"{info.Label} (connector)" : info.Label);
         }
 
         /// <summary>Relics / coins / keys / heals only work inside a run, so they wait until then.</summary>
