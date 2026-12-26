@@ -125,8 +125,13 @@ namespace ADVRArchipelago
                 // parent floor (fresh-save test, 2026-12-25).
                 var floor = Checks.PlayerFloor();
                 var relic = __instance.rolledItem?.id ?? "?";
+                string name;
+                try { name = __instance.GetLocalizedName(); } catch { name = "?"; }
                 var info = Floors.Get(floor);
-                APClientMod.Log.Msg($"[AP] relic picked up: {relic} on {floor}");
+                APClientMod.Log.Msg($"[AP] relic picked up: {relic} \"{name}\" on {floor}");
+                if (Ghosts.IsGhost(__instance)) { APClientMod.Log.Warning("[AP] a ghost relic was picked up anyway"); return; }
+                // Names the relic itself, so a test can tell which relic sent the floor's check.
+                Messages.Show($"Grabbed relic: {name}"); // id only in the log (user, 2026-12-26)
                 if (info == null) return;
                 int n = APState.NextRelicNumber(floor);
                 if (n <= APData.RelicChecksPerFloor) Checks.Send(APData.RelicName(floor, n));

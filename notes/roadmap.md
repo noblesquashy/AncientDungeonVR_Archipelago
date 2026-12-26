@@ -19,6 +19,10 @@ Where the project is and what's next. History is in `research-log.md`; unanswere
 ## Next
 1. **Finish the pre-apworld tests** (`open-questions.md` → "Still to see in play" and "Before building
    the apworld"): crystal pickup, story-beat endings, relic logo and ghost relics, item effects.
+   **0.3.5 tested 2026-12-26: ghost relics, potatoes and the 2D AP logo all work** (research-log).
+   **0.3.6 is installed in `Mods\` (game left in vanilla mode); to test next:** a ghost relic in a shop
+   can't be bought (no coins taken), a ghost relic from a locked (key) chest turns see-through, and
+   messages show names without ids. Switch with `game_mode.py ap` first.
 2. **Real AP connection in the plugin.** Replace the file inbox with an AP websocket client: Connect →
    `ReceivedItems` → `LocationChecks` → `StatusUpdate` goal. Options: the game's bundled websocket-sharp,
    or Archipelago.MultiClient.Net. Keep the inbox as an offline/debug mode.
@@ -27,7 +31,8 @@ Where the project is and what's next. History is in `research-log.md`; unanswere
    and region logic".
 4. **First end-to-end test** against a local AP server.
 5. **Same-slot co-op test** (two ADVR clients on one slot).
-6. **Full coverage and polish**, then distribution (Thunderstore package with a MelonLoader
+6. **Full coverage and polish**, then distribution. The release readme must credit the Archipelago
+   logo (`archipelago.md` → "Archipelago logo art"). Distribution (Thunderstore package with a MelonLoader
    dependency, like ArcadeMovement).
 
 ## Done

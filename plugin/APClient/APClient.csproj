@@ -5,7 +5,8 @@
     Builds against the assemblies MelonLoader generated in the game folder, which
     are never copied into this repo. Override GameDir on another PC:
       dotnet build -c Release -p:GameDir="D:\path\to\Ancient Dungeon VR"
-    A successful build copies the DLL into <GameDir>\Mods automatically.
+    A successful build copies the DLL into <GameDir>\Mods automatically; -p:Deploy=false
+    builds without touching the game folder (e.g. while the game is in vanilla mode).
   -->
 
   <PropertyGroup>
@@ -30,7 +31,12 @@
     <Reference Include="$(MLDir)\Il2CppAssemblies\*.dll" Private="false" />
   </ItemGroup>
 
-  <Target Name="CopyToGameMods" AfterTargets="Build" Condition="Exists('$(GameDir)\Mods')">
+  <ItemGroup>
+    <!-- Official Archipelago icon, unmodified (CC BY-NC 4.0, see Resources/AP-LOGO-LICENSE.txt). -->
+    <EmbeddedResource Include="Resources\ap_icon.png" LogicalName="ap_icon.png" />
+  </ItemGroup>
+
+  <Target Name="CopyToGameMods" AfterTargets="Build" Condition="'$(Deploy)' != 'false' and Exists('$(GameDir)\Mods')">
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)\Mods" Retries="0" ContinueOnError="WarnAndContinue" />
     <Message Importance="high" Text="Copied $(TargetFileName) to $(GameDir)\Mods" />
   </Target>

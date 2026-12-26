@@ -175,3 +175,114 @@ Tradeoff accepted: no offline solo play without an AP server connection — user
 ### Access notes (friction, not blockers)
 - `ancient-dungeon-vr.fandom.com` returns HTTP 402 via the WebFetch tool in this environment — full-page fetches fail. WebSearch snippets work as a partial substitute. Full pages need manual browser review.
 - `erthu.de/modding_docu.html` is a JS single-page app — WebFetch only sees the nav shell. Needs manual browsing to extract the class/function/event reference.
+
+## 2026-12-26 (afternoon): ghost test build, relic names, AP logo art
+User is playing vanilla with friends, so nothing was installed: MelonLoader stays off and the game's
+`Mods\` folder still holds 0.3.3. Plugin **0.3.4** is built in `plugin/APClient/bin/Release`.
+- **Relic name on grab** (user request): the relic pickup hook now shows "Grabbed relic: <name> (<id>)"
+  before the floor check message, so a test can tell which relic sent "Infested Dungeon Relic 2".
+- **Ghost test** (user request, `Ghosts.cs`): every potato and ~50% of relic ids (decided per launch,
+  logged) become see-through and ungrabbable. Relic models are made by `ItemCreator` (fields `sprite`,
+  `sourceMaterialTransparent`, `_isTransparent`; method `SetTransparent(bool, alpha)`), which extrudes
+  the relic's sprite into a mesh; food has no ItemCreator, so its materials go through
+  `ScryingGlassItem.SetMaterialTransparent`. Blocking: `isGrabbable`/`canBePutInInventory` = false plus
+  prefixes on `ItemUpgrade.OnGripStart/OnUseStart/PickUpUpgrade`, `ItemBase.OnGripStart`,
+  `BaseInteract.GripStartAfterAuthorityGained` and `ItemFood.Eat`; the grab outline getters return
+  false. A blocked grab shows "Locked: ..." and logs which hook stopped it. Untested.
+- **Food types** (`ItemFood.FOOD_TYPE`): APPLE, POTATO, STEAK, DRAGONFRUIT, YAM, BEET, PLUM, PEAR,
+  ORANGE, CHICKEN, ACAI, CHEESE. User idea: food unlocks as AP items, ghost food until unlocked.
+- **AP logo art:** no repo of 3D or voxel Archipelago logos was found (web search, and the main repo's
+  file tree has no model files). What exists in https://github.com/ArchipelagoMW/Archipelago:
+  `data/icon.png` (512 px six-circle icon, CC BY-NC 4.0, © 2022 Krista Corkos and Christopher Wilson),
+  `worlds/factorio/data/mod/graphics/icons/ap.png` (128 px shaded version), and game-specific pixel
+  versions (`worlds/lufia2ac/basepatch/ap_logo/`, `worlds/cv64/data/ap_icons.bin`, both CC BY-NC
+  derivatives). The website wordmark (`WebHostLib/static/static/branding/`) is all rights reserved.
+  ADVR relic sprites are 23x23 (179 of 198 item PNGs) and `ItemCreator` extrudes them into blocks,
+  so a pixel logo should give the blocky 3D relic for free.
+- **No generated art (user, same day).** A script-drawn 23x23 logo was made and then deleted at the
+  user's request: use only human-made art, i.e. the AP project's own logo files, and credit them in
+  the release readme.
+- Build switch: `-p:Deploy=false` skips copying the DLL to the game.
+
+## 2026-12-26 (later): 2D AP logo on relics, 0.3.5 installed
+- **User decision:** use the official 2D AP icon in place of a 3D logo for now; no generated art.
+  `Logos.cs` hides the relic's MeshRenderers (under `ItemCreator`) and adds a child "AP Logo" with a
+  SpriteRenderer (icon loaded from the embedded PNG via `ImageConversion.LoadImage`, 0.22 m wide),
+  turned to face `Camera.main` every LateUpdate. The relic stays grabbable. The game uses URP
+  (`Unity.RenderPipelines.Universal.Runtime`); if the default sprite material is unsupported, the code
+  falls back to `Sprite-Unlit-Default` / `Sprites/Default` and logs the shader used.
+- Relic looks per id per launch: ghost 33%, logo 33%, normal the rest (`Ghosts.RelicLook`).
+- **Installed for testing** (user allowed it): `game_mode.py ap`, plugin 0.3.5 copied to `Mods\`.
+
+## 2026-12-26 (test of 0.3.5, user in headset)
+- **Worked:** ghost relics (Bloodshot Eye, Gambler's Mark on a boss pedestal, Heartstring Harp): see-through
+  and can't be taken; the block that fired was `ItemUpgrade.OnUseStart`. Normal relics fine. **2D AP
+  logo works** (`Sprites/Default` shader, 512x512 icon): visible, grabbable, also bought in a shop
+  (Jade Turtleshell). Potatoes see-through and ungrabbable; no "Locked" text for them because
+  `isGrabbable = false` stops the grab before any hooked method runs (real AP play will want the
+  message: find an earlier hook). Relics can repeat in a run (Beloved Keepsake twice); looks are per id.
+- **Bug, fixed in 0.3.6 (not yet tested):** a ghost relic in a shop could be paid for (coins taken)
+  but not taken. Buying goes through the counter's `BuyItem.TriggerPressed_BuyItem` (VR) /
+  `TryBuyFromMockController` (flat), which charge before the relic's own code runs; 0.3.6 blocks both
+  for ghosts.
+- **User feedback:** no relic ids in in-game messages (0.3.6 shows names only; ids stay in the log).
+- **Gold keys answered:** they open the **Scorched Archives gate** (`ConnectorGate`): lock 0 takes the
+  Noxious Sewers gold key, lock 1 the Sunken Courtyard one. **The Hunter** (`DiggingAdventurer`, an NPC
+  you talk to) waits there and uses carried keys on dialogue end (`gate.UseCarriedKeys()`;
+  `gamedata/speechbubbles/speechbubble_hunter_scorched_archives.lua`). He also has bubbles in the
+  Entangled Thicket, Maggot Caves and Whispering Rooms; following him is the quest `the_hunter`
+  (`player.HunterTrailProgress/HunterTrailGoal`, unlocks NG+). The AP connector item opened the gate
+  without keys (`ApplySaved(ALL_BROKEN)`), via auto_unlock.py, as designed.
+- **Crystal pickup answered:** an augment crystal from a challenge chest (Luminous Depths) fired
+  `SpecialEventGraph.CollectCrystal(AugmentCrystalId id, bool duplicateAllowed)` with
+  `ChallengeChestCompleted`, duplicateAllowed=False (scout line `AUGMENT_CRYSTAL`). **Every crystal has a
+  fixed `AugmentCrystalId`**, so each can be its own check: 16 floor crystals (`<Floor>1`/`<Floor>2` for
+  OG, ID, NS, SC, FL, WR, GM, LD); 9 event crystals (ChallengeChestCompleted, KilledMadMerchant,
+  WonJackpot, DestroyedGoldenPot, KilledChestMimic, PitFriend, RodentCache, DestroyedCrate,
+  DestroyedPot); 8 delve crystals (`<Name>Delve`, Soul Delve section, disabled); NewGamePlusOne/Two/Three
+  (after the goal); ArenaVeteran (horde).
+- **Bug, fix in 0.3.6 (untested):** Catgut Mesh came out of a **locked (key) chest** in the challenge
+  room, which the user opened by accident with an arrow during the challenge (not the challenge chest,
+  which gave the crystal; user correction). It was ghosted (ungrabbable, "Locked" shown) but stayed
+  opaque. Guess: the chest's relic reveal left `ItemCreator._isTransparent` set on a solid model, so
+  `MakeGhost` skipped `SetTransparent`. 0.3.6
+  remembers the material it applied (pointer + renderQueue) and re-applies when either changes,
+  logging the material and queue ("ghost look re-applied ...").
+- **POI:** Hot Springs (Luminous Depths) logged as `POI_FOUND_FIRST ld_erthu_poi_hot_springs insight=8`.
+- **End of session:** beat The Beast again (`BossBeastStage3` death hook fired; goal already done), then
+  `RUN_COMPLETE`/`RUN_WON`. The Hunter waits at the end of the run (talked to; no scout line, his
+  bubbles aren't hooked). Back home: talking to the Acolyte unlocked **hard mode** (`NPC_STORY_ENDED
+  acolyte`; the unlock itself isn't logged, probably a save flag; idea: hard mode as an AP option or
+  goal). The augment slot purchase and a beast-blood knife augment aren't in the scout log (no hooks
+  on `ProgressShopBeastBlood.OpenSlotBuyForCrystals` / `..._ButtonEquipAugment.BuyAugment`; the
+  Probe found those earlier) but **the save shows them** (Slot_2, session start `.bac` vs end):
+  `swordknife_augment_slots` null -> 3 slots, slot 3 `isBought: true` with augment `double_edged`;
+  `achievedProgress` + double_edged, introspecd, magnetic_aesthetic, business_senseless;
+  `player_beast_blood` 0 -> 2; `crystal_augments_found` [] -> [1] (1 = `ChallengeChestCompleted`, the
+  chest crystal; so this key records crystal ids, a second way to detect them); `augment_crystals`
+  0 -> 0 (picked up, then spent on the slot). Story flags set this session: story_hardmode (Acolyte),
+  story_augmentshop, story_blacksmith_augment_crystal_introduction, first_augment_crystal_story,
+  story_tome, story_tome_dialogue; 3 `NPC_STORY_ENDED blacksmith` lines match the Blacksmith's arrowed
+  talks around the slot purchase. Next scout build: add hooks for the slot and augment purchases.
+- Afterwards 0.3.6 was installed to `Mods\` and the game switched back to vanilla.
+
+## 2026-12-26 (evening): first-pass scope decided
+User decisions, written into `archipelago.md` → "First pass scope": goal Beat The Beast once; nothing
+gated behind a Beast win counts; fresh save slot per seed (replaces "AP may use the normal save");
+first apworld = floors, bosses, relics, quests, POIs, NPC talks, weapons/crystals, bestiary, food (no
+lore pages); start with 1 heart container, up to 5 permanent ones as items. Next: a "Beast win" tab in
+the shared sheet, one row per candidate check, pre-filled Prior to / After Beast win.
+
+## 2026-12-26 (night): "Beast Win" tab in the shared sheet
+`tools/beast_availability.py` reads the game's quest/relic/bestiary/POI data plus hand-made rows and
+writes `data/beast_availability.csv` (563 rows). Uploaded as tab **Beast Win** (sheetId 3001) of the
+"ADVR Archipelago" sheet: Category, ID, Name, **Beast win** dropdown (Prior to / After Beast win,
+pre-filled), Confidence dropdown (Sure / Unsure), In first pass, reasoning, Notes column for the group.
+Counts: 518 Prior / 45 After; 94 rows Unsure (mostly beast-blood augments, aberrant
+enemies, crystal events, late NPC talks, Exotic foods). Quest rule: After if the quest lua uses
+onRunComplete / TotalWins / hard mode / NG+ / HunterTrail, or needs an After quest first.
+Confirmed with the user: mosquito_bite ("What lies below") needs no win (it fires on entering
+The Cradle; the Quests tab had it as after-beating-the-game); The Rift is After. The Quests tab's
+Difficulty is a tier, separate from needing a win: the_caretaker and the_road_less_traveled are
+Difficult AND need a win (onRunComplete), so they are out for now. Heart containers are items, not rows. If the tab and the CSV
+drift, the tab (group-edited) wins; regenerate the CSV only for new game data.

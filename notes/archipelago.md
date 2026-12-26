@@ -95,6 +95,35 @@ Graph rule `og_early_maggot_caves`: in 15% of non-challenge runs, if the save ha
 - Luminous Depths: LD Floor + (SA or WR). The Cradle: TC Floor + (GM or LD). Goal: The Cradle Boss.
 - Locations per region: "Reach X" (not for the start floor), "X Boss" (floors only), "X Relic 1-3". Sphere 0 is just the Gatehouse's boss and 3 relics, so one of ET Connector, ID Floor or MC Connector must land there (or be precollected). Combat difficulty (relics/power needed for deeper bosses) isn't modeled yet.
 
+## Archipelago logo art (2026-12-26)
+**Rule (user): no generated art.** Use only the AP project's own human-made logo files, and credit
+them in the release readme. No repo of 3D or voxel AP logos exists. In
+https://github.com/ArchipelagoMW/Archipelago:
+- `data/icon.png`: the six-circle AP icon, 512 px, flat colours.
+- `worlds/factorio/data/mod/graphics/icons/ap.png`: 128 px shaded version (Factorio's item icon).
+- Pixel versions made by other AP game devs: `worlds/lufia2ac/basepatch/ap_logo/` (SNES tiles) and
+  `worlds/cv64/data/ap_icons.bin` (modified by Liquid Cat). Check each one's own licence file first.
+- **Licence:** the icon is © 2022 Krista Corkos and Christopher Wilson, CC BY-NC 4.0
+  (https://creativecommons.org/licenses/by-nc/4.0/): free to use with credit, no commercial use.
+- **Don't use** the website wordmark in `WebHostLib/static/static/branding/` ("All rights reserved").
+- **In use (user, 2026-12-26): the 2D `data/icon.png`, unmodified, in place of a 3D logo for now.**
+  Copy at `plugin/APClient/Resources/ap_icon.png` (embedded in the DLL) with `AP-LOGO-LICENSE.txt`.
+- Fit with the game: relic models are the relic's 23x23 sprite extruded into blocks by `ItemCreator`,
+  so a pixel-sized version of the logo becomes a blocky 3D relic the game's own way.
+
+## First pass scope (user, 2026-12-26)
+- **Goal: Beat The Beast once.** Anything that needs a Beast win first (relics, quests, POIs, enemies,
+  NPC talks, upgrades ...) is **not** a check and not in the pool for now. The availability sheet tab
+  (**Beast Win** tab of the shared sheet, built from `data/beast_availability.csv` by
+  `tools/beast_availability.py`; Prior to / After Beast win) decides what counts; only "Prior to Beast win" is in.
+- **Sections in the first apworld:** floors/connectors, bosses, relics (required) plus **quests, POIs,
+  arrowed NPC talks (and anvil repair), weapons and crystals (parts, augment crystals, augment slots,
+  beast-blood augments), bestiary, food**. Not in the first pass: lore pages, Soul Delve, horde mode.
+- **Hearts:** the player **starts with 1 heart container in total**; up to **5 permanent heart
+  containers** can be sent as items (replaces the earlier "heart container, current run only" filler).
+- **Saves: every AP seed starts on a fresh, empty save slot** (replaces the 2026-12-25 decision that AP
+  runs may use the normal save): first-time checks (bestiary, POIs, quests ...) only fire once per save.
+
 ## Check and item design (decided with the user, 2026-12-25)
 Required sections: **floors/connectors, bosses, primary relics**. Every other section is an option (build them as options from the start, test options at the end; keep this list current). The test watcher's auto-unlock is test-only: in the real game unlock items come from the multiworld.
 
@@ -103,6 +132,7 @@ Required sections: **floors/connectors, bosses, primary relics**. Every other se
 | Floors & connectors | Reach each floor/connector | "X Floor" / "X Connector" unlocks (one each, no Progressive Depth) | required |
 | Bosses | Beat each floor boss | — | required |
 | Primary relics | **First appearance of each unique relic, anywhere** (not floor-based). It shows as a 3D Archipelago logo instead of the relic; hovering shows what it sends ("Power Star for SM64"). Grabbing it sends the check. | One unlock item per relic. Until unlocked, the relic appears **transparent and can't be picked up**; once unlocked it's normal. | required |
+| **Food** (idea, user 2026-12-26; not settled) | To settle: first pickup or first eat of each food type? | One unlock item per food type, like relics. Until unlocked, that food spawns but is **see-through and can't be grabbed** (the same ghost look as locked relics). The game has 12 types (`ItemFood.FOOD_TYPE`): apple, potato, steak, dragonfruit, yam, beet, plum, pear, orange, chicken, acai, cheese. The user said "fruit": ask whether steak, chicken and cheese count too. | option? |
 | Bestiary | First kill of each enemy (104) | — | option |
 | Lore pages | Each page (50) | — | option |
 | Quests | Completing a quest, in tiers: **Easy** and **Difficult** (2+ tiers, each an option). Sorted in the shared sheet's **Quests** tab (from `data/quest_list.csv`) in two columns: **Mode** (Dungeon Mode / Horde / Soul Delve / Not a Check) and **Difficulty** (Easy / Difficult / **Happens after beating game at least once**: impossible before the Beat The Beast goal ends the AP run, so excluded for now). **Group's final sort (read back 2026-12-25, saved in `data/quest_list.csv`): Dungeon Mode 39 Easy + 27 Difficult + 23 after-beating-the-game (excluded for now); Soul Delve 3 (disabled section); Horde 2; Not a Check 10.** Seer-ious Work counts as Dungeon Mode. So the Quests options are Easy Quests (39) and Difficult Quests (27) | Quest relic rewards are covered by relic unlocks | option |
@@ -125,7 +155,7 @@ Required sections: **floors/connectors, bosses, primary relics**. Every other se
   - **Death Link:** include as an option, plus a sub-option for whether **quitting/abandoning a run counts as a death** and sends a Death Link (user, 2026-12-25).
   - **Relic unlocks:** keep all 164 non-horde relic unlock items in the pool.
   - **Starting state:** as discussed: the Gatehouse (start floor) and the starting weapon, nothing else unlocked.
-- **Augment crystals** are not tied to Soul Delves: delves are only one source. Like weapon parts, crystals are **picked up in the dungeon** (user); each pickup is a Weapons-section check. Hooks to confirm in a scout session (`SpecialEventGraph.CollectCrystal`, `SpawnAugmentCrystal.MetRequirement`, `AugmentCrystalItem.SpawnCrystals`).
+- **Augment crystals: one check per `AugmentCrystalId`** (hook `SpecialEventGraph.CollectCrystal`, confirmed 2026-12-26): 16 floor + 9 event crystals in the main game; delve, NG+ and arena crystals belong to their own sections. **Augment crystals** are not tied to Soul Delves: delves are only one source. Like weapon parts, crystals are **picked up in the dungeon** (user); each pickup is a Weapons-section check. Hooks to confirm in a scout session (`SpecialEventGraph.CollectCrystal`, `SpawnAugmentCrystal.MetRequirement`, `AugmentCrystalItem.SpawnCrystals`).
 - **Relic pool:** all primary relics can appear from the start, even ones a fresh save locks behind quests: as the AP logo until checked, then a transparent, ungrabbable ghost until the unlock item arrives, then normal (user agreed).
 - **Primary relics:** exact list later. Horde-mode curse relics (`arena_curse_*`, pools ARENA_CURSE / ARENA_SUPER_CURSE, 16) are never primary. The user and friends sort relics into **Progressive / Important / Filler / Horde-Only** in a shared Google Sheet, "ADVR Archipelago - Relic Categories" (https://docs.google.com/spreadsheets/d/1G4QXMK-Lwv784mahy1yn1l7gf4H97IjgL8WAtnjxh2A/edit), uploaded from `data/relic_list.csv` (180 relics: effect, tier, price, game pools, vanilla quest unlock). Read back 2026-12-25 (rankings copied into `data/relic_list.csv`, column Category):
   - **No Progressive relics.**

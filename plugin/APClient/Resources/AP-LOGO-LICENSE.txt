@@ -1,0 +1,8 @@
+ap_icon.png is the official Archipelago icon, unmodified, copied from
+https://github.com/ArchipelagoMW/Archipelago/blob/main/data/icon.png
+
+The Archipelago Logo is (c) 2022 by Krista Corkos and Christopher Wilson and is licensed under
+Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
+To view a copy of this license, visit http://creativecommons.org/licenses/by-nc/4.0/
+
+The release readme must carry this credit. No commercial use.

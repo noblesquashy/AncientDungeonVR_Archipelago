@@ -16,7 +16,7 @@ namespace ADVRArchipelago
     /// </summary>
     public class APClientMod : MelonMod
     {
-        public const string Version = "0.3.3";
+        public const string Version = "0.3.6";
         internal static MelonLogger.Instance Log;
         static MelonPreferences_Entry<bool> _enabledPref;
         public static bool Enabled => _enabledPref?.Value ?? false;
@@ -36,6 +36,7 @@ namespace ADVRArchipelago
             APState.Load();
             Probe.Init(cat, HarmonyInstance);
             Scout.Init(cat, HarmonyInstance);
+            Ghosts.Init(cat, HarmonyInstance);
             Log.Msg($"[AP] {APData.Locations.Count} locations defined");
         }
 
@@ -64,6 +65,7 @@ namespace ADVRArchipelago
 
                 Gates.Tick();
                 Scout.Tick();
+                Ghosts.Tick();
                 TryApplyOneShots(floor);
             }
             catch (Exception e)
@@ -75,7 +77,9 @@ namespace ADVRArchipelago
         /// <summary>After the game's own Update, so our message placement wins.</summary>
         public override void OnLateUpdate()
         {
-            if (Enabled) Messages.LateTick();
+            if (!Enabled) return;
+            Messages.LateTick();
+            if (Ghosts.On) Logos.LateTick();
         }
 
         /// <summary>Writes the scout log's final counts.</summary>

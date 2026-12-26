@@ -22,7 +22,8 @@ type and method instead.
 
 ## Build the plugin
 `cd plugin/APClient` then `dotnet build -c Release`. It builds `ADVRArchipelago.dll` and copies it to
-`<game>\Mods\` (the copy fails, with a warning, while the game runs). The game must have been launched
+`<game>\Mods\` (the copy fails, with a warning, while the game runs). `dotnet build -c Release
+-p:Deploy=false` builds without copying, e.g. while the user is in vanilla mode. The game must have been launched
 once with MelonLoader so `MelonLoader\Il2CppAssemblies\` exists. On another PC:
 `dotnet build -c Release -p:GameDir="D:\path\to\Ancient Dungeon VR"`, and set `ADVR_GAME_DIR` for the tools.
 
@@ -46,4 +47,6 @@ once with MelonLoader so `MelonLoader\Il2CppAssemblies\` exists. On another PC:
    and `py tools/ap_send.py --status`. Then stop the helpers and `py tools/game_mode.py vanilla`.
 
 Plugin settings (`[ADVRArchipelago]` in MelonPreferences.cfg): `Enabled`, `MessageAngle` (30),
-`Scout` (record discoveries), `Probe` (log the methods in `Probe.cs` Targets; off by default).
+`Scout` (record discoveries), `Probe` (log the methods in `Probe.cs` Targets; off by default),
+`GhostTest` (potatoes and a random set of relics see-through and ungrabbable, another set shown as
+the AP logo; on in 0.3.5), `GhostRelicPercent` (33) and `LogoRelicPercent` (33).
