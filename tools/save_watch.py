@@ -2,13 +2,14 @@
 
     py tools/save_watch.py            # runs until stopped (Ctrl+C) or 8 hours
 
-Every few seconds it checks every Slot_*/AncientSave_*.es3 plus save_metadata.json. When one
+Every 2 seconds it checks every Slot_*/AncientSave_*.es3 plus save_metadata.json. When one
 changes, it parses it (ES3 files are almost-JSON; see parse_es3) and appends a key-level diff to
 <game>\\UserData\\ADVRArchipelago\\scout\\save_diffs_<time>.log. Dictionaries (bestiary,
 statistics ...) and lists (specialEventsFound ...) are diffed one level deeper. It also keeps
 the first and latest version of each changed save in scout\\snapshots\\ for later study.
 Read-only: it never writes to the game's save folder.
 """
+
 import json
 import re
 import shutil
@@ -17,8 +18,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-SAVES = Path.home() / "AppData" / "LocalLow" / "Erthu" / "Ancient_Dungeon"
-OUT = Path(r"E:\SteamLibrary\steamapps\common\Ancient Dungeon VR\UserData\ADVRArchipelago\scout")
+from advr_common import SAVES, SCOUT_DIR as OUT
+
 POLL = 2.0
 
 TYPE_THEN_VALUE = re.compile(r'("__type"\s*:\s*"(?:[^"\\]|\\.)*")(?=\s*[^\s,}])')

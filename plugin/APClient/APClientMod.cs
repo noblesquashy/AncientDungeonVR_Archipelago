@@ -1,5 +1,4 @@
 using System;
-using HarmonyLib;
 using Il2Cpp;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using MelonLoader;
@@ -17,7 +16,7 @@ namespace ADVRArchipelago
     /// </summary>
     public class APClientMod : MelonMod
     {
-        public const string Version = "0.3.2";
+        public const string Version = "0.3.3";
         internal static MelonLogger.Instance Log;
         static MelonPreferences_Entry<bool> _enabledPref;
         public static bool Enabled => _enabledPref?.Value ?? false;
@@ -26,6 +25,7 @@ namespace ADVRArchipelago
         float _nextGrantTry;
         DUNGEON_FLOOR _lastFloor = DUNGEON_FLOOR.NONE;
 
+        /// <summary>Runs once at game start: settings, AP state, Harmony hooks.</summary>
         public override void OnInitializeMelon()
         {
             Log = LoggerInstance;
@@ -34,11 +34,12 @@ namespace ADVRArchipelago
             Messages.Init(cat);
             Log.Msg($"[AP] ADVR Archipelago {Version} (offline test build) loaded, enabled={Enabled}");
             APState.Load();
-            Probe.Install(HarmonyInstance);
+            Probe.Init(cat, HarmonyInstance);
             Scout.Init(cat, HarmonyInstance);
             Log.Msg($"[AP] {APData.Locations.Count} locations defined");
         }
 
+        /// <summary>Every frame: messages; twice a second: inbox, floor changes, barriers, item grants.</summary>
         public override void OnUpdate()
         {
             if (!Enabled) return;
@@ -51,7 +52,7 @@ namespace ADVRArchipelago
                 foreach (var name in APState.PollInbox())
                 {
                     Log.Msg($"[AP] RECEIVED \"{name}\"");
-                    if (!APState.IsOneShot(name)) Messages.Show($"Received: {name}");
+                    if (!APData.IsOneShot(name)) Messages.Show($"Received: {name}");
                 }
 
                 var floor = Checks.PlayerFloor();
@@ -71,13 +72,16 @@ namespace ADVRArchipelago
             }
         }
 
+        /// <summary>After the game's own Update, so our message placement wins.</summary>
         public override void OnLateUpdate()
         {
             if (Enabled) Messages.LateTick();
         }
 
+        /// <summary>Writes the scout log's final counts.</summary>
         public override void OnApplicationQuit() => Scout.WriteCounts("game closing");
 
+        /// <summary>Connector Reach check, plus a message naming the new floor.</summary>
         void OnFloorChanged(DUNGEON_FLOOR floor)
         {
             Log.Msg($"[AP] current floor -> {floor}");
@@ -88,7 +92,8 @@ namespace ADVRArchipelago
                 Messages.Show(info.Kind == FloorKind.Connector ? $"{info.Label} (connector)" : info.Label);
         }
 
-        /// <summary>Relics / coins / keys / heals only work inside a run, so they wait until then.</summary>
+        /// <summary>Relics, coins, keys and heals only work inside a run, so they wait until then.
+        /// One every 1.5 s so the popups stay readable.</summary>
         void TryApplyOneShots(DUNGEON_FLOOR floor)
         {
             if (Time.unscaledTime < _nextGrantTry) return;
@@ -97,16 +102,15 @@ namespace ADVRArchipelago
             var gen = game?.currentWorldGenerator;
             if (player == null || Floors.Get(floor) == null || gen == null || !gen.hasFinishedGeneration) return;
 
-            var pending = APState.PendingOneShots();
-            if (pending.Count == 0) return;
-            var (_, name) = pending[0];
-            _nextGrantTry = Time.unscaledTime + 1.5f; // one per 1.5 s so popups stay readable
+            var name = APState.NextOneShot();
+            if (name == null) return;
+            _nextGrantTry = Time.unscaledTime + 1.5f;
 
             try
             {
-                if (name.StartsWith("Relic: "))
+                if (name.StartsWith(APData.RelicPrefix))
                 {
-                    var id = name.Substring("Relic: ".Length).Trim();
+                    var id = name.Substring(APData.RelicPrefix.Length).Trim();
                     var pickup = game.itemInterpreter.GetPickupById(id);
                     if (pickup == null)
                     {
@@ -120,17 +124,17 @@ namespace ADVRArchipelago
                         Messages.Show($"Received relic: {pickup.GetLocalizedName()}");
                     }
                 }
-                else if (name == "Coins x10")
+                else if (name == APData.Coins)
                 {
                     player.CurrentCash += 10;
                     Messages.Show("Received: 10 coins");
                 }
-                else if (name == "Key")
+                else if (name == APData.Key)
                 {
                     player.CurrentKeys += 1;
                     Messages.Show("Received: a key");
                 }
-                else if (name == "Heal")
+                else if (name == APData.Heal)
                 {
                     player.Health = (short)Math.Min(player.Health + 2, player.MaxHealth);
                     Messages.Show("Received: healing");
@@ -142,7 +146,7 @@ namespace ADVRArchipelago
                 Log.Error($"[AP] applying \"{name}\" failed: {e}");
                 Messages.Show($"Failed to apply {name}");
             }
-            APState.MarkOneShotApplied(); // never retry forever; failures are logged
+            APState.MarkOneShotApplied(); // also after a failure (logged above), so one bad item can't block the queue
         }
     }
 }

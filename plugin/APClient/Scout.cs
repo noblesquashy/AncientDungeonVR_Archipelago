@@ -7,7 +7,6 @@ using HarmonyLib;
 using Il2Cpp;
 using Il2CppInterop.Runtime;
 using MelonLoader;
-using UnityEngine;
 
 namespace ADVRArchipelago
 {
@@ -31,6 +30,7 @@ namespace ADVRArchipelago
         static readonly Dictionary<string, int> _counts = new();
         static IntPtr _subscribedTo = IntPtr.Zero;
 
+        /// <summary>Creates the Scout setting; if on, opens a new log and installs the hooks.</summary>
         public static void Init(MelonPreferences_Category cat, HarmonyLib.Harmony harmony)
         {
             _pref = cat.CreateEntry("Scout", true, description: "Test build: record unlocks, discoveries and events to UserData\\ADVRArchipelago\\scout.");
@@ -46,6 +46,7 @@ namespace ADVRArchipelago
 
         // ---------- output ----------
 
+        /// <summary>The player's floor, plus the game mode when it isn't a regular run.</summary>
         static string Where()
         {
             try
@@ -69,6 +70,7 @@ namespace ADVRArchipelago
             catch { }
         }
 
+        /// <summary>Writes how often each throttled event happened.</summary>
         public static void WriteCounts(string why)
         {
             if (_out == null) return;
@@ -81,6 +83,7 @@ namespace ADVRArchipelago
             catch { }
         }
 
+        /// <summary>Reads a game value for the log; "?" if reading it throws.</summary>
         static string S(Func<object> f)
         {
             try { return f()?.ToString() ?? "null"; } catch { return "?"; }
@@ -88,6 +91,7 @@ namespace ADVRArchipelago
 
         // ---------- GameHandler events (subscribed once per GameHandler instance) ----------
 
+        /// <summary>Subscribes to the events of each new GameHandler.</summary>
         public static void Tick()
         {
             if (!On) return;
@@ -99,6 +103,7 @@ namespace ADVRArchipelago
 
         const int Last = -100000; // run after every other listener
 
+        /// <summary>Adds a listener that runs after every other one.</summary>
         static void Sub(string name, EventManager em, Action a)
         {
             try { em.AddListener(DelegateSupport.ConvertDelegate<Il2CppSystem.Action>(a), Last); }
@@ -111,6 +116,7 @@ namespace ADVRArchipelago
             catch (Exception e) { APClientMod.Log.Warning($"[AP] scout: can't listen to {name}: {e.Message}"); }
         }
 
+        /// <summary>One listener per event worth recording.</summary>
         static void Subscribe(GameHandler gh)
         {
             Log("SESSION", $"listening to GameHandler {gh.Pointer}");
@@ -159,6 +165,7 @@ namespace ADVRArchipelago
             Sub("PostPlayerTeleport", gh.PostPlayerTeleportEvent, (PlayerTeleportParams p) => Log("TELEPORT", $"to {S(() => p.TeleportLocation)}", "x", 5));
         }
 
+        /// <summary>Summary of a generated floor: room types, special rooms, POIs.</summary>
         static void LogFloor(WorldGeneratorEvolved g)
         {
             if (g == null) return;
@@ -196,6 +203,7 @@ namespace ADVRArchipelago
 
         // ---------- Harmony hooks (installed one by one; a missing method only skips that hook) ----------
 
+        /// <summary>Hooks on the systems that have no event: bestiary, quests, lore, POIs, crystals, memories, arena, NPCs.</summary>
         static void InstallHooks(HarmonyLib.Harmony h)
         {
             Hook(h, typeof(Bestiary), "RecordKill", nameof(RecordKillPre), nameof(RecordKillPost));
@@ -218,6 +226,7 @@ namespace ADVRArchipelago
             Hook(h, typeof(ShopGimmick), "GiveReward", null, nameof(GimmickRewardPost));
         }
 
+        /// <summary>Patches one method; a missing one only skips that hook.</summary>
         static void Hook(HarmonyLib.Harmony h, Type type, string method, string prefix, string postfix)
         {
             try
@@ -230,6 +239,7 @@ namespace ADVRArchipelago
             catch (Exception e) { APClientMod.Log.Warning($"[AP] scout: hook {type.Name}.{method} failed: {e.Message}"); }
         }
 
+        /// <summary>Kill count before the kill: 0 means a new bestiary entry.</summary>
         static void RecordKillPre(string enemyId, out int __state)
         {
             __state = -1;
@@ -251,6 +261,7 @@ namespace ADVRArchipelago
             Log("ARENA_UNLOCKED", __result.ToString());
         }
 
+        /// <summary>Was the quest already done? (Unlock can fire twice for one quest.)</summary>
         static void QuestUnlockPre(AchievementInterpreter.AchievementDiskRepresentation __instance, out bool __state)
         {
             __state = false;
@@ -271,6 +282,7 @@ namespace ADVRArchipelago
             Log("LORE_PAGE", $"{S(() => __instance.belongsTo)} #{S(() => __instance.journalId)} \"{S(() => __instance.journalTitle)}\" file={S(() => __instance.fileID)} found_on={foundFloor}");
         }
 
+        /// <summary>Was the POI already found before?</summary>
         static void PoiFoundPre(POIInterpreter.POIDiskRepresentation __instance, out bool __state)
         {
             __state = false;

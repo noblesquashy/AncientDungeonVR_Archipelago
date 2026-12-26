@@ -8,6 +8,7 @@ namespace ADVRArchipelago
     /// <summary>Location checks: reaching a floor, killing its boss, its first relic pickups.</summary>
     public static class Checks
     {
+        /// <summary>Sends a location check once, with a message; also completes the goal.</summary>
         public static void Send(string location)
         {
             if (!APState.Check(location)) return;
@@ -20,7 +21,7 @@ namespace ADVRArchipelago
         }
 
         /// <summary>The game's current floor. Inside a connector this stays the floor the connector
-        /// hangs off (the game never "enters" a connector), see FloorAt.</summary>
+        /// hangs off (the game never "enters" a connector): use PlayerFloor for connectors.</summary>
         public static DUNGEON_FLOOR CurrentFloor()
         {
             var game = GameHandler.INSTANCE;
@@ -29,7 +30,7 @@ namespace ADVRArchipelago
 
         /// <summary>Floor at a world position, connector-aware: a connector if the position lies in a
         /// connector's rooms, else the game's current floor.</summary>
-        public static DUNGEON_FLOOR FloorAt(Vector3 position)
+        static DUNGEON_FLOOR FloorAt(Vector3 position)
         {
             try
             {
@@ -95,6 +96,23 @@ namespace ADVRArchipelago
         }
     }
 
+    /// <summary>The goal: The Beast's last stage dies. BossDeathEvent may not fire for it
+    /// (OnBossSpawnedNetwork never did for The Beast), so it gets its own hook.</summary>
+    [HarmonyPatch(typeof(BossBeastStage3), nameof(BossBeastStage3.BossBeastStage3_DeathEvent))]
+    static class BeastDeathHook
+    {
+        static void Postfix()
+        {
+            if (!APClientMod.Enabled) return;
+            try
+            {
+                APClientMod.Log.Msg("[AP] The Beast died (stage 3)");
+                Checks.Send(APData.GoalLocation);
+            }
+            catch (Exception e) { APClientMod.Log.Error("[AP] BeastDeathHook: " + e); }
+        }
+    }
+
     [HarmonyPatch(typeof(ItemUpgrade), nameof(ItemUpgrade.PickUpUpgrade))]
     static class RelicPickupHook
     {
@@ -103,8 +121,8 @@ namespace ADVRArchipelago
             if (!APClientMod.Enabled) return;
             try
             {
-                // Where the player stands: the relic's own position still reads as the parent floor
-                // inside a connector (fresh-save test, 2026-12-25).
+                // Where the player stands: inside a connector the relic's own position reads as the
+                // parent floor (fresh-save test, 2026-12-25).
                 var floor = Checks.PlayerFloor();
                 var relic = __instance.rolledItem?.id ?? "?";
                 var info = Floors.Get(floor);

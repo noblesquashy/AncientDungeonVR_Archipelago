@@ -40,7 +40,9 @@ namespace ADVRArchipelago
         static readonly HashSet<DUNGEON_FLOOR> _unlocked = new();
 
         static long _inboxLength = -1;
+        static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
+        /// <summary>Reads state.json and the inbox; called once at game start.</summary>
         public static void Load()
         {
             Directory.CreateDirectory(Dir);
@@ -56,10 +58,11 @@ namespace ADVRArchipelago
             APClientMod.Log.Msg($"[AP] state loaded from {Dir}: {_checked.Count} checks done, {_received.Count} items received, unlocked=[{UnlocksSummary}]");
         }
 
+        /// <summary>Writes state.json; called after every change.</summary>
         static void Save()
         {
             _save.Checked = _checked.OrderBy(x => x).ToList();
-            File.WriteAllText(StatePath, JsonSerializer.Serialize(_save, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(StatePath, JsonSerializer.Serialize(_save, Indented));
         }
 
         // ---------- received items ----------
@@ -101,17 +104,16 @@ namespace ADVRArchipelago
                     }
                 }
 
-                for (int i = _received.Count; i < names.Count; i++) fresh.Add(names[i]);
+                for (int i = _received.Count; i < names.Count; i++)
+                {
+                    fresh.Add(names[i]);
+                    if (!APData.IsOneShot(names[i]) && Floors.ByUnlockItem(names[i]) == null)
+                        APClientMod.Log.Warning($"[AP] unknown item \"{names[i]}\" (ignored)");
+                }
                 _received = names;
                 _unlocked.Clear();
                 foreach (var n in names)
-                {
-                    var f = Floors.ByUnlockItem(n);
-                    if (f != null) _unlocked.Add(f.Floor);
-                }
-                for (int i = names.Count - fresh.Count; i < names.Count; i++)
-                    if (!IsOneShot(names[i]) && Floors.ByUnlockItem(names[i]) == null)
-                        APClientMod.Log.Warning($"[AP] unknown item \"{names[i]}\" (ignored)");
+                    if (Floors.ByUnlockItem(n) is FloorInfo f) _unlocked.Add(f.Floor);
             }
             catch (Exception e)
             {
@@ -120,21 +122,16 @@ namespace ADVRArchipelago
             return fresh;
         }
 
-        public static bool IsOneShot(string name) => name.StartsWith("Relic: ") || name == "Coins x10" || name == "Key" || name == "Heal";
-
-        /// <summary>One-shot items (relics, coins, keys, heals) received but not applied yet, in order.</summary>
-        public static List<(int index, string name)> PendingOneShots()
+        /// <summary>The oldest one-shot item (relic, coins, key, heal) not applied yet, or null.</summary>
+        public static string NextOneShot()
         {
-            var list = new List<(int, string)>();
             int seen = 0;
-            for (int i = 0; i < _received.Count; i++)
-            {
-                if (!IsOneShot(_received[i])) continue;
-                if (seen++ >= _save.OneShotApplied) list.Add((i, _received[i]));
-            }
-            return list;
+            foreach (var name in _received)
+                if (APData.IsOneShot(name) && seen++ == _save.OneShotApplied) return name;
+            return null;
         }
 
+        /// <summary>Moves the one-shot queue on by one.</summary>
         public static void MarkOneShotApplied()
         {
             _save.OneShotApplied++;
@@ -143,6 +140,7 @@ namespace ADVRArchipelago
 
         // ---------- location checks ----------
 
+        /// <summary>True if this location was already sent.</summary>
         public static bool IsChecked(string location) => _checked.Contains(location);
 
         /// <summary>Records a check. Returns false if it was already done or isn't a known location.</summary>
@@ -160,6 +158,7 @@ namespace ADVRArchipelago
             return true;
         }
 
+        /// <summary>Counts a relic pickup on this floor and returns its number (1 = first).</summary>
         public static int NextRelicNumber(DUNGEON_FLOOR floor)
         {
             var key = floor.ToString();
@@ -170,12 +169,14 @@ namespace ADVRArchipelago
             return n;
         }
 
+        /// <summary>Set once the goal location is checked; saved.</summary>
         public static bool GoalDone
         {
             get => _save.GoalDone;
             set { _save.GoalDone = value; Save(); }
         }
 
+        /// <summary>Number of locations sent so far.</summary>
         public static int CheckedCount => _checked.Count;
     }
 }

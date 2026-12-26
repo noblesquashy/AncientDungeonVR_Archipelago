@@ -1,5 +1,5 @@
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using Il2Cpp;
 
 namespace ADVRArchipelago
@@ -8,17 +8,16 @@ namespace ADVRArchipelago
 
     public sealed class FloorInfo
     {
-        public int Index;            // stable index used in AP ids, never reorder
+        public int Index;            // stable index used in AP ids: never reorder
         public DUNGEON_FLOOR Floor;
         public string Label;
         public FloorKind Kind;
-        public int Tier;
         public bool HasBoss;
-        /// <summary>Floors reached by dropping down (not through a side opening or a gate):
-        /// the holes after the boss, or the end of a connector.</summary>
-        public DUNGEON_FLOOR[] DropsTo = new DUNGEON_FLOOR[0];
-        /// <summary>Floors reached through a side opening or a connector gate.</summary>
-        public DUNGEON_FLOOR[] SideTo = new DUNGEON_FLOOR[0];
+        /// <summary>Floors reached by dropping down: the holes after the boss, or the end of a connector.</summary>
+        public DUNGEON_FLOOR[] DropsTo;
+        /// <summary>Floors reached through a side opening or a connector gate. Route map only: the
+        /// plugin reads the target from each gate and opening itself.</summary>
+        public DUNGEON_FLOOR[] SideTo;
 
         /// <summary>AP item that unlocks this floor: "X Connector" or "X Floor". Null for the start floor.</summary>
         public string UnlockItem => Floor == Floors.StartFloor ? null
@@ -26,14 +25,13 @@ namespace ADVRArchipelago
     }
 
     /// <summary>
-    /// The run's floors, mirrored from gamedata/world/world_graph.json (ea0.1.11.2).
-    /// Kept as a fixed table because AP location/item ids are derived from Index.
+    /// The run's floors, mirrored from gamedata/world/world_graph.json (ea0.1.11.2). A fixed table
+    /// because AP location and item ids are derived from Index.
     ///
-    /// How a run flows (user, 2026-12-25, matches world_graph.json): connectors have no boss;
-    /// they are extra paths that skip a boss or lead to other bosses. E.g. the Gatehouse has
-    /// the Entangled Thicket gate inside it, and the Thicket ends in a drop to the Sunken
-    /// Courtyard. After the Gatehouse boss you either drop to the Infested Dungeon or take the
-    /// Maggot Caves side opening to the Noxious Sewers.
+    /// Connectors have no boss: they are extra paths that skip a boss or lead to other bosses. The
+    /// Gatehouse has the Entangled Thicket gate inside it, and the Thicket ends in a drop to the
+    /// Sunken Courtyard. After the Gatehouse boss you either drop to the Infested Dungeon or take
+    /// the Maggot Caves side opening to the Noxious Sewers. Every floor entry is a drop.
     /// </summary>
     public static class Floors
     {
@@ -47,38 +45,48 @@ namespace ADVRArchipelago
 
         public static readonly List<FloorInfo> All = new()
         {
-            F(0, OG, "Overgrown Gatehouse", FloorKind.Main, 1, true, drops: new[] { ID }, side: new[] { ET, MC }),
-            F(1, ET, "Entangled Thicket", FloorKind.Connector, 1, false, drops: new[] { SC }),
-            F(2, MC, "Maggot Caves", FloorKind.Connector, 1, false, drops: new[] { NS }),
-            F(3, SC, "Sunken Courtyard", FloorKind.Alternative, 2, true, drops: new[] { FL, WR }),
-            F(4, ID, "Infested Dungeon", FloorKind.Main, 2, true, drops: new[] { FL }),
-            F(5, NS, "Noxious Sewers", FloorKind.Alternative, 2, true, drops: new[] { FL, WR }),
-            F(6, FL, "Forgotten Library", FloorKind.Main, 3, true, drops: new[] { GM }, side: new[] { SA }),
-            F(7, SA, "Scorched Archives", FloorKind.Connector, 3, false, drops: new[] { LD }),
-            F(8, WR, "Whispering Rooms", FloorKind.Alternative, 3, true, drops: new[] { GM, LD }),
-            F(9, GM, "Gloaming Mines", FloorKind.Main, 4, true, drops: new[] { TC }),
-            F(10, LD, "Luminous Depths", FloorKind.Alternative, 4, true, drops: new[] { TC }),
-            F(11, TC, "The Cradle", FloorKind.Main, 5, true),
+            F(0, OG, "Overgrown Gatehouse", FloorKind.Main, true, drops: new[] { ID }, side: new[] { ET, MC }),
+            F(1, ET, "Entangled Thicket", FloorKind.Connector, false, drops: new[] { SC }),
+            F(2, MC, "Maggot Caves", FloorKind.Connector, false, drops: new[] { NS }),
+            F(3, SC, "Sunken Courtyard", FloorKind.Alternative, true, drops: new[] { FL, WR }),
+            F(4, ID, "Infested Dungeon", FloorKind.Main, true, drops: new[] { FL }),
+            F(5, NS, "Noxious Sewers", FloorKind.Alternative, true, drops: new[] { FL, WR }),
+            F(6, FL, "Forgotten Library", FloorKind.Main, true, drops: new[] { GM }, side: new[] { SA }),
+            F(7, SA, "Scorched Archives", FloorKind.Connector, false, drops: new[] { LD }),
+            F(8, WR, "Whispering Rooms", FloorKind.Alternative, true, drops: new[] { GM, LD }),
+            F(9, GM, "Gloaming Mines", FloorKind.Main, true, drops: new[] { TC }),
+            F(10, LD, "Luminous Depths", FloorKind.Alternative, true, drops: new[] { TC }),
+            F(11, TC, "The Cradle", FloorKind.Main, true),
         };
 
-        private static readonly Dictionary<DUNGEON_FLOOR, FloorInfo> ByFloor = new();
+        static readonly Dictionary<DUNGEON_FLOOR, FloorInfo> ByFloor = new();
+        static readonly Dictionary<string, FloorInfo> ByItem = new();
 
+        /// <summary>Fills the lookup tables.</summary>
         static Floors()
         {
-            foreach (var f in All) ByFloor[f.Floor] = f;
+            foreach (var f in All)
+            {
+                ByFloor[f.Floor] = f;
+                if (f.UnlockItem != null) ByItem[f.UnlockItem] = f;
+            }
         }
 
-        private static FloorInfo F(int i, DUNGEON_FLOOR floor, string label, FloorKind kind, int tier, bool boss,
+        static FloorInfo F(int i, DUNGEON_FLOOR floor, string label, FloorKind kind, bool boss,
             DUNGEON_FLOOR[] drops = null, DUNGEON_FLOOR[] side = null)
-            => new() { Index = i, Floor = floor, Label = label, Kind = kind, Tier = tier, HasBoss = boss,
-                       DropsTo = drops ?? new DUNGEON_FLOOR[0], SideTo = side ?? new DUNGEON_FLOOR[0] };
+            => new() { Index = i, Floor = floor, Label = label, Kind = kind, HasBoss = boss,
+                       DropsTo = drops ?? Array.Empty<DUNGEON_FLOOR>(), SideTo = side ?? Array.Empty<DUNGEON_FLOOR>() };
 
+        /// <summary>Table entry for a floor, or null for the home base and other non-run floors.</summary>
         public static FloorInfo Get(DUNGEON_FLOOR floor) => ByFloor.TryGetValue(floor, out var f) ? f : null;
 
+        /// <summary>Display name, e.g. "Sunken Courtyard".</summary>
         public static string Label(DUNGEON_FLOOR floor) => Get(floor)?.Label ?? floor.ToString();
 
+        /// <summary>Unlock item name, or null for the start floor.</summary>
         public static string UnlockItem(DUNGEON_FLOOR floor) => Get(floor)?.UnlockItem;
 
-        public static FloorInfo ByUnlockItem(string item) => All.FirstOrDefault(f => f.UnlockItem == item);
+        /// <summary>The floor an unlock item opens, or null if the item is something else.</summary>
+        public static FloorInfo ByUnlockItem(string item) => ByItem.TryGetValue(item, out var f) ? f : null;
     }
 }

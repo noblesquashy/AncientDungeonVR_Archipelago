@@ -1,23 +1,43 @@
 # Roadmap
 
-**Current status (2026-12-25):** Floor/connector design decided (one unlock item per floor and per connector, see `open-questions.md`) and built as plugin **0.2.0** (tested 2026-12-25, mostly worked) and fixed in **0.2.1** (untested). Architecture settled and a working offline slice exists. The AP client is a **MelonLoader C# plugin** (`plugin/APClient`) running inside the game. A file inbox stands in for the AP server (`tools/ap_send.py`). In-game, the plugin already does location checks (reach floor, floor boss, first 3 relics per floor), grants items (relics, coins, keys, heal) and blocks floors and connectors with barriers. Plugin build **0.1.1** is installed but **not yet tested**. It fixes the first test's problems: the message feed, gate-refusal messages and the stale descent re-seal. The game is currently switched to **vanilla mode** (`py tools/game_mode.py ap` re-enables mods). Read `notes/open-questions.md` → Design before touching the item/region system.
+Where the project is and what's next. History is in `research-log.md`; unanswered questions in
+`open-questions.md`; design in `archipelago.md`.
 
-Dev/test machine: Windows 11, game at `E:\SteamLibrary\steamapps\common\Ancient Dungeon VR`, ea0.1.11.2. Setup, build, deploy and vanilla switching: `notes/windows-setup.md`.
-
-## Done
-1. ~~Research (ADVR modding + Archipelago)~~: 2026-08-01.
-2. ~~Environment setup~~: 2026-12-24. VS Code extension, Lua `mods/ap_hello` loads from a zip in `ADVR_Mods` (the `mods_in_development` folder doesn't work).
-3. ~~Sandbox question~~: 2026-12-24. Lua has no file or network I/O, so a pure-Lua bridge is impossible.
-3b. ~~Inbound channel / architecture~~: 2026-12-24. MelonLoader 0.7.5 works on Unity 6000.2 IL2CPP; our own plugin reads and writes game state and Harmony-hooks game methods. The user proceeded on this route.
-4a. ~~Offline multi-step test (plugin 0.1.0)~~: 2026-12-25. Item grants, relic/boss/reach checks and the main-descent barrier with Progressive Depth all worked; connector gate messages/keys did not (fixed in 0.1.1, untested). Details in `research-log.md`.
+## Where we are (2026-12-26)
+- The AP client is a **MelonLoader C# plugin** (`plugin/APClient`, now **0.3.3**) running inside the
+  game. A file inbox stands in for the AP server (`tools/ap_send.py`).
+- It already sends checks (reach floor or connector, floor boss, first 3 relics per floor), grants
+  items (relics, coins, keys, heal) and seals every floor and connector until its unlock item arrives.
+  All of that was tested in play, on every floor and connector. The goal check (The Beast's death) works.
+- Hooks found for most planned checks: bestiary, lore pages, quests, POIs, weapon parts, anvil repair,
+  augment slots, beast-blood augments, arrowed conversations, bandit boxes (`scout-findings.md`).
+- The check and item design is decided (`archipelago.md` → "Check and item design"), and the group
+  has ranked the relics and quests (`data/relic_list.csv`, `data/quest_list.csv`).
+- Test setup: Windows 11, game at `E:\SteamLibrary\steamapps\common\Ancient Dungeon VR`
+  (ea0.1.11.2), save slot 3 (`Slot_2`) for AP tests. Setup and test loop: `windows-setup.md`.
 
 ## Next
-4a2. **Fresh-save scout session: two runs done 2026-12-25 (findings in `scout-findings.md`); continue on save slot 3 with 0.3.2 (message box now placed by the plugin every frame, untested). Next design step: how checks work per system (talk with user).** The user plays on a new save slot while the scout log, the save watcher and the unlock helper run. Afterwards: read `scout_*.log` and `save_diffs_*.log`, write the findings into the notes (candidate locations/items: quests, bestiary, lore, POIs, special events, crystals, arena), and check the 0.2.1 fixes (message look, Thicket end, two holes, side opening).
-4b. **Test plugin 0.2.0** (replaces the 0.1.1 retest; same message-feed checks). Send unlocks with `py tools/ap_send.py "<item>"` (`--list` shows the names). Check: the Entangled Thicket gate stays shut until "Entangled Thicket Connector" arrives; the Gatehouse descent until "Infested Dungeon Floor"; the Maggot Caves side opening until "Maggot Caves Connector". Then, ideally, go through the Thicket and beat the Sunken Courtyard boss, so the logs show how connector ends and two-way descents work (`open-questions.md` → Still unknown). Previously: **Retest plugin 0.1.1** (`py tools/game_mode.py ap`, then `py tools/ap_send.py --reset` + starter items, then the log watcher; the user's steps are in the 2026-12-25 session). Check the message feed (45° up, queued, readable), the Entangled Thicket and Maggot Caves "sealed" messages, keys arriving and gates opening, and the descent sealing and unsealing.
-4c. ~~Connectors vs floors~~: 2026-12-25. The user explained the flow; one unlock item per floor/connector. Route map and region logic: `archipelago.md`. Remaining: the 3 unknowns in `open-questions.md`.
-4d. ~~Separate save slot~~: not needed. The user is fine with AP runs counting toward their normal progress (decided 2026-12-25).
-5. **Real AP connection in the plugin.** Replace the file inbox with an AP websocket client: Connect → `ReceivedItems` → `LocationChecks` → `StatusUpdate` goal. Options: the game's bundled websocket-sharp, or the Archipelago.MultiClient.Net library. Keep the inbox as a debug/offline mode.
-6. **AP World (apworld)**: copy `worlds/apquest/` as the template; items and locations from `plugin/APClient/APData.cs` (ids: location `7_770_000 + floorIndex*100 + sub`, items `7_780_000 + n`); region logic from `archipelago.md` → "ADVR route map and region logic".
-7. **First end-to-end test** against a local AP server.
-8. **Same-slot co-op test** (two ADVR clients on one slot).
-9. **Full item/location coverage + polish**, and decide distribution (Thunderstore package with a MelonLoader dependency, like ArcadeMovement).
+1. **Finish the pre-apworld tests** (`open-questions.md` → "Being tested" and "Before building the
+   apworld"): message box, Beast goal hook, pickup hooks, relic logo and ghost relics, item effects.
+2. **Real AP connection in the plugin.** Replace the file inbox with an AP websocket client: Connect →
+   `ReceivedItems` → `LocationChecks` → `StatusUpdate` goal. Options: the game's bundled websocket-sharp,
+   or Archipelago.MultiClient.Net. Keep the inbox as an offline/debug mode.
+3. **AP World (apworld):** copy `worlds/apquest/` as the template. Items and locations from the check
+   design; ids as in `plugin/APClient/APData.cs`; region logic from `archipelago.md` → "ADVR route map
+   and region logic".
+4. **First end-to-end test** against a local AP server.
+5. **Same-slot co-op test** (two ADVR clients on one slot).
+6. **Full coverage and polish**, then distribution (Thunderstore package with a MelonLoader
+   dependency, like ArcadeMovement).
+
+## Done
+- 2026-08-01: research on ADVR modding and Archipelago.
+- 2026-12-24: Windows rig set up. Lua mods turned out to have no file or network access, so the client
+  became a MelonLoader C# plugin (MelonLoader 0.7.5 works on this Unity 6000.2 IL2CPP game).
+- 2026-12-25: offline test builds 0.1.0 → 0.3.2. One unlock item per floor and per connector (no
+  Progressive Depth); barriers per hole, gate and side opening; fresh-save scout runs
+  (`scout-findings.md`); vanilla/AP mode switch; AP runs may use the normal save.
+- 2026-12-25: check and item design with the user; relic and quest rankings from the group; code
+  cleanup (0.3.3); the Lua test mod was retired.
+- 2026-12-25/26: test runs on 0.3.3: The Beast goal works, message box at 25°, barriers on every
+  path, hooks for POIs, weapon parts, anvil repair, augment slots and arrowed conversations.

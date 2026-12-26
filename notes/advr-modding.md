@@ -1,5 +1,7 @@
 # ADVR modding reference
 
+How the game and its mod system work. This project uses a MelonLoader C# plugin, not Lua mods (Lua has no file or network access); the Lua sections stay because they describe the game's own API and events, which the plugin reaches from C#.
+
 Sources: Ancient Dungeon VR Wiki (Fandom) pages saved locally to `fandomdownload/` and read in full on 2026-08-01 — `Intro_to_Making_Mods`, `Item_Modding_Tutorial`, `Room_Modding_Tutorial`, `Lua_Callbacks`, `Modding_SFX`, `Getting_Game_Files`, `Getting_started_with_modding_ADVR`, `Debug_Console_Documentation`, `Transferring_Saves_Files`, `Switching_to_an_old_version`; plus the ADVR Modding Tools VS Code extension page.
 
 ## Current game version (checked 2026-12-24 on the Windows rig)
@@ -38,7 +40,7 @@ The full text is in `notes/modding_changelog_ea_1_11.txt` (the user added it). I
 - **Global events reach a relic only after it's owned.** Before pickup, the relic's `onGlobalTick`/`onPickupTaken` never fired; after `applyupgrade` both did. An always-listening AP script therefore needs some other host, e.g. an owned relic, a POI or a run modifier. Still to be designed.
 - `onPrePickupTaken(item)` and `onPickupTaken(item)` both fire with `item.rolledItem.id` (e.g. `gold_chime`). That's a confirmed hook for location checks.
 - A trailing blank line in `language/english.csv` causes a `Translation "" is incorrectly formatted` error. Don't end the file with a newline.
-- Lua sandbox results: see `open-questions.md` → Resolved decisions.
+- Lua sandbox results: see `research-log.md` → 2026-12-24 and "decided items moved here from open-questions.md".
 
 ## Engine & runtime
 - Base game: Unity/C#. Mods are written in **Lua**, run through **WattleScript** (MoonSharp fork; the wiki, written earlier, said MoonSharp). MoonSharp only exposes what the host explicitly binds; nothing in any tutorial or the full callback list references `io.*`, `os.*`, or sockets. **Working assumption: no raw file or network I/O is available to mods** — everything is mediated through exposed objects (`pickup`, `potion`, `player`, `game`, `progress`, `modifier`, `helperMethods`, `audio`, `colors`, etc). Not yet empirically confirmed (roadmap step 3), but this is now a strong prior, not a guess.
@@ -79,7 +81,7 @@ A mod is a folder (name = mod name) containing:
 - VS Code + **ADVR Modding Tools** extension (`erthugames.advr-modding-tools`, free, requires VS Code ≥1.60). Auto-installs `sumneko.lua` as a dependency. Gives real-time linting, mod-structure validation, inline errors in the Problems panel, and a command palette action "Create New ADVR Mod" that scaffolds the folder + `mod.modinfo` for you. Also has a "Sort Translation CSVs" command for `language/english.csv`.
 - `dnSpy` no longer works (IL2CPP build). The extension changelog notes "Script class is no longer exposed [to Lua] due to security reasons," so expect the devs to progressively lock down what C# internals are reachable from mods.
 
-## Minimal relic example (from the old Item Modding Tutorial: OUTDATED syntax, see `mods/ap_hello` and the game's `gamedata/items/*` for the current `ADVR.`-prefixed form)
+## Minimal relic example (from the old Item Modding Tutorial: OUTDATED syntax, see the game's `gamedata/items/*` for the current `ADVR.`-prefixed form)
 ```lua
 function onLoad()
   pickup.name = "Test Item"
@@ -103,7 +105,7 @@ end
 Key globals available in item/potion/etc. Lua files: `pickup`, `potion`, `progress`, `modifier`, `player` (health, currentCash, currentKeys, PrimaryDamage/SecondaryDamage, crit chances, moveSpeed, noClip, TeleportTo(), DamagePlayer(), ResetPlayerStats(), OnDeath(), etc.), `game` (dropTableHandler, itemInterpreter, minimap, currentWorldGenerator, isMasterClient()/isProxy(), SpawnObject(), getEnemiesInRadius(), etc.), `helperMethods` (weapon color/trail helpers, `IsInFirstDungeon()`), `audio`/`sounds` (large enum of SFX IDs — see `PlaySoundLocal`/`PlaySoundNetworked`), `colors`/`col()`.
 
 ## Lua Callbacks (event surface)
-Full table is large — kept in [`lua-callbacks-reference.md`](lua-callbacks-reference.md). Summary of what matters for **Archipelago integration** (location checks = things that happen; item grants = things we make happen):
+The full table was in `lua-callbacks-reference.md` (deleted 2026-12-25 with the Lua route; in git history). The same events are `EventManager` fields on `GameHandler`, which the plugin listens to from C# (`Scout.cs`). Summary of what matters for **Archipelago integration** (location checks = things that happen; item grants = things we make happen):
 
 **Candidate "location check" triggers** (fire when the player does something — map these to AP locations):
 `onPickupTaken`, `onEntityDeath` (kills), `onRoomEntered` (first-time room visits), `onObjectCollect` (keys/coins), `onProgressBought` (shop purchases/upgrades), `JournalEvents.onPageCollected`, `POIEvents.onFound`, `onRunComplete`, `onAfterBossAreaGenerated`, `onFoodEaten`, `onItemBought`.
@@ -128,6 +130,4 @@ Rooms/tiles are built with a dedicated in-game/standalone **Room Modder** tool (
 `applyupgrade` and `debug applyallupgrades true` are the fastest way to smoke-test that a custom item's `onPickup`/`onPickupActivate` code runs correctly without a full dungeon run.
 
 ## Not yet confirmed
-- Exact behavior/location of the `mods_in_development` folder (faster iteration, no zip?).
-- Whether `AppData\LocalLow\...\ADVR_Mods` or the exe-adjacent `Ancient_Dungeon\ADVR_Mods` (or both) is actually read on this Steam+SteamVR setup — verify empirically in roadmap step 2.
 - Full `erthu.de/modding_docu.html` class/property/global reference (JS app, not fetchable — the tutorials above cover the practical surface but the full reference may have more).

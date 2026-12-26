@@ -20,16 +20,19 @@ namespace ADVRArchipelago
     ///  - The 15% "early Maggot Caves inside the Gatehouse" rule has no gate; it only fires when the
     ///    save says the gate is open, so StartNewRunHook makes gatesOpen follow the AP unlocks.
     /// If the player still ends up on a locked floor, it is logged as a BREACH (test diagnostic).
+    /// Game objects are tracked by their native pointer; the tables are cleared at each run start,
+    /// so a pointer the game reuses for a new object can't inherit an old object's state.
     /// </summary>
     public static class Gates
     {
         static float _lastRefuseMsg;
-        static readonly DUNGEON_FLOOR[] None = new DUNGEON_FLOOR[0];
 
+        /// <summary>True if AP mode is on and this run floor has no unlock yet.</summary>
         public static bool Locked(DUNGEON_FLOOR floor)
             => APClientMod.Enabled && Floors.Get(floor) != null && !APState.HasUnlock(floor);
 
-        public static DUNGEON_FLOOR[] DropTargets() => Floors.Get(Checks.CurrentFloor())?.DropsTo ?? None;
+        /// <summary>Floors the current floor's holes can lead to.</summary>
+        public static DUNGEON_FLOOR[] DropTargets() => Floors.Get(Checks.CurrentFloor())?.DropsTo ?? Array.Empty<DUNGEON_FLOOR>();
 
         /// <summary>Fallback for a hole whose target the game didn't tell us: every drop target of the current floor is locked.</summary>
         public static bool DescentLocked()
@@ -39,15 +42,29 @@ namespace ADVRArchipelago
             return t.Length > 0 && t.All(Locked);
         }
 
+        /// <summary>"Needs X Floor or Y Floor", for messages and hint texts.</summary>
         public static string NeedsText(IEnumerable<DUNGEON_FLOOR> floors) => "Needs " + string.Join(" or ", floors.Select(Floors.UnlockItem));
 
-        public static void RefuseMessage(string text)
+        /// <summary>"X is sealed. Needs X Floor", at most once every 6 s (the game refuses repeatedly while pushed).</summary>
+        public static void SealedMessage(DUNGEON_FLOOR to)
         {
             if (Time.unscaledTime - _lastRefuseMsg < 6f) return;
             _lastRefuseMsg = Time.unscaledTime;
-            Messages.Show(text);
+            Messages.Show($"{Floors.Label(to)} is sealed. {NeedsText(new[] { to })}");
         }
 
+        /// <summary>Forget every tracked game object (called at run start).</summary>
+        public static void ForgetObjects()
+        {
+            HelperFloor.Clear();
+            _helperTarget.Clear();
+            _targetUnknownLogged.Clear();
+            _blockedByUs.Clear();
+            _gatesOpenedByUs.Clear();
+            SideOpeningHook.Held.Clear();
+        }
+
+        /// <summary>Test diagnostic: warns if the player got onto a locked floor anyway.</summary>
         public static void ReportBreachIfLocked(FloorInfo entered)
         {
             if (!Locked(entered.Floor)) return;
@@ -79,6 +96,7 @@ namespace ADVRArchipelago
             return t;
         }
 
+        /// <summary>Asks each floor generator near the hole where it leads.</summary>
         static DUNGEON_FLOOR ResolveWayDown(Vector3 pos)
         {
             var tried = new List<WorldGeneratorEvolved>();
@@ -115,6 +133,7 @@ namespace ADVRArchipelago
             return DescentLocked();
         }
 
+        /// <summary>The unlock item(s) this hole is waiting for.</summary>
         public static string HelperNeeds(CollapsedTransitionMultiplayerHelper helper)
         {
             var t = TargetOf(helper);
@@ -126,6 +145,7 @@ namespace ADVRArchipelago
         static readonly HashSet<IntPtr> _blockedByUs = new();
         static readonly HashSet<IntPtr> _gatesOpenedByUs = new();
 
+        /// <summary>Twice a second: seal or open holes, gates and side openings as unlocks arrive.</summary>
         public static void Tick()
         {
             if (!APClientMod.Enabled || GameHandler.INSTANCE == null) return;
@@ -134,6 +154,7 @@ namespace ADVRArchipelago
             TickSideOpenings();
         }
 
+        /// <summary>Releases side openings held shut once their floor is unlocked.</summary>
         static void TickSideOpenings()
         {
             foreach (var kv in SideOpeningHook.Held.ToList())
@@ -155,6 +176,7 @@ namespace ADVRArchipelago
             }
         }
 
+        /// <summary>Seals each hole whose target is locked, and reopens it when the unlock arrives.</summary>
         static void TickMainDescent()
         {
             foreach (var helper in UnityEngine.Object.FindObjectsByType<CollapsedTransitionMultiplayerHelper>(FindObjectsSortMode.None))
@@ -167,13 +189,14 @@ namespace ADVRArchipelago
                     var label = Floors.Get(t) != null ? Floors.Label(t) : "the next floor";
                     if (locked)
                     {
+                        var needs = HelperNeeds(helper);
                         if (_blockedByUs.Add(ptr))
                         {
                             APClientMod.Log.Msg($"[AP] SEALED way down to {t} (helper {ptr}) on {Checks.CurrentFloor()}");
-                            Messages.Show($"The way down to {label} is sealed. {HelperNeeds(helper)}");
+                            Messages.Show($"The way down to {label} is sealed. {needs}");
                         }
-                        helper.ToggleBlockers(true);
-                        if (helper.multiplayerText != null) helper.multiplayerText.text = "Archipelago: sealed\n" + HelperNeeds(helper);
+                        helper.ToggleBlockers(true); // re-asserted every tick: the game re-opens it on its own
+                        if (helper.multiplayerText != null) helper.multiplayerText.text = "Archipelago: sealed\n" + needs;
                     }
                     else if (_blockedByUs.Remove(ptr))
                     {
@@ -187,6 +210,7 @@ namespace ADVRArchipelago
             }
         }
 
+        /// <summary>Opens connector gates whose unlock has arrived.</summary>
         static void TickConnectorGates()
         {
             foreach (var gate in UnityEngine.Object.FindObjectsByType<ConnectorGate>(FindObjectsSortMode.None))
@@ -209,12 +233,15 @@ namespace ADVRArchipelago
 
     // ---------- run start: the save's open gates follow the AP unlocks ----------
 
+    /// <summary>Run start: forget old objects, and make the save's open gates match the AP unlocks.</summary>
     [HarmonyPatch(typeof(RunRouteSession), nameof(RunRouteSession.StartNewRun))]
     static class StartNewRunHook
     {
         static void Prefix(WorldGraphUnlockState pUnlocks)
         {
-            if (!APClientMod.Enabled || pUnlocks?.gatesOpen == null) return;
+            if (!APClientMod.Enabled) return;
+            Gates.ForgetObjects();
+            if (pUnlocks?.gatesOpen == null) return;
             try
             {
                 foreach (var f in Floors.All)
@@ -233,6 +260,24 @@ namespace ADVRArchipelago
 
     // ---------- main descent ----------
 
+    /// <summary>Remembers which floor each hole was spawned on (holes of the floor above linger).</summary>
+    [HarmonyPatch(typeof(CollapsedTransitionMultiplayerHelper), nameof(CollapsedTransitionMultiplayerHelper.Spawned))]
+    static class DescentHelperSpawnedHook
+    {
+        static void Postfix(CollapsedTransitionMultiplayerHelper __instance)
+        {
+            try
+            {
+                var floor = Checks.CurrentFloor();
+                Gates.HelperFloor[__instance.Pointer] = floor;
+                APClientMod.Log.Msg($"[AP] descent helper {__instance.Pointer} spawned on {floor} at {__instance.transform.position}");
+                Gates.TargetOf(__instance);
+            }
+            catch { }
+        }
+    }
+
+    /// <summary>Keeps a sealed hole shut when the game tries to open it.</summary>
     [HarmonyPatch(typeof(CollapsedTransitionMultiplayerHelper), nameof(CollapsedTransitionMultiplayerHelper.ToggleBlockers))]
     static class ToggleBlockersHook
     {
@@ -265,28 +310,31 @@ namespace ADVRArchipelago
 
     // ---------- connector gates ----------
 
-    [HarmonyPatch(typeof(ConnectorGate), nameof(ConnectorGate.IsGateUnlockedInSave))]
-    static class GateUnlockedInSaveHook
+    /// <summary>The save's gate unlocks are replaced by the AP unlocks (both questions the game asks).</summary>
+    static class SaveUnlockOverride
     {
-        static bool Prefix(DUNGEON_FLOOR connector, ref bool __result)
+        public static bool Prefix(DUNGEON_FLOOR connector, ref bool __result)
         {
             if (!APClientMod.Enabled || Floors.Get(connector) == null) return true;
             __result = APState.HasUnlock(connector);
             return false;
         }
+    }
+
+    [HarmonyPatch(typeof(ConnectorGate), nameof(ConnectorGate.IsGateUnlockedInSave))]
+    static class GateUnlockedInSaveHook
+    {
+        static bool Prefix(DUNGEON_FLOOR connector, ref bool __result) => SaveUnlockOverride.Prefix(connector, ref __result);
     }
 
     [HarmonyPatch(typeof(ConnectorGate), nameof(ConnectorGate.IsPieceOpenInSave))]
     static class PieceOpenInSaveHook
     {
-        static bool Prefix(DUNGEON_FLOOR connector, ref bool __result)
-        {
-            if (!APClientMod.Enabled || Floors.Get(connector) == null) return true;
-            __result = APState.HasUnlock(connector);
-            return false;
-        }
+        static bool Prefix(DUNGEON_FLOOR connector, ref bool __result) => SaveUnlockOverride.Prefix(connector, ref __result);
     }
 
+    /// <summary>Stops a locked gate from opening by any route; Refuse plays the game's own
+    /// "no" feedback, and RefuseHook then explains why.</summary>
     static class GateRefusal
     {
         public static bool Allow(ConnectorGate gate, string via)
@@ -294,12 +342,13 @@ namespace ADVRArchipelago
             var to = gate.leadsTo;
             if (!Gates.Locked(to)) return true;
             APClientMod.Log.Msg($"[AP] refused {via} on gate to {to} (locked)");
-            try { gate.Refuse(gate.transform.position); } catch { }
-            Gates.RefuseMessage($"{Floors.Label(to)} is sealed. {Gates.NeedsText(new[] { to })}");
+            try { gate.Refuse(gate.transform.position); }
+            catch { Gates.SealedMessage(to); }
             return false;
         }
     }
 
+    /// <summary>Gate opening routes, each refused while the floor is locked.</summary>
     [HarmonyPatch(typeof(ConnectorGate), nameof(ConnectorGate.OpenPiece))]
     static class OpenPieceHook
     {
@@ -312,6 +361,7 @@ namespace ADVRArchipelago
         static bool Prefix(ConnectorGate __instance) => GateRefusal.Allow(__instance, "RpcOpenPiece");
     }
 
+    /// <summary>Using a key on a locked gate fails.</summary>
     [HarmonyPatch(typeof(ConnectorGate), nameof(ConnectorGate.TryKey))]
     static class TryKeyHook
     {
@@ -323,6 +373,7 @@ namespace ADVRArchipelago
         }
     }
 
+    /// <summary>Stops the save's opened state from opening a locked gate.</summary>
     [HarmonyPatch(typeof(ConnectorGate), nameof(ConnectorGate.ApplySaved))]
     static class ApplySavedHook
     {
@@ -347,25 +398,9 @@ namespace ADVRArchipelago
                 var to = __instance.leadsTo;
                 if (!Gates.Locked(to)) return;
                 APClientMod.Log.Msg($"[AP] gate refused player: {to} (locked)");
-                Gates.RefuseMessage($"{Floors.Label(to)} is sealed. {Gates.NeedsText(new[] { to })}");
+                Gates.SealedMessage(to);
             }
             catch (Exception e) { APClientMod.Log.Warning("[AP] RefuseHook: " + e.Message); }
-        }
-    }
-
-    [HarmonyPatch(typeof(CollapsedTransitionMultiplayerHelper), nameof(CollapsedTransitionMultiplayerHelper.Spawned))]
-    static class DescentHelperSpawnedHook
-    {
-        static void Postfix(CollapsedTransitionMultiplayerHelper __instance)
-        {
-            try
-            {
-                var floor = Checks.CurrentFloor();
-                Gates.HelperFloor[__instance.Pointer] = floor;
-                APClientMod.Log.Msg($"[AP] descent helper {__instance.Pointer} spawned on {floor} at {__instance.transform.position}");
-                Gates.TargetOf(__instance);
-            }
-            catch { }
         }
     }
 
@@ -400,17 +435,6 @@ namespace ADVRArchipelago
                 if (__instance._hintText != null) __instance._hintText.text = "Archipelago: " + Gates.NeedsText(new[] { floor });
             }
             catch (Exception e) { APClientMod.Log.Warning("[AP] SideOpeningHook: " + e.Message); }
-        }
-    }
-
-    /// <summary>Logs where each connector gate leads (test diagnostic: is there a gate to the Whispering Rooms?).</summary>
-    [HarmonyPatch(typeof(ConnectorGate), nameof(ConnectorGate.Spawned))]
-    static class GateSpawnedHook
-    {
-        static void Postfix(ConnectorGate __instance)
-        {
-            try { APClientMod.Log.Msg($"[AP] connector gate spawned on {Checks.CurrentFloor()}: leads to {__instance.leadsTo} at {__instance.transform.position}"); }
-            catch { }
         }
     }
 }

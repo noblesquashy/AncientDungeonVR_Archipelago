@@ -3,7 +3,7 @@
 # Needs MelonLoader to have generated Il2CppAssemblies once (first launch with the loader).
 #   powershell -ExecutionPolicy Bypass -File tools\dump_api.ps1 [-Out <file>]
 param(
-    [string]$Game = "E:\SteamLibrary\steamapps\common\Ancient Dungeon VR",
+    [string]$Game = $(if ($env:ADVR_GAME_DIR) { $env:ADVR_GAME_DIR } else { "E:\SteamLibrary\steamapps\common\Ancient Dungeon VR" }),
     [string]$Out = "$env:TEMP\advr_api.txt"
 )
 Add-Type -Path "$Game\MelonLoader\net6\Mono.Cecil.dll"

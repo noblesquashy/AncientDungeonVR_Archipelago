@@ -95,3 +95,83 @@
 - Quests tab: added Difficulty option "Happens after beating game at least once" (user). Not applied to rows, since the group had already edited difficulties; candidates (Beast kill / escape / Hard Mode / appear after What lies below): ~25 quests, listed to the user.
 - Applied "Happens after beating game at least once" to 24 Dungeon Mode quests in the Quests tab (user approved): the Beast-kill, escape, Hard Mode and after-What-lies-below quests. The Caretaker left as Difficult (borderline).
 - Read back the sheet after the group finished: Relics unchanged (13 Important / 151 Filler / 16 Horde). Quests: Dungeon Mode 39 Easy, 27 Difficult, 23 "after beating the game"; Soul Delve 3; Horde 2; Not a Check 10. Saved to `data/quest_list.csv` (columns Mode, Difficulty).
+
+## 2026-12-25 — code cleanup, plugin 0.3.3 (built, not yet played)
+- Plugin: the method probe is now opt-in (`Probe = true` in MelonPreferences.cfg); it used to patch ~40 game methods on every launch. Object tables in Gates are cleared at each run start (a native pointer reused by a new object could inherit an old hole's target). Removed the finished 0.3.0/0.3.1 message-placement diagnostics and the gate-spawn log. Item names live in `APData` only. No intended behaviour change for checks, items or barriers.
+- Tools: shared paths and item names in `tools/advr_common.py` (`ADVR_GAME_DIR` overrides the game folder). `deploy_mod.py` is down to zip/clean. The auto-unlock test helper moved from the scratchpad into `tools/auto_unlock.py` (floors to hold back are now arguments).
+
+## 2026-12-25 — notes reorganised, Lua route retired, test run prepared
+- User approved: README rewritten as a front page; `roadmap.md` = where we are + next; `open-questions.md` = unanswered only (settled items moved to the section below); the generated catalogue moved to `data/game-catalog.md`; short method comments in the plugin.
+- Deleted (user: "delete them, unless they are needed"): the Lua test mod `mods/ap_hello`, `tools/deploy_mod.py`, `notes/lua-callbacks-reference.md`, and `ap_hello.zip` from the game's `ADVR_Mods_disabled`. `game_mode.py` now only switches MelonLoader. All are in git history; a Lua mod might come back only to reach the 8 struct-parameter events.
+- For the evening run: `BeastDeathHook` (`BossBeastStage3.BossBeastStage3_DeathEvent`) sends the goal; the probe (on for this run) watches candidate methods for POIs found, crystals, weapon parts, lore pages, beast blood and the Beast's death order. Removed the unused `HudAngle`/`HudDistance`/`HudFontSize` settings from MelonPreferences.cfg (backup in the session scratchpad).
+
+## 2026-12-25 — evening run on plugin 0.3.3: The Beast beaten, goal hook works
+- The user resumed save slot 3's run in the Forgotten Library, without the console: FL → Gloaming Mines → The Cradle, Beast beaten. Holes to GM and The Cradle were sealed and opened 10 s later by `tools/auto_unlock.py`; 9 new checks (22/56).
+- **Goal works:** `BeastDeathHook` (`BossBeastStage3.BossBeastStage3_DeathEvent`) sent "The Cradle Boss" and "GOAL COMPLETE". `BossRoom.BossDeathEvent` never fires for The Beast, so the stage-3 hook is the goal hook.
+- **Message box** (0.3.2 placement, first play): user says good, but 5° lower. Default `MessageAngle` now 25.
+- **Weapon-part pickup hook found:** `WeaponUnlockItem.OnPickedUp`. Lore pages: `JournalPage.CollectPage` works. Crystal spawn *attempts* seen (`TrySpawnCrystal`) but no crystal appeared (user); the `AugmentCrystalId` enum lists all 36 crystals. No POIs. Beast blood: 5, given at the results screen. Details in `scout-findings.md` → "Evening run".
+- After the session: MelonPreferences.cfg set to MessageAngle 25 and Probe false, 0.3.3 (25° default) installed, game back in VANILLA mode, helpers stopped.
+
+## 2026-12-25 — next test prepared (anvil, crystals, POIs, conversations)
+- User decisions: **every arrowed conversation is a check** (not just the first talk per NPC); **repairing the Blacksmith's anvil is a check**. User's guess: crystals don't appear until the anvil is repaired.
+- Probe retargeted: `ProgressShopBeastBlood.RepairAnvilForCoins` / `OpenSlotBuyForCrystals`, augment slot and augment buy buttons, `AnvilForge.Begin`, donations, crystal spawn/pickup, POI areas, `ExclamationMarkNPC`, `SpeechbubbleNew`, `HomeBaseStoryHandler`, `NpcStoryData`, `KickstarterNpc`. It now logs the object each call ran on (component + GameObject name) and return values, 25 calls per method before throttling.
+
+## 2026-12-25 — late run: new paths, arrowed-conversation hook, Hunter
+- New run OG → Maggot Caves → NS → WR → LD → The Cradle, Beast beaten again (no repeat goal). Every new barrier sealed and opened on its unlock (auto_unlock): ID hole, MC side opening, WR hole behind its connector gate, LD hole. 39/56 checks.
+- **Arrowed conversations:** `HomeBaseStoryHandler.StoryEventEnded(npcId, bubble)` fires only for story beats (e.g. the Acolyte's "arena" beat, save `story_arena`), not for random chat: that's the check hook. The Hunter was behind a Maggot Caves wall (`startled_*` dialog, save `hunter_visits_maggot_caves`). Horde mode unlocked mid-run.
+- User ideas noted in `archipelago.md`: checks for bandit boxes and orbs; Death Link sub-option for quitting a run.
+- Anvil still unrepaired (88 coins in the donation glasses); crystals all refused. POI "found" hook still unknown. Details: `scout-findings.md` → "Late run". After the session: probe off, game back in VANILLA mode, helpers stopped.
+
+## 2026-12-25 — user answers after the late run
+- **Message box: 25° is "perfect"** (closed). The donation glasses are the anvil fund: 88/90 coins; the user is doing a short Gatehouse run to donate the last 2 (probe on, watching `RepairAnvilForCoins`).
+- Gold key: stored in an arm holster, two needed; what it opens is unknown (user: "just a guess for now" that it is connector doors). The user didn't notice a POI on the late run, although the Gatehouse rolled one (a hidden room below ground).
+
+## 2026-12-26 — anvil repaired, POI hook found
+- Anvil repair hook: `ProgressShopBeastBlood.RepairAnvilForCoins` (90 coins from the donation glasses). POI found hook: `POIDiskRepresentation.SetFound` (Jail POI, save `poi_<id>`). Beast-blood augment purchases: `BuyAugment` / `OpenSlotBuyForCrystals`.
+- Crystals still refused after the repair; the Blacksmith's `anvilunlock` beat repeated without `StoryEventEnded`. User: the gold key's purpose is "just a guess for now". Details: `scout-findings.md` → "Anvil runs". After the session: probe off, game back in VANILLA mode, save watcher stopped.
+
+## 2026-12-25 — decided items moved here from open-questions.md
+`open-questions.md` now holds only unanswered questions. What it said about settled topics, kept as it was:
+
+### Design decisions (as of the 0.3.x tests)
+**Floors and connectors: decided 2026-12-25 (user explanation), built in plugin 0.2.0, untested.**
+- How the game flows (user, matches `gamedata/world/world_graph.json`): **connectors have no boss**. They are extra paths that sometimes skip a boss or lead to other bosses. You start in the Overgrown Gatehouse. Its Entangled Thicket gate leads through the Thicket to a drop into the Sunken Courtyard, skipping the Gatehouse boss. You can visit the Thicket without going on to the Courtyard. If you skip the Thicket, you fight the Gatehouse boss, then either drop to the Infested Dungeon or take the Maggot Caves side opening to the Noxious Sewers.
+- **Unlock items (user decision): one per floor and one per connector, no Progressive Depth.** E.g. "Entangled Thicket Connector" and "Infested Dungeon Floor". The start floor has none: 8 floor items + 3 connector items. Item id = `7_780_000 + 200 + floorIndex`; the ids of Progressive Depth (1) and Connector Keys (11-13) are retired.
+- The full route map and the apworld logic it implies are in `archipelago.md` → "ADVR route map and region logic".
+- This also explains the changelog's "start room + Gatehouse + Sunken Courtyard" generation: the Courtyard is built at run start because the Thicket (inside the Gatehouse) leads to it. It is not a separate starting choice.
+
+**User answers 2026-12-25:**
+1. **You can walk back from the Entangled Thicket into the Gatehouse.** A locked Sunken Courtyard can't trap the player.
+2. **After the Sunken Courtyard/Sewers boss, both the Forgotten Library and the Whispering Rooms are available** (as the graph says). 0.2.1 asks the game which floor each hole leads to (`WorldGeneratorEvolved.WayDownTargetAt`) and seals each hole on its own. The user confirmed (2026-12-25) that these are **two separate holes**. Untested: whether there are two helpers (one per hole), and whether `ToggleBlockers` on one shuts only its own hole. The next test holds back Whispering Rooms Floor to check this.
+3. **Every floor entry is a drop**, including a connector's end into the next floor. 0.2.0 seals a descent helper spawned on the connector when the target is locked. If no helper spawns at a connector end, the BREACH log will show it.
+
+**In-headset messages (user feedback 2026-12-25, updated):** AP text must look like the game's own messages (**same font, text style and background; never other fonts**). It must not sit at the game's popup spot, must be queued (no overlap), and goes **30° above normal gaze** (45° was too high). 0.2.1 uses the game's `ShowMessageInWorld` popup, raised by a prefix on `WorldMessagePopup.InitPopup`. `MessageAngle` is in `<game>\UserData\MelonPreferences.cfg`; the old `HudAngle`/`HudDistance`/`HudFontSize` entries are unused. Untested: whether the game's popup stays where it is put (the log line "message popup placed at ... moved X m" tells).
+
+**Save slot: AP runs may use the user's normal save. Decided by the user 2026-12-25.** AP play advancing their regular progress (quests, unlocks, insight) is fine with them. Achievements are already blocked whenever the in-game console is on. No separate save slot is needed. The plugin's own AP state still lives separately in `<game>\UserData\ADVRArchipelago\`.
+
+**Vanilla play must stay easy (user requirement 2026-12-25).** `py tools/game_mode.py vanilla|ap|status` turns MelonLoader on/off by renaming `winhttp.dll` and moves the AP Lua mod in/out of `ADVR_Mods`. Setting `Enabled = false` in `[ADVRArchipelago]` of `<game>\UserData\MelonPreferences.cfg` makes the plugin inert, but MelonLoader and the probe hooks still load, so vanilla mode is the clean option. The plugin itself has no in-game toggle: ADVR's mods panel only lists Lua mods. A real release needs a friendlier switch, e.g. an in-game toggle or a launcher option.
+
+**Relic checks: decided 2026-12-25**, see `archipelago.md` → Check and item design (first appearance of each relic = AP logo check; relic unlock items; ghost relics until unlocked). Still open: the exact primary relic list; which hook catches dungeon crystal pickups; how to swap a relic's model for an AP logo and show hover text.
+
+**Goal / end conditions (user, 2026-12-25):** the first goal is beating The Beast in The Cradle, not tested yet (the user died in phase 2). The plugin's goal hook (`BossRoom.BossDeathEvent` → "The Cradle Boss") is suspect: `BossRoom.OnBossSpawnedNetwork` never fired for The Beast (see research-log). Use `onPreRunWon` or a Beast-specific death hook instead, and test it with the in-game console (`player invincible true`). **New Game+ should become a selectable end condition later** (user wants it, "we will get to that"). Note that `onPreRunWon` fires before NG+ is entered, unlike `onRunComplete`.
+
+### Resolved decisions
+**Inbound channel / client architecture: MelonLoader C# plugin (2026-12-24).** The user proceeded with this after the plugin proof of concept. Rejected alternatives: a companion process with a file bridge (impossible, since Lua has no I/O) and abusing `RoomCreator.ReadAllRoomFilesFromDisk` (untested hack). Cost accepted: players install MelonLoader. History of the decision:
+> **How does the AP client get data INTO the game?** (opened 2026-12-24, replaces the sandbox question)
+> The sandbox test showed Lua has no file or network access (see Resolved decisions). Data going OUT is solved: the mod writes tagged lines with `logging.Log(...)` and a companion process tails `Player.log`. Data coming IN (received items, checked locations, connection state) has no obvious path. Options to research, roughly in order:
+> 1. **C# plugin through a mod loader** (MelonLoader or BepInEx 6, IL2CPP build, Unity 6000.2). A plugin could talk to the AP server directly. The game already ships `websocket-sharp.dll` and `Newtonsoft.Json.dll`. It could also call into Lua or the game's C# objects to grant items. This is the most capable option, but the most work to install and maintain. Need to check: loader support for Unity 6000.2 IL2CPP, whether ADVR has any anti-tamper, and whether players accept a loader install.
+>    **Precedent found 2026-12-24:** ADVR already has a small MelonLoader 0.7.x scene on Thunderstore (the r2modman and Gale mod managers both support the game). The best examples are **ArcadeMovement** (adds sprint/dash and two relics to the item pool from C#; ~830 downloads; source: https://github.com/JarrettOneSource/ArcadeMovement) and **ItemRarityColors** (visual only; source: https://github.com/JarrettOneSource/ItemRarityColors), both by GenericMods and last updated around 2025. **Tested 2026-12-24: MelonLoader 0.7.5 itself works on ea0.1.11.2.** ArcadeMovement fails only because it targets the old `Assembly-CSharp`; the game's code is now `ADVR.dll`. Option 1 is viable. **Our own plugin (`plugin/APClient`) works:** it reads player state and Harmony-hooks game methods in-game. **Recommendation: build the AP client as a MelonLoader C# plugin** that talks to the AP server directly, with Lua only where it's handy. That makes the companion process unnecessary. Waiting on the user to confirm the cost: players must install MelonLoader. No existing ADVR mod does networking, chat integration or randomizing, and there is no ADVR Archipelago project anywhere. Other AP randomizers for Unity games (Nine Sols, Lunacid, ULTRAKILL) are C# loader plugins, the usual pattern.
+> 2. **Lua-callable game functions that read disk.** `RoomCreator.ReadAllRoomFilesFromDisk(folderName)` is exposed to Lua. If the folder is arbitrary, the companion could write data shaped like a room file and the mod could poll it. This is a hack, but needs no loader. Test it next.
+> 3. Anything else in `lua-definitions/library/` that reads mod files at runtime (language CSVs are only read on reload, so not useful mid-run).
+
+
+**Lua sandbox: no file or network I/O. Confirmed in-game 2026-12-24** (ea0.1.11.2, WattleScript). `io`, `require`, `load`, `loadfile`, `dofile` and `loadstring` are all nil. `os` exists but only has `os.time` (`getenv`/`execute` are nil). `string`, `table`, `math`, `coroutine`, `bit32`, `json`, `package`, `print` and `_G` exist. Note that **`type` is NOT Lua's `type()`**: ADVR binds the C# `Type` class to that name, and calling it errors. The extension's API definitions show no HTTP, socket or file API. So a file-polling bridge cannot be written from pure Lua. See the new open question above.
+
+**Multiplayer design — confirmed 2026-08-01.** The client will be built fully **remote-items** from the start (never locally-implement item placement). Archipelago's built-in same-slot coop (see `archipelago.md`) then covers both target scenarios for free:
+- Standard AP multiworld: each ADVR instance = its own slot/client.
+- ADVR's native co-op: each physical co-op player runs their own client bridge, all connected to the same AP slot; the server syncs items/checks between them automatically via `ReceivedItems` and `RoomUpdate → checked_locations`.
+Tradeoff accepted: no offline solo play without an AP server connection — user confirmed this is fine, not a requirement.
+
+### Access notes (friction, not blockers)
+- `ancient-dungeon-vr.fandom.com` returns HTTP 402 via the WebFetch tool in this environment — full-page fetches fail. WebSearch snippets work as a partial substitute. Full pages need manual browser review.
+- `erthu.de/modding_docu.html` is a JS single-page app — WebFetch only sees the nav shell. Needs manual browsing to extract the class/function/event reference.
