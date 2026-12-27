@@ -9,34 +9,28 @@ GAME = Path(os.environ.get("ADVR_GAME_DIR", r"E:\SteamLibrary\steamapps\common\A
 GAMEDATA = GAME / "Ancient_Dungeon_Data" / "StreamingAssets" / "gamedata"
 MELON_LOG = GAME / "MelonLoader" / "Latest.log"
 
-# The plugin's folder: offline AP inbox, checks and state, plus scout logs.
+# The plugin's folder: per-seed state (seeds\), save backups, scout logs, settings live in
+# UserData\MelonPreferences.cfg. Offline test mode (no Server set) uses seeds\offline\.
 AP_DIR = GAME / "UserData" / "ADVRArchipelago"
 SCOUT_DIR = AP_DIR / "scout"
+OFFLINE_DIR = AP_DIR / "seeds" / "offline"
+BACKUP_DIR = AP_DIR / "save_backups"
 
 # The game's own data folder: saves (Slot_*), Player.log.
 SAVES = Path.home() / "AppData" / "LocalLow" / "Erthu" / "Ancient_Dungeon"
 
 REPO = Path(__file__).resolve().parent.parent
+APWORLD_DATA = REPO / "apworld" / "ancient_dungeon_vr" / "data"
 
-# Floor and connector unlock items by DUNGEON_FLOOR name. Must match Floors.cs in plugin/APClient
-# (FloorInfo.UnlockItem). The start floor, the Overgrown Gatehouse, has none.
-FLOOR_UNLOCKS = {
-    "ENTANGLED_THICKET": "Entangled Thicket Connector",
-    "MAGGOT_CAVES": "Maggot Caves Connector",
-    "SUNKEN_COURTYARD": "Sunken Courtyard Floor",
-    "INFESTED_DUNGEON": "Infested Dungeon Floor",
-    "NOXIOUS_SEWERS": "Noxious Sewers Floor",
-    "FORGOTTEN_LIBRARY": "Forgotten Library Floor",
-    "SCORCHED_ARCHIVES": "Scorched Archives Connector",
-    "WHISPERING_ROOMS": "Whispering Rooms Floor",
-    "GLOAMING_MINES": "Gloaming Mines Floor",
-    "LUMINOUS_DEPTHS": "Luminous Depths Floor",
-    "THE_CRADLE": "The Cradle Floor",
-}
 
-# One-shot items (APData.cs). Relics are "Relic: <relic_id>", id = folder name in gamedata/items.
-ONE_SHOTS = ["Coins x10", "Key", "Heal"]
-RELIC_PREFIX = "Relic: "
+def load_items() -> list[dict]:
+    """The apworld's item table (tools/build_ap_tables.py), the same file the plugin embeds."""
+    import json
+    return json.loads((APWORLD_DATA / "items.json").read_text(encoding="utf-8"))
+
+
+# Floor and connector unlock items by DUNGEON_FLOOR name. The start floor, the Overgrown Gatehouse, has none.
+FLOOR_UNLOCKS = {e["key"]: e["name"] for e in load_items() if e["category"] == "floor"}
 
 
 def game_running() -> bool:

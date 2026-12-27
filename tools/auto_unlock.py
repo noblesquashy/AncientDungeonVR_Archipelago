@@ -1,4 +1,5 @@
-"""Offline test helper: plays the AP server's part for floor unlocks during a test session.
+"""Offline test helper: plays the AP server's part for floor unlocks during a test session
+(offline test mode: no Server set in MelonPreferences.cfg).
 
     py tools/auto_unlock.py                    # hold back nothing
     py tools/auto_unlock.py WHISPERING_ROOMS   # never unlock these floors (DUNGEON_FLOOR names)
@@ -18,7 +19,7 @@ from pathlib import Path
 from advr_common import FLOOR_UNLOCKS, MELON_LOG
 
 SEND = [sys.executable, str(Path(__file__).with_name("ap_send.py"))]
-LOADED = "(offline test build) loaded"   # the plugin's first log line, APClientMod.OnInitializeMelon
+LOADED = "[AP] ADVR Archipelago "        # the plugin's first log line, APClientMod.OnInitializeMelon
 CLOSED = "Preferences Saved!"            # MelonLoader's last line when the game quits
 DELAY = 10
 REFUSALS = [re.compile(p) for p in (r"SEALED way down to (\w+)", r"gate refused player: (\w+)", r"SEALED side opening to (\w+)")]

@@ -35,7 +35,7 @@ namespace ADVRArchipelago
         {
             _pref = cat.CreateEntry("Scout", true, description: "Test build: record unlocks, discoveries and events to UserData\\ADVRArchipelago\\scout.");
             if (!On) return;
-            var dir = Path.Combine(APState.Dir, "scout");
+            var dir = Path.Combine(Session.Dir, "scout");
             Directory.CreateDirectory(dir);
             var path = Path.Combine(dir, $"scout_{DateTime.Now:yyyyMMdd_HHmmss}.log");
             _out = new StreamWriter(path, append: true) { AutoFlush = true };

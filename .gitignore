@@ -19,3 +19,6 @@ fandomdownload/
 # C# build output
 bin/
 obj/
+
+# built apworld (tools/build_apworld.py); released on GitHub, not committed
+dist/

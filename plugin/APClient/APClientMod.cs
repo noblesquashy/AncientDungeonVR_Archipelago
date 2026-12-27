@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
 using Il2Cpp;
-using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using Il2CppInterop.Runtime;
 using MelonLoader;
 using UnityEngine;
 
@@ -10,51 +13,94 @@ using UnityEngine;
 namespace ADVRArchipelago
 {
     /// <summary>
-    /// ADVR Archipelago client, offline test build. The "server" is the file inbox in
-    /// APState; everything else (checks, item grants, barriers) is the real in-game logic.
+    /// ADVR Archipelago client. Settings in &lt;game&gt;\UserData\MelonPreferences.cfg, section
+    /// [ADVRArchipelago]: Server ("host:port"; empty = offline test inbox), Slot, Password, Enabled.
     /// Log lines start with "[AP]" in MelonLoader\Latest.log.
+    ///
+    /// AP is only active on a save bound to the seed (SaveGuard); every other save plays as vanilla.
     /// </summary>
     public class APClientMod : MelonMod
     {
-        public const string Version = "0.3.6";
+        public const string Version = "0.4.1";
+        /// <summary>The apworld version this build was made with (archipelago.json world_version).</summary>
+        public const string WorldVersion = "0.1.0";
+
         internal static MelonLogger.Instance Log;
         static MelonPreferences_Entry<bool> _enabledPref;
+        static MelonPreferences_Entry<string> _serverPref, _slotPref, _passwordPref;
+
+        /// <summary>AP mode is on (MelonPreferences); hooks are installed.</summary>
         public static bool Enabled => _enabledPref?.Value ?? false;
+        /// <summary>AP acts on the game: mode on, and the loaded save belongs to this seed.</summary>
+        public static bool Active => Enabled && SaveGuard.Current == SaveGuard.Verdict.Bound && Session.Open;
 
-        float _nextSlowTick;
-        float _nextGrantTry;
+        public static string ServerPref => (_serverPref?.Value ?? "").Trim();
+        public static string SlotNamePref => (_slotPref?.Value ?? "").Trim();
+        public static bool OfflineMode => ServerPref.Length == 0;
+
+        /// <summary>What a fresh save gets bound to: "offline" in offline mode, else "seed|slot" once connected.</summary>
+        public static string WantedBinding => OfflineMode ? Session.OfflineBinding : APConnection.Binding;
+
+        float _nextSlowTick, _nextPoll;
         DUNGEON_FLOOR _lastFloor = DUNGEON_FLOOR.NONE;
+        bool _saveReady;
+        IntPtr _subscribedTo = IntPtr.Zero;
+        bool _scanPending;
 
-        /// <summary>Runs once at game start: settings, AP state, Harmony hooks.</summary>
+        // The server's full item list for our slot, kept even while no save is bound yet.
+        static readonly List<APConnection.NetworkItem> _serverItems = new();
+        static readonly HashSet<long> _serverChecked = new();
+
         public override void OnInitializeMelon()
         {
             Log = LoggerInstance;
             var cat = MelonPreferences.CreateCategory("ADVRArchipelago");
-            _enabledPref = cat.CreateEntry("Enabled", true, description: "Archipelago mode: barriers, checks and item grants. false = vanilla game.");
+            _enabledPref = cat.CreateEntry("Enabled", true, description: "Archipelago mode. false = vanilla game (also: py tools/game_mode.py vanilla).");
+            _serverPref = cat.CreateEntry("Server", "", description: "Archipelago server, e.g. archipelago.gg:38281. Empty = offline test mode (file inbox).");
+            _slotPref = cat.CreateEntry("Slot", "", description: "Your slot name (the name in your YAML).");
+            _passwordPref = cat.CreateEntry("Password", "", description: "Room password, if the room has one.");
             Messages.Init(cat);
-            Log.Msg($"[AP] ADVR Archipelago {Version} (offline test build) loaded, enabled={Enabled}");
-            APState.Load();
+            Log.Msg($"[AP] ADVR Archipelago {Version} loaded, enabled={Enabled}, {(OfflineMode ? "offline test mode" : $"server {ServerPref}, slot \"{SlotNamePref}\"")}");
+            Log.Msg($"[AP] {GameData.Locations.Count} locations, {GameData.Items.Count} item kinds");
+
+            SaveGuard.Init(HarmonyInstance); // backups before deletes, whatever the mode
+            if (!Enabled) return;
             Probe.Init(cat, HarmonyInstance);
             Scout.Init(cat, HarmonyInstance);
-            Ghosts.Init(cat, HarmonyInstance);
-            Log.Msg($"[AP] {APData.Locations.Count} locations defined");
+            ItemLocks.Init(HarmonyInstance);
+            Checks.Init(HarmonyInstance);
+            Grants.Init(HarmonyInstance);
+            Insight.Init(HarmonyInstance);
+            Scouts.Init();
+            SoulDelves.Init(HarmonyInstance);
+
+            APConnection.OnConnected += OnConnected;
+            APConnection.OnItems += OnServerItems;
+            APConnection.OnCheckedByServer += OnServerChecked;
+            APConnection.OnPrint += text => { Log.Msg("[AP] server: " + text); };
+            APConnection.OnShow += text => Messages.Show(text);
+            APConnection.OnDeathLink += Grants.OnDeathLink;
+            if (!OfflineMode)
+            {
+                if (SlotNamePref.Length == 0) Log.Warning("[AP] no Slot set in MelonPreferences.cfg; the server will refuse the connection");
+                APConnection.Start(ServerPref, SlotNamePref, _passwordPref.Value);
+            }
         }
 
-        /// <summary>Every frame: messages; twice a second: inbox, floor changes, barriers, item grants.</summary>
         public override void OnUpdate()
         {
             if (!Enabled) return;
+            Insight.FrameReset();
             Messages.Tick();
+            APConnection.Pump();
             if (Time.unscaledTime < _nextSlowTick) return;
             _nextSlowTick = Time.unscaledTime + 0.5f;
 
             try
             {
-                foreach (var name in APState.PollInbox())
-                {
-                    Log.Msg($"[AP] RECEIVED \"{name}\"");
-                    if (!APData.IsOneShot(name)) Messages.Show($"Received: {name}");
-                }
+                Subscribe();
+                if (Active && Session.Offline)
+                    foreach (var id in Session.PollInbox()) AnnounceItem(id, -1);
 
                 var floor = Checks.PlayerFloor();
                 if (floor != _lastFloor)
@@ -63,10 +109,23 @@ namespace ADVRArchipelago
                     OnFloorChanged(floor);
                 }
 
+                if (_scanPending && Active)
+                {
+                    _scanPending = false;
+                    Checks.Scan();
+                }
+                if (Time.unscaledTime >= _nextPoll)
+                {
+                    _nextPoll = Time.unscaledTime + 3f;
+                    Checks.Poll();
+                }
+
+                SoulDelves.Tick();
                 Gates.Tick();
                 Scout.Tick();
-                Ghosts.Tick();
-                TryApplyOneShots(floor);
+                ItemLocks.Tick();
+                Grants.Tick(floor);
+                Insight.Tick(floor);
             }
             catch (Exception e)
             {
@@ -74,83 +133,166 @@ namespace ADVRArchipelago
             }
         }
 
-        /// <summary>After the game's own Update, so our message placement wins.</summary>
         public override void OnLateUpdate()
         {
             if (!Enabled) return;
             Messages.LateTick();
-            if (Ghosts.On) Logos.LateTick();
+            Logos.LateTick();
         }
 
-        /// <summary>Writes the scout log's final counts.</summary>
-        public override void OnApplicationQuit() => Scout.WriteCounts("game closing");
+        public override void OnApplicationQuit()
+        {
+            Scout.WriteCounts("game closing");
+            Session.Save();
+            APConnection.Stop();
+        }
 
-        /// <summary>Connector Reach check, plus a message naming the new floor.</summary>
+        // ---------- game events ----------
+
+        /// <summary>Listens to the game's own events once its GameHandler exists (again after a reload).</summary>
+        void Subscribe()
+        {
+            var gh = GameHandler.INSTANCE;
+            if (gh == null || gh.Pointer == _subscribedTo) return;
+            _subscribedTo = gh.Pointer;
+            void Sub(EventManager em, Action a, string name)
+            {
+                try { em.AddListener(DelegateSupport.ConvertDelegate<Il2CppSystem.Action>(a), int.MaxValue); }
+                catch (Exception e) { Log.Warning($"[AP] can't listen to {name}: {e.Message}"); }
+            }
+            void Sub1<T>(EventManager<T> em, Action<T> a, string name)
+            {
+                try { em.AddListener(DelegateSupport.ConvertDelegate<Il2CppSystem.Action<T>>(a), int.MaxValue); }
+                catch (Exception e) { Log.Warning($"[AP] can't listen to {name}: {e.Message}"); }
+            }
+            Sub(gh.SpawnInHomeBaseEvent, () => Safe(() => OnSaveReady("home base")), "SpawnInHomeBase");
+            Sub(gh.SaveLoadedEvent, () => Safe(() => OnSaveReady("save loaded")), "SaveLoaded");
+            Sub1<bool>(gh.RunStartEvent, b => Safe(() => Grants.OnRunStart(b)), "RunStart");
+            Sub1<PlayerLiving>(gh.PlayerDeathEvent, p => Safe(() => Grants.OnPlayerDeath(p)), "PlayerDeath");
+            Sub1<ItemUpgrade>(gh.PickupTakenEvent, u => Safe(() =>
+            {
+                if (Active && u?.rolledItem != null && !ItemLocks.IsGhost(u)) Checks.Send("relic", u.rolledItem.id);
+            }), "PickupTaken");
+            Log.Msg("[AP] listening to game events");
+        }
+
+        static void Safe(Action a)
+        {
+            try { a(); } catch (Exception e) { Log.Error("[AP] event handler: " + e); }
+        }
+
+        /// <summary>A save is loaded (the player spawned in the home base): decide if AP may act on it.</summary>
+        void OnSaveReady(string why)
+        {
+            _saveReady = true;
+            var wasActive = Active;
+            var binding = Session.Binding;
+            SaveGuard.Evaluate(why);
+            if (Active && (!wasActive || binding != Session.Binding)) OnSessionOpened();
+            if (why == "home base") ShowStatus();
+        }
+
+        /// <summary>A save just became active: catch up with the server and the save itself.</summary>
+        void OnSessionOpened()
+        {
+            if (!Session.Offline && APConnection.Binding == Session.Binding)
+            {
+                ApplyServerItems();
+                Session.MergeServerChecked(_serverChecked);
+                APConnection.SendChecks(Session.CheckedIds.ToList());
+                if (Session.GoalSent) APConnection.SendGoal();
+            }
+            _scanPending = true;
+        }
+
         void OnFloorChanged(DUNGEON_FLOOR floor)
         {
             Log.Msg($"[AP] current floor -> {floor}");
+            if (!Active) return;
             Checks.OnPlayerFloorChanged(floor);
-            if (floor == DUNGEON_FLOOR.HOME_BASE)
-                Messages.Show($"Archipelago test mode. {APState.UnlockCount} of {Floors.All.Count - 1} floors unlocked, checks {APState.CheckedCount}/{APData.Locations.Count}");
-            else if (Floors.Get(floor) is FloorInfo info)
+            if (Floors.Get(floor) is FloorInfo info)
                 Messages.Show(info.Kind == FloorKind.Connector ? $"{info.Label} (connector)" : info.Label);
         }
 
-        /// <summary>Relics, coins, keys and heals only work inside a run, so they wait until then.
-        /// One every 1.5 s so the popups stay readable.</summary>
-        void TryApplyOneShots(DUNGEON_FLOOR floor)
+        void ShowStatus()
         {
-            if (Time.unscaledTime < _nextGrantTry) return;
-            var game = GameHandler.INSTANCE;
-            var player = game?.playerLiving;
-            var gen = game?.currentWorldGenerator;
-            if (player == null || Floors.Get(floor) == null || gen == null || !gen.hasFinishedGeneration) return;
-
-            var name = APState.NextOneShot();
-            if (name == null) return;
-            _nextGrantTry = Time.unscaledTime + 1.5f;
-
-            try
+            if (!Active)
             {
-                if (name.StartsWith(APData.RelicPrefix))
-                {
-                    var id = name.Substring(APData.RelicPrefix.Length).Trim();
-                    var pickup = game.itemInterpreter.GetPickupById(id);
-                    if (pickup == null)
-                    {
-                        Log.Warning($"[AP] unknown relic id '{id}', skipping");
-                        Messages.Show($"Unknown relic {id} (skipped)");
-                    }
-                    else
-                    {
-                        // Same path the console's applyupgrade takes: run the relic's Lua onPickup.
-                        pickup.Execute("onPickup", new Il2CppReferenceArray<Il2CppSystem.Object>(0));
-                        Messages.Show($"Received relic: {pickup.GetLocalizedName()}");
-                    }
-                }
-                else if (name == APData.Coins)
-                {
-                    player.CurrentCash += 10;
-                    Messages.Show("Received: 10 coins");
-                }
-                else if (name == APData.Key)
-                {
-                    player.CurrentKeys += 1;
-                    Messages.Show("Received: a key");
-                }
-                else if (name == APData.Heal)
-                {
-                    player.Health = (short)Math.Min(player.Health + 2, player.MaxHealth);
-                    Messages.Show("Received: healing");
-                }
-                Log.Msg($"[AP] applied one-shot \"{name}\"");
+                var why = SaveGuard.Explain();
+                if (why != null) Messages.Show(why);
+                return;
             }
-            catch (Exception e)
+            var net = Session.Offline ? "offline test mode"
+                : APConnection.State == APConnection.Status.Connected ? "connected"
+                : APConnection.State == APConnection.Status.Refused ? "connection refused (check settings)" : "connecting...";
+            Messages.Show($"Archipelago: {net}. Floors {Session.UnlockCount}/{Floors.All.Count - 1}, checks {Session.CheckedCount}/{GameData.Locations.Count}");
+        }
+
+        // ---------- connection events ----------
+
+        void OnConnected()
+        {
+            _serverItems.Clear(); // the server re-sends the full list right after Connected
+            var sd = APConnection.SlotData;
+            if (sd.ValueKind == JsonValueKind.Object && sd.TryGetProperty("world_version", out var wv) && wv.GetString() != WorldVersion)
             {
-                Log.Error($"[AP] applying \"{name}\" failed: {e}");
-                Messages.Show($"Failed to apply {name}");
+                Log.Warning($"[AP] the seed was made with apworld {wv.GetString()}, this plugin expects {WorldVersion}");
+                Messages.Show($"Warning: seed made with apworld {wv.GetString()}, plugin expects {WorldVersion}.");
             }
-            APState.MarkOneShotApplied(); // also after a failure (logged above), so one bad item can't block the queue
+            APConnection.SetTags(Grants.DeathLinkOn ? new List<string> { "DeathLink" } : new List<string>());
+            if (_saveReady)
+            {
+                var wasActive = Active;
+                SaveGuard.Evaluate("connected");
+                if (Active) OnSessionOpened();
+                else if (wasActive) Log.Msg("[AP] connected to another seed than this save's; AP is off for it");
+            }
+            Messages.Show("Connected to Archipelago.");
+        }
+
+        void OnServerItems(int index, List<APConnection.NetworkItem> items)
+        {
+            if (index == 0) _serverItems.Clear();
+            if (index > _serverItems.Count)
+            {
+                APConnection.Send(new() { ["cmd"] = "Sync" });
+                return;
+            }
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (index + i < _serverItems.Count) _serverItems[index + i] = items[i];
+                else _serverItems.Add(items[i]);
+            }
+            if (Active && !Session.Offline && APConnection.Binding == Session.Binding) ApplyServerItems();
+        }
+
+        /// <summary>Gives the session every server item it hasn't seen yet.</summary>
+        static void ApplyServerItems()
+        {
+            var ids = _serverItems.Select(i => i.Item).ToList();
+            var fresh = Session.OnReceivedItems(0, ids);
+            if (fresh == null) return;
+            int start = ids.Count - fresh.Count;
+            for (int i = 0; i < fresh.Count; i++) AnnounceItem(fresh[i], _serverItems[start + i].Player);
+        }
+
+        static void AnnounceItem(long id, int fromSlot)
+        {
+            var item = GameData.ItemById(id);
+            var name = item?.Name ?? $"item {id}";
+            Log.Msg($"[AP] RECEIVED \"{name}\"{(fromSlot >= 0 ? $" from slot {fromSlot}" : "")}");
+            Session.Journal($"ITEM {id} {name}");
+            if (GameData.IsOneShot(item)) return; // shown when applied inside a run
+            bool fromOther = fromSlot > 0 && fromSlot != APConnection.Slot;
+            int insight = Insight.ValueOf(item);
+            var text = insight > 0 ? $"Received {name} (+{insight} insight)" : $"Received {name}";
+            Messages.Show(fromOther ? $"{text} from {APConnection.PlayerName(fromSlot)}" : text);
+        }
+
+        void OnServerChecked(List<long> ids)
+        {
+            foreach (var id in ids) _serverChecked.Add(id);
+            if (Active && !Session.Offline && APConnection.Binding == Session.Binding) Session.MergeServerChecked(ids);
         }
     }
 }

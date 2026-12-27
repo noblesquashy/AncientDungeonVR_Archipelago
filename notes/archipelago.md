@@ -4,7 +4,7 @@ Sources: `docs/adding games.md`, `docs/world api.md`, `docs/apworld_dev_faq.md`,
 
 ## The two parts, recap
 - **World** — Python package under `/worlds/<game>/` in an AP checkout. Defines items, regions, locations, access-rule logic for generation. Loaded automatically via `AutoWorld`.
-- **Client** — bridge between the running game and the AP server, any language, talks to the server over **WebSocket**. For us: an ADVR Lua mod (can't do sockets itself, see `advr-modding.md`) + an external process that does the actual AP websocket work, connected via the file-polling bridge.
+- **Client** — bridge between the running game and the AP server, any language, talks to the server over **WebSocket**. For us: the MelonLoader plugin itself (`plugin/APClient/APConnection.cs`), see "First build" below.
 
 ## Recommended build order (from the APWorld Dev FAQ — don't do World-first)
 1. **Game client proof-of-concept first.** Figure out how to grant one item and detect one location check in ADVR (not the whole game, just one of each). Separately, prove you can open a websocket to a real AP server — the suggested trick is generating a multiworld with an *already-supported* game and having your prototype client "pretend" to be that game, so you can test protocol handling before your own World exists.
@@ -61,10 +61,88 @@ This maps cleanly onto both readings from `open-questions.md`:
 
 DeathLink (optional, standard AP feature): a `Bounce` packet variant broadcast to all clients tagged `DeathLink` when one player dies, so their deaths can trigger deaths elsewhere. Thematically fits ADVR's existing `onPlayerDeath`/`onPartyDeath` callbacks well — worth considering as a fun opt-in later, not required for MVP.
 
-## Still to read when we start writing the client
-- `docs/running from source.md` (local server setup for testing)
-- `worlds/apquest/` itself, once we're ready to copy it
-- `CommonClient.py` (reference Python client implementation) if we build the bridge in Python
+## First build (apworld 0.1.0, plugin 0.4.0, 2026-12-26)
+Built after the user's go-ahead; tested by generation and against a local server, **not yet in game**.
+
+**Tables, one source.** `tools/build_ap_tables.py` reads `data/beast_win_reviewed.csv` (In first
+pass = Yes), `relic_list.csv` and `quest_list.csv` and writes `apworld/ancient_dungeon_vr/data/`
+`locations.json`, `items.json`, `quests.json`. The plugin embeds the same two JSON files, so ids
+always match. Ids are stable: a rerun keeps every existing (category, key) id; new rows go at the end
+of their block. Location base 7 770 000 (floors idx*100, boss +1; relic 2000, quest 3000, bestiary
+4000, poi 5000, talk 6000, crystal 7000, weapon_part 8000, augment_slot 8500, augment 9000, insight board
+9500). Item base 7 780 000 (filler 100+, traps 110+, floors 200+, Heart Container 300, Augment Crystal
+301, parts 310+, food 400+, insight upgrades 500+, bestiary entries 1000+, POI entries 1500+, relics
+10 000+). Result: 447 locations (relic 148, bestiary 101, quest 63 = 39 easy + 24 difficult, insight
+board 24, poi 17, crystal 25, augment_slot 16, weapon_part 13, talk 12, floor 11, augment 9, boss 8),
+324 item kinds.
+
+**apworld** (`apworld/ancient_dungeon_vr`, AP 0.6.7 layout like `worlds/apquest`): `archipelago.json`,
+options (Easy Quests on, Difficult Quests off, Heart Containers 0-5 = 5, Allow Progression in Rare
+Checks off, Trap Chance 0, DeathLink; presets Short / Everything / Hard), regions = the route map
+above (each floor also needs hearts: FL/WR/SA 1, GM/LD 2, Cradle 3, capped by the option), goal event
+"Defeat The Beast" in The Cradle. Locations are EXCLUDED (filler only) when uncertain (6 bestiary
+entries, Seer-ious Work), a grind (They Belong in a Museum, Reliquary Carry) or rare (luck-based: relic
+finds, crystals, aberrant/special enemies, POIs that don't always spawn) unless the rare option is on.
+Rules worth knowing: quest chains follow `achievement.predecessors`; food and the 26 tier-3 relics
+become progression only when quests need them; weapon-part pickups need floors only (parts spawn by
+the save's pickup counts), using a weapon needs all its part items; augment slots/augments need the
+weapon + 22 Augment Crystals. "10 Insight" is defined but kept out of the pool (no setter found).
+Tests: `apworld/ancient_dungeon_vr/test` (48 tests) plus AP's general tests, all green; 200+ solo
+seeds and 5-player mixes generate.
+
+**Release files:** `py tools/build_apworld.py --ap <AP source>` runs the tests, writes the YAML
+template and presets to `yaml/` with AP's own generator, and packages `dist/ancient_dungeon_vr.apworld`
+(Launcher "Build APWorlds"). Docs inside the apworld: `docs/en_Ancient Dungeon VR.md`, `docs/setup_en.md`.
+
+**Client (plugin 0.4.0).** Own websocket client (`APConnection.cs`: `ClientWebSocket` +
+`System.Text.Json`, wss then ws, permessage-deflate, reconnects with backoff; Archipelago.MultiClient.Net
+was rejected because its Newtonsoft dependency clashes with the game's). Connect with items_handling 7,
+data package cached by checksum, `Sync` on an index gap, LocationChecks resent in full on every
+connect, StatusUpdate 30 for the goal, DeathLink by Bounce. Settings in `UserData\MelonPreferences.cfg`
+[ADVRArchipelago]: Enabled, Server (empty = offline test mode with `tools/ap_send.py`), Slot, Password.
+Files: `GameData` (tables), `Session` (per-seed state), `SaveGuard`, `Checks` (hooks + scans),
+`Grants` (item effects), `ItemLocks` + `Logos` (locked relics and food), `Gates` + `Floors`
+(barriers), `SoulDelves`, `Messages`, `Scout`/`Probe` (test logging).
+
+**Save safety (user: "Nothing ever gets deleted progress wise").** AP acts only on a save bound to the
+seed: the game's own save value `ap_binding` = "seed|slot" (or "offline"). A fresh save (no `good_luck`
+quest, no crossbow part) is bound once the seed is known; any other save stays fully vanilla (no
+barriers, locks, checks or writes). Per-seed state lives outside the save in
+`UserData\ADVRArchipelago\seeds\<seed_slot>\state.json` (atomic write + `.prev`, plus `journal.txt`).
+Backups of the whole `Slot_N` folder + `save_metadata.json` go to `UserData\ADVRArchipelago\save_backups`
+on binding, on the first load of a bound save each launch, and before any `ResetSaveSlot` (the menu's
+delete). Nothing is ever pruned. The only save writes: `ap_binding` and the crystal balance
+(`augment_crystals`).
+
+**Insight (user, 2026-12-26):** doing things in game never pays insight; only received items do:
+"Bestiary Entry: X" (101, the creature's own amount from the game's enemy registry, read in game and dumped
+to `scout\bestiary_insight.json` → copy to `data\` for the tables), "POI Entry: X" (17, `poi.insightOnFind`
+3-8), "10 Insight" / "25 Insight". The plugin keeps `player_insight` = received insight - prices of board
+purchases at the home base (`Insight.cs`), which undoes the game-over payout and quest insight rewards.
+**Insight board both ways:** the Acolyte's 24 upgrades (`data/insight_upgrades.csv`, 673 insight in all) are
+checks "Insight Board: X" (normal price, next in a chain opens after buying the one before, as vanilla)
+and items "Insight Upgrade: X" (the effect). `IsBought` follows the item except inside the board's UI.
+Board checks within 2 purchases (Hidden Passages; Devilish Deals, Exotic Delicacies, Jackpot Junction,
+Orbs Galore: 58 insight) hold anything (user, 2026-12-26): their rule is 58 counted insight. Counted =
+the first top-up "10 Insight"/"25 Insight" items, made progression_skip_balancing; `world.collect` adds
+their value to the state count `_insight`. The plugin refuses a deeper purchase that would leave less
+insight than the unbought early ones cost, so they stay affordable in any buying order. Deeper board
+checks are EXCLUDED and never hold our insight items (finite currency). The pool tops up "10 Insight"
+(or "25 Insight" when space is short) until the insight outside the board is ≥ 1.15 × 673 (bestiary
+entries counted as 1 until their amounts are known).
+Upgrades that gate checks (all progression): A Point of Interest (every POI, POI creatures, Grand
+Cartographer, Second Sight), Hidden Passages (secret-room quests; with Devilish Deals the SPECIAL-pool
+relics: statues/secret rooms), Orbs Galore (orb quests, Alchemist's Mark), Exotic Delicacies (steak,
+dragonfruit), Gourmet Selections (yam, beet, plum, pear, orange, cheese, chicken), Jackpot Junction,
+Shiney Slimey (Golden Slime), Willful Hearts (5 Heart relics), Precious Pottery (golden pots). Hidden
+board milestones `prog_X_unlocked` (open later quests) follow the same items.
+
+**What items do:** floors/connectors open barriers; relics and food stop being ghosts; weapon =
+`IsUnlocked` postfix once all part items arrived (no save writes); Heart Containers set each new run
+to 1 + N hearts (+1 at once if one arrives mid-run); crystals: balance at home base = received + 2
+(anvil gift) - bought slot prices; one-shots (coins, heal, traps) inside a run, one every 1.5 s. AP
+relics are forced into the relic pool (`HasUnlockedItem` postfix). Arena and Soul Delves are outside
+AP: no checks, locks, grants or DeathLink there.
 
 ## ADVR route map and region logic (decided 2026-12-25)
 From `gamedata/world/world_graph.json` (ea0.1.11.2) plus the user's explanation. Connectors (C) have no boss. "drop" = a way down after the boss, or at a connector's end. "side" = a side opening after the boss. "gate" = a connector gate inside the floor.
@@ -115,12 +193,30 @@ https://github.com/ArchipelagoMW/Archipelago:
 - **Goal: Beat The Beast once.** Anything that needs a Beast win first (relics, quests, POIs, enemies,
   NPC talks, upgrades ...) is **not** a check and not in the pool for now. The availability sheet tab
   (**Beast Win** tab of the shared sheet, built from `data/beast_availability.csv` by
-  `tools/beast_availability.py`; Prior to / After Beast win) decides what counts; only "Prior to Beast win" is in.
+  `tools/beast_availability.py`; Prior to / After Beast win) decides what counts; only "Prior to Beast win" is in. **Reviewed by the group 2026-12-26**: column
+  "In first pass" = Yes marks the 431 first-pass rows; snapshot in `data/beast_win_reviewed.csv`.
 - **Sections in the first apworld:** floors/connectors, bosses, relics (required) plus **quests, POIs,
   arrowed NPC talks (and anvil repair), weapons and crystals (parts, augment crystals, augment slots,
   beast-blood augments), bestiary, food**. Not in the first pass: lore pages, Soul Delve, horde mode.
 - **Hearts:** the player **starts with 1 heart container in total**; up to **5 permanent heart
   containers** can be sent as items (replaces the earlier "heart container, current run only" filler).
+- **Build decisions (user, 2026-12-26, final before the first full build):**
+  - Checks = the Beast Win tab rows with In first pass = Yes, minus: **food** (food types are unlock
+    items only: see-through until received; picking up/eating is not a check), **gold keys** (skipped
+    entirely, neither items nor checks), **arena/Horde** (all out again, incl. Mock the Cradle, Arena
+    Veteran, the Acolyte arena talk; Jousting Lance back to "left out"). **Coin-bought augments stay
+    checks** (beast-blood ones are out); augment slots and crystals stay.
+  - Hooks already seen in scout logs: QUEST_DONE (fires in-run when a quest completes), BESTIARY_NEW
+    (first kill, in-run), AUGMENT_CRYSTAL, POI_FOUND_FIRST, NPC_STORY_ENDED, relic pickup, floor/boss,
+    Beast death. Weapon part pickups are in the save (specialEventsFound + story_*_pickup_count): hook
+    the method that records them. Augment slot purchase: hook to find, confirm live.
+  - **Scorched Archives: option A** - a "Scorched Archives Connector" item opens the gate (gold keys
+    and the Hunter's key talk bypassed); reaching it is the check, like every other floor.
+  - YAML: Easy quests and Difficult quests are two on/off options; filler (coins, +10 insight, heal)
+    in; traps (take damage, slow down) in but off by default.
+  - Arena mode must never fire checks (`Checks.Send` guard; the arena walks currentFloor).
+  - Tests 3-6 (item grants, locked relics in the pool, real server connection, 0.3.7 leftovers) are
+    done live in one session on a fresh save after the build.
 - **Saves: every AP seed starts on a fresh, empty save slot** (replaces the 2026-12-25 decision that AP
   runs may use the normal save): first-time checks (bestiary, POIs, quests ...) only fire once per save.
 
@@ -132,14 +228,14 @@ Required sections: **floors/connectors, bosses, primary relics**. Every other se
 | Floors & connectors | Reach each floor/connector | "X Floor" / "X Connector" unlocks (one each, no Progressive Depth) | required |
 | Bosses | Beat each floor boss | — | required |
 | Primary relics | **First appearance of each unique relic, anywhere** (not floor-based). It shows as a 3D Archipelago logo instead of the relic; hovering shows what it sends ("Power Star for SM64"). Grabbing it sends the check. | One unlock item per relic. Until unlocked, the relic appears **transparent and can't be picked up**; once unlocked it's normal. | required |
-| **Food** (idea, user 2026-12-26; not settled) | To settle: first pickup or first eat of each food type? | One unlock item per food type, like relics. Until unlocked, that food spawns but is **see-through and can't be grabbed** (the same ghost look as locked relics). The game has 12 types (`ItemFood.FOOD_TYPE`): apple, potato, steak, dragonfruit, yam, beet, plum, pear, orange, chicken, acai, cheese. The user said "fruit": ask whether steak, chicken and cheese count too. | option? |
+| **Food** (settled 2026-12-26) | none: "Food pickup is not a check, just the ability to pick up food is a check" (user) | One unlock item per food type (`ItemFood.FOOD_TYPE`, all 12). Until unlocked, that food spawns but is **see-through and can't be grabbed or eaten**. | always in |
 | Bestiary | First kill of each enemy (104) | — | option |
 | Lore pages | Each page (50) | — | option |
 | Quests | Completing a quest, in tiers: **Easy** and **Difficult** (2+ tiers, each an option). Sorted in the shared sheet's **Quests** tab (from `data/quest_list.csv`) in two columns: **Mode** (Dungeon Mode / Horde / Soul Delve / Not a Check) and **Difficulty** (Easy / Difficult / **Happens after beating game at least once**: impossible before the Beat The Beast goal ends the AP run, so excluded for now). **Group's final sort (read back 2026-12-25, saved in `data/quest_list.csv`): Dungeon Mode 39 Easy + 27 Difficult + 23 after-beating-the-game (excluded for now); Soul Delve 3 (disabled section); Horde 2; Not a Check 10.** Seer-ious Work counts as Dungeon Mode. So the Quests options are Easy Quests (39) and Difficult Quests (27) | Quest relic rewards are covered by relic unlocks | option |
 | POIs | Discovering each POI (17) | — | option |
 | Weapons | Each weapon part, each finished weapon, augment crystals (weapon slots), beast-blood weapon enhancements | the same things as items | option |
-| Horde mode | For now only the arena's final boss as one check | (Horde mode unlock TBD) | option |
-| **Soul Delve** (= the Seer's "Memories", 8 delves; "sealed souls") | everything delve-related goes here | — | **disabled** |
+| Horde mode | **First pass (user, 2026-12-26):** the Acolyte's arena talk (unlocking arena mode), Mock the Cradle (beating arena mode) + its relic Jousting Lance, the Arena Veteran crystal. Not Ride the Waves (score 750, too hard) or the arena curse relics. Checks must not fire from floor/boss/relic logic in arena mode (the arena moves currentFloor). | arena unlock comes from The Bestiary quest (45 unique kills) | option |
+| **Soul Delve** (= the Seer's "Memories", 8 delves; "sealed souls") | everything delve-related goes here | — | **disabled, and blocked in game** (user, 2026-12-26: players get no access at all; `SoulDelves.cs`, plugin 0.3.7) |
 
 - **Goal:** release with **Beat The Beast**. Later options: finish New Game+, finish New Game++. Beat Horde mode much later (maybe after release).
 - **Insight** comes from the normal sources (bestiary finds, relics ...); players spend it on whatever insight upgrades they like. "+10 Insight" is a filler item.
@@ -162,5 +258,5 @@ Required sections: **floors/connectors, bosses, primary relics**. Every other se
   - **Important (13)**, small stackable boosts that are very nice to have: Bloody Fingerprint, Fickle Teetotum, Fragranced Letter, Gold Tooth, Gruesome Trophy, Heartstring Harp, Lost Lodestone, Ominous Fingerprint, Penny Whistle, Three Leaf Clover, Toy Piano, Two-Headed Coin, Weak Link. AP classification `useful`. **Placement: roughly the front half of the seed** (user: "just a gist", keep it simple; e.g. mark them `useful` and keep them off late-game locations, no custom fill algorithm). Five of them appear only once per run (max 1); the group keeps them Important anyway.
   - **Filler (151):** fully random.
   - **Horde-Only (16):** the arena curses, not in the pool.
-- **Heart container filler:** lasts for the current run only (held until the next run if received at home). Permanent maybe later.
+- **Heart containers:** permanent, up to 5 (replaced the run-only filler idea, 2026-12-26).
 - Memories turned out to be the Soul Delves: the Seer's "Enter Memories", one per weapon combo ("Memory unavailable until corresponding weapon combo is unlocked"), reward insight + an augment crystal named after the delve (`ChallengeDiskRepresentation.crystalAward`).

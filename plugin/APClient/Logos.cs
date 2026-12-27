@@ -8,11 +8,11 @@ using UnityEngine;
 namespace ADVRArchipelago
 {
     /// <summary>
-    /// AP logo relics (test): the relic's 3D model is hidden and the official 2D Archipelago icon
+    /// AP logo relics: the relic's 3D model is hidden and the official 2D Archipelago icon
     /// (Resources/ap_icon.png, embedded; CC BY-NC 4.0, credit in the release readme) floats in its
     /// place, always facing the player. User decision 2026-12-26: use the 2D logo in place of a 3D
-    /// one for now, and never generated art. The relic stays grabbable; grabbing it shows its real
-    /// name (Checks.RelicPickupHook). Which relics: Ghosts decides per relic id (LogoRelicPercent).
+    /// one for now, and never generated art. Shown on relics not found yet and not owned (ItemLocks);
+    /// grabbing one sends its check.
     /// </summary>
     public static class Logos
     {
@@ -51,6 +51,7 @@ namespace ADVRArchipelago
         }
 
         public static bool Has(ItemUpgrade relic) => _logos.ContainsKey(relic.Pointer);
+        public static bool Any => _logos.Count > 0;
 
         /// <summary>Hides the relic's model and shows the logo. Cheap when already applied.</summary>
         public static void Apply(ItemUpgrade relic)
@@ -78,7 +79,7 @@ namespace ADVRArchipelago
                 if (shader != null) sr.sharedMaterial = new Material(shader);
             }
             _logos[relic.Pointer] = go.transform;
-            APClientMod.Log.Msg($"[AP] logo on {Ghosts.Describe(relic)} (shader {sr.sharedMaterial?.shader?.name ?? "none"})");
+            APClientMod.Log.Msg($"[AP] logo on {ItemLocks.Describe(relic)} (shader {sr.sharedMaterial?.shader?.name ?? "none"})");
         }
 
         /// <summary>Back to the relic's own model (the relic re-rolled into a non-logo relic).</summary>
@@ -88,7 +89,7 @@ namespace ADVRArchipelago
             _logos.Remove(relic.Pointer);
             var model = relic.Creator != null ? relic.Creator.transform : relic.transform;
             foreach (var r in model.GetComponentsInChildren<MeshRenderer>()) r.enabled = true;
-            APClientMod.Log.Msg($"[AP] logo removed from {Ghosts.Describe(relic)}");
+            APClientMod.Log.Msg($"[AP] logo removed from {ItemLocks.Describe(relic)}");
         }
 
         /// <summary>Forgets relics that no longer exist.</summary>

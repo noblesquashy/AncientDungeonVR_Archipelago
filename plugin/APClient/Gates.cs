@@ -29,7 +29,7 @@ namespace ADVRArchipelago
 
         /// <summary>True if AP mode is on and this run floor has no unlock yet.</summary>
         public static bool Locked(DUNGEON_FLOOR floor)
-            => APClientMod.Enabled && Floors.Get(floor) != null && !APState.HasUnlock(floor);
+            => APClientMod.Active && Floors.Get(floor) != null && !Session.HasUnlock(floor);
 
         /// <summary>Floors the current floor's holes can lead to.</summary>
         public static DUNGEON_FLOOR[] DropTargets() => Floors.Get(Checks.CurrentFloor())?.DropsTo ?? Array.Empty<DUNGEON_FLOOR>();
@@ -37,7 +37,7 @@ namespace ADVRArchipelago
         /// <summary>Fallback for a hole whose target the game didn't tell us: every drop target of the current floor is locked.</summary>
         public static bool DescentLocked()
         {
-            if (!APClientMod.Enabled) return false;
+            if (!APClientMod.Active) return false;
             var t = DropTargets();
             return t.Length > 0 && t.All(Locked);
         }
@@ -68,7 +68,7 @@ namespace ADVRArchipelago
         public static void ReportBreachIfLocked(FloorInfo entered)
         {
             if (!Locked(entered.Floor)) return;
-            APClientMod.Log.Warning($"[AP] BREACH: entered {entered.Floor} without {entered.UnlockItem}; unlocked=[{APState.UnlocksSummary}]");
+            APClientMod.Log.Warning($"[AP] BREACH: entered {entered.Floor} without {entered.UnlockItem}; unlocked=[{Session.UnlocksSummary}]");
             Messages.Show($"(test) Barrier was bypassed into {entered.Label}");
         }
 
@@ -126,7 +126,7 @@ namespace ADVRArchipelago
         /// <summary>Should this hole be shut right now?</summary>
         public static bool HelperLocked(CollapsedTransitionMultiplayerHelper helper)
         {
-            if (!APClientMod.Enabled) return false;
+            if (!APClientMod.Active) return false;
             var t = TargetOf(helper);
             if (Floors.Get(t) != null) return Locked(t);
             if (HelperFloor.TryGetValue(helper.Pointer, out var on) && on != Checks.CurrentFloor()) return false;
@@ -148,7 +148,7 @@ namespace ADVRArchipelago
         /// <summary>Twice a second: seal or open holes, gates and side openings as unlocks arrive.</summary>
         public static void Tick()
         {
-            if (!APClientMod.Enabled || GameHandler.INSTANCE == null) return;
+            if (!APClientMod.Active || GameHandler.INSTANCE == null) return;
             TickMainDescent();
             TickConnectorGates();
             TickSideOpenings();
@@ -239,7 +239,7 @@ namespace ADVRArchipelago
     {
         static void Prefix(WorldGraphUnlockState pUnlocks)
         {
-            if (!APClientMod.Enabled) return;
+            if (!APClientMod.Active) return;
             Gates.ForgetObjects();
             if (pUnlocks?.gatesOpen == null) return;
             try
@@ -295,7 +295,7 @@ namespace ADVRArchipelago
         /// with one hole open and one sealed, the sealed one is held shut by ToggleBlockersHook.</summary>
         static void Postfix(ref bool __result, WorldGeneratorEvolved pFloor, RoomCreator.RoomFile pAfterBossRoom, Il2CppTMPro.TextMeshPro pHintText)
         {
-            if (!__result || !APClientMod.Enabled || pFloor == null || pAfterBossRoom == null) return;
+            if (!__result || !APClientMod.Active || pFloor == null || pAfterBossRoom == null) return;
             try
             {
                 var inRoom = UnityEngine.Object.FindObjectsByType<CollapsedTransitionMultiplayerHelper>(FindObjectsSortMode.None)
@@ -315,8 +315,8 @@ namespace ADVRArchipelago
     {
         public static bool Prefix(DUNGEON_FLOOR connector, ref bool __result)
         {
-            if (!APClientMod.Enabled || Floors.Get(connector) == null) return true;
-            __result = APState.HasUnlock(connector);
+            if (!APClientMod.Active || Floors.Get(connector) == null) return true;
+            __result = Session.HasUnlock(connector);
             return false;
         }
     }
@@ -416,7 +416,7 @@ namespace ADVRArchipelago
 
         static void Prefix(SideOpeningTransitionBarrier __instance, ref bool pBlocked)
         {
-            if (pBlocked || !APClientMod.Enabled) return;
+            if (pBlocked || !APClientMod.Active) return;
             try
             {
                 var target = __instance._targetFloor;

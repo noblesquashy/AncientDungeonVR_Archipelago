@@ -286,3 +286,135 @@ The Cradle; the Quests tab had it as after-beating-the-game); The Rift is After.
 Difficulty is a tier, separate from needing a win: the_caretaker and the_road_less_traveled are
 Difficult AND need a win (onRunComplete), so they are out for now. Heart containers are items, not rows. If the tab and the CSV
 drift, the tab (group-edited) wins; regenerate the CSV only for new game data.
+
+## 2026-12-26 (night): Soul Delves blocked (plugin 0.3.7, untested)
+User: Soul Delves are complicated, so players get no access to them in the first pass. How delves
+work: 8 challenges in `gamedata/challenges/*_delve/*.lua` (ChallengeDiskRepresentation: insight
+reward, allowed weapon, crystalAward). They start only from the Seer's run screen `SeerUI` (its own
+UIPrepareBase; normal runs use another screen). During one, `GameHandler.GetCurrentGameMode()` is
+`GameMode.Challenge` (also `GameHandler.IN_CHALLENGE_RUN`). Completing one sets `Completed`, which the
+quests Lost Soul / Laid to Rest / Unsealed Souls count in the home base. `SoulDelves.cs` (on whenever AP
+mode is on): skips SeerUI.StartRun, SeerUI.SetSelectedChallenge, ChallengeUIEntry.OnClick,
+ChallengeInterpreter.RegisterSelectedChallenge (non-null), CompleteChallenge and TryAwardCrystal; shows
+the Seer screen's own locked panel (`lockedMultiplayerBackground`/`Text`) with "Soul Delves are disabled
+in Archipelago."; and if a delve run is active anyway (co-op host, old save) `Checks.Send` ignores all
+checks until it ends. Built and copied to Mods; not yet seen in game.
+
+## 2026-12-26 (late night): group review of the Beast Win tab done
+The user went through all 94 Unsure rows: all now Sure; 57 rows moved to After Beast win to keep them
+out of the first pass even where they don't truly need a win (all beast-blood augments and gems, the
+blacksmith augment-shop talk, Seer intro talk, the 8 delve crystals, delve quests Lost Soul / Laid to
+Rest, the 3 relics from Horde/delve quests, Restless Soul). Claude then rebuilt "In first pass": Yes /
+No (after Beast win) / No (left out for now: the group's moves, also noted in column H) / No (goal) /
+No (Horde) / No (Soul Delve) / No (Not a Check), as a dropdown; rows not in the first pass are greyed.
+Result: 431 rows Yes (relics 148, bestiary 102, quests 65, crystals 25, POIs 17, NPC talks 14, augment
+slots 12, food 12, floors 11, coin augments 9, bosses 8, weapon parts 6, gold keys 2). Snapshot of
+the reviewed tab: `data/beast_win_reviewed.csv` (source for the apworld's location list; the generated
+`data/beast_availability.csv` is only the pre-review first pass).
+Open: "Blacksmith: accessories" talk is still Yes although every gem is out; Seer-ious Work (unlocks
+the Seer, before a win) stays a quest check while the Seer intro talk is out.
+
+## 2026-12-26 (late night): some Horde (arena) checks in the first pass
+User: include the Arena Veteran crystal, beating arena mode, and unlocking arena mode; not the 750-score
+quest (too hard). Sheet (In first pass = "Yes (Horde)", a new dropdown value): Mock the Cradle ("Survive
+the Arena until the Beast's Cradle" = beating arena mode, `game.IsInArenaMode()` and currentFloor ==
+THE_CRADLE on room entry) and its relic Jousting Lance (back to Prior), the Acolyte's arena talk, and
+ArenaVeteran (`ArenaManager.TrySpawnArenaVeteranCrystal(bool pLeadsToNewGamePlus)` after enough waves).
+The arena itself comes from The Bestiary quest (45 unique kills), already a check. Still out: Ride the
+Waves (arena score 750), the 16 arena curse relics. 435 rows now in the first pass.
+Code: arena mode moves game.currentFloor along with the waves, so `Checks.Send` now ignores every check
+while `GameHandler.GetCurrentGameMode() == GameMode.Arena` (floor/boss/relic/goal must not fire there);
+arena checks will be let through by name once they have hooks. Built (0.3.7), not yet seen in game;
+Gates (floor barriers) in the arena still unchecked.
+
+## 2026-12-26 (night): first full build (apworld 0.1.0, plugin 0.4.0), not yet played
+Built after the user's go-ahead ("make these new things and checks ... Nothing ever gets deleted
+progress wise"). Design and file map: `archipelago.md` → "First build".
+- **Sheet judgment calls while building** (to confirm with the group): `grand_hunt` and
+  `achievement_the` left out (not real first-pass quests); "Blacksmith: accessories" talk left out
+  (every gem is out); augment slot 4 of each weapon added (the game has 4 per weapon: 16 slots);
+  the Hunter's Scorched Archives talk skipped (option A bypasses the gold-key route).
+- **Quest scripts read** (`gamedata/achievements/*.lua`) for the rules: Un-Parry-Leled needs the
+  Forgotten Library's possessed armor; Overstuffed = one food of each of 4 tiers in one delve; Hale and
+  Hearty = MaxHealth ≥ 10; Dentist's Delight / Fine Dining = golden food / golden dragonfruit; Itsy Bitsy
+  = scale < 0.75 (Contracting Orb); UR2OP = 3 tier-3 relics in one delve; Reliquary Carry = 30 pickups
+  in a run; They Belong in a Museum = 500 relics; Second Sight = Scribe's Annex + Scribe's Monocle;
+  Grand Cartographer = a POI on every floor; predecessor chains from `achievement.predecessors`.
+  Max-health relics: Charm of a First Love (+1), Dowry Chest (+2), Heavy Yoke (x2).
+- **Client library:** Archipelago.MultiClient.Net needs Newtonsoft.Json, which clashes with the game's
+  own copy under MelonLoader, so the plugin has its own small client (`ClientWebSocket` + System.Text.Json).
+  Tested against a local AP 0.6.7 server with a console harness (scratchpad `nettest`): connect, data
+  package, items (11, then 399 after the goal's auto-collect), LocationChecks, StatusUpdate goal,
+  reconnect with the full item list again. The server asked for compression: permessage-deflate on.
+- **Game facts found:** `PlayerLiving.Insight` has no setter (so "10 Insight" stays out of the pool);
+  progress (augment) ids in the save are plain (`achievedProgress: ["tethered_bolt", ...]`) and
+  "viscous_coating" exists in three shops; `NPC_STORY_ENDED` gives the npc ids `acolyte`/`blacksmith`
+  (the talk keys match); `GameMode` = Unknown / RegularDungeon / Arena / Challenge.
+- **Weapon parts:** the plugin no longer writes weapon state; `WeaponComboDiskRepresentation.IsUnlocked`
+  follows the part items, while the save's pickup counts stay vanilla so parts keep spawning. Logic
+  changed to match: part pickups need floors only, using a weapon needs its items.
+- **Checks:** apworld tests (48) and AP's general tests pass (only the sparse checkout's missing
+  WebHostLib file fails); item links needed `logic_items` computed lazily (group worlds skip
+  generate_early). 20-30 seeds each for default / Hard / Short / an edge YAML, and 5-player mixes.
+- Plugin 0.4.0 copied to `Mods\` (game left in vanilla mode).
+
+## 2026-12-26 (night): floor logic audit, grind quests, insight
+- User asked whether floor-specific checks follow the route there. They do: bestiary, POI, floor crystal,
+  boss and Hunter checks sit in their floor's region, which needs its unlock, a full route of unlocks and
+  the hearts for that depth. New tests cover it (Forgotten Library example; nothing past the Gatehouse is
+  reachable with no items). Relics stay in the Gatehouse: every relic pool (shop, pedestal, chest, boss,
+  SPECIAL = sacrifice statues and secret rooms) exists from the first floor; the 6 Heart relics need
+  Acolyte insight upgrades (Willful Hearts after Devilish Deals; Volatile Heart via Honeypot / Dilemmatic
+  Pedestals) or the Scribe's heart table, and stay rare (excluded by default).
+- **Decision (user):** the 10 long counter quests that work on any floor (Ceramic Panic, Master of
+  Unlocking, Wanderlust, Grand Spammed, Double or Nothing, Attics Anonymous, Errant Entrances, Surprise!
+  Teeth!, Shiney Slimey, Mind If We Pop In?) need 4 reachable places (Gatehouse and connectors count).
+- **Insight in vanilla:** paid on the game-over screen (death or win) for what was new that run: journal
+  pages, relics taken for the first time, bestiary entries, POIs (3-8 each, `poi.insightOnFind`), weapon
+  parts; plus quest rewards "insight:N" (A Modest Offering 10, Mosquito Bite 25, The Door 25). Saved as
+  `player_insight`. AP items never give insight; see open-questions for the relic timing and "10 Insight".
+
+## 2026-12-26 (night): insight from items only, insight board both ways
+User: killing a creature sends its check but pays no insight; insight comes when its entry is received.
+"Doing things in game for the player never gain the player insight in the vanilla way. All insight given
+should come from checks given, whether that is something like POI: xxx or Bestiary: xxx or extra checks we
+add in like +10 Insight injections. The Insights board will have checks on it. Not readable until they are
+normally able to be seen in game." Board purchases cost their normal price; the next opens after buying the
+one before. Design and code: `archipelago.md` → "First build" → Insight. Found on the way:
+- The Acolyte's 24 upgrades (`progress_shops/acolyte/*.lua`) gate a lot on a fresh save: POIs need A Point of
+  Interest (the sheet said so; the logic had missed it), orbs (Orbs Galore removes orbs from every drop table
+  and zeroes Alchemist's Mark otherwise), steak and dragonfruit (Exotic Delicacies; otherwise they spawn as
+  potatoes), the other foods (Gourmet Selections), golden slimes, golden pots, slot machines, statues, secret
+  rooms, the Heart relics. Hidden milestones `prog_X_unlocked` complete on buying X or in the home base when
+  `IsBought` (prog_jackpot_junction_unlocked.lua) and open quests like Jackpot! → You Have a Problem →
+  Double or Nothing.
+- Insight sits in the save as `player_insight`; `CachedSaveValue.Get` re-parses when the raw value changes.
+  Bestiary amounts are `EnemyRegistryEntry.insightOnFind` (runtime only; `GameHandler.enemyRegistry`).
+- Volatile Heart (no pool, an ethereal-heart variant) marked uncertain.
+- Tests 64 + AP general green; default/Hard/Short/edge/no-quest seeds and 5-player mixes generate. The
+  no-quest pool fits its insight with 20 × "25 Insight" + 8 × "10 Insight".
+- User then: board checks within the first 1-2 purchases may hold anything, deeper ones filler. Done with
+  a counted-insight rule (58) and a plugin purchase guard (archipelago.md → Insight). 65 tests green.
+
+## 2026-12-26 (late): first live test (apworld 0.1.0, plugin 0.4.0 → 0.4.1)
+Local server from the user's own AP 0.6.7 install (apworld in `custom_worlds`, seed
+80459008995873049984, slot "ADVR", defaults), empty save slot 2. Seed, server save and spoiler kept in
+`<game>\UserData\ADVRArchipelago\test_server_2026-12-26\` (slot 2 is bound to it). Items sent on demand
+with `tools/ap_send.py --server` (admin `/send`). 53 checks done. Worked:
+- Binding (backup, "belongs to this seed"), connect (wss refused → ws), scouting, 1 heart at start, 2
+  after a Heart Container (also +1 mid-run), talk checks, bestiary, quests, weapon parts, logo relic
+  grab, ghost relics, unlocked potatoes, relic re-roll keeps the logo, floor barrier blocked, crystals,
+  coins/heal/both traps mid-run, received insight items, board purchases → checks, early-board guard
+  (never needed to refuse), "Received X (+N insight)" messages.
+- Shop logo relics (0.4.1): paying works, unaffordable refused by the counter, then ghost.
+Found and changed:
+- **Insight isn't stored:** `PlayerLiving.Insight` = insight earned from discoveries - prices of
+  upgrades whose `IsBought` is true; `player_insight` in the save is never read (board showed 22 - 3 =
+  19 while the save said 49; slot menu -73 = 22 - 95). Plugin now answers the getter (no more save
+  writes), but the board still shows its own number: see `open-questions.md`.
+- Hover "???": `IsUnlocked` asked outside raw mode (fixed). Insight board check text and logo relic
+  names show the check's item (user request; Scouts.cs).
+- User decisions: shop AP relics cost their price; logo first even when owned; Hunter checks out for now
+  (false trigger); a "+20 home base coins" item later; enemy insight: 1 each, bosses 5, Beast 15 (now
+  in `data/bestiary_insight.json`, 144 in all).
+- The vanilla Acolyte opens the board after the first run (talk "Insight Shop").

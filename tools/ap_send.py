@@ -1,22 +1,27 @@
-"""Stand-in for the Archipelago server during offline tests of plugin/APClient.
+"""Sends items to the game during a test: offline (no Server set in MelonPreferences.cfg) or live.
 
-    py tools/ap_send.py "Infested Dungeon Floor"     # send an item (appends to the inbox)
-    py tools/ap_send.py "Relic: gold_chime" "Coins x10"
-    py tools/ap_send.py --list                       # every valid item name
-    py tools/ap_send.py --status                     # items sent + checks the game reported
-    py tools/ap_send.py --reset                      # wipe inbox, checks and plugin state
+    py tools/ap_send.py "Infested Dungeon Floor"      # send an item (appends to the offline inbox)
+    py tools/ap_send.py "Potato" "10 Coins" "Heart Container"
+    py tools/ap_send.py --list                        # every valid item name
+    py tools/ap_send.py --status                      # items sent + checks the game reported
+    py tools/ap_send.py --reset                       # start over: moves the offline state aside (kept)
+
+The plugin binds a fresh save to "offline" in this mode; items arrive while it runs. Names are the
+apworld's (apworld/ancient_dungeon_vr/data/items.json).
+
+Live test, through a server started with --server_password (needs: py -m pip install websockets):
+    py tools/ap_send.py --server localhost:38281 --slot ADVR --admin PASSWORD "Heart Container" "Potato"
+It connects as a text-only client of that slot, logs in as admin and runs the server's /send for each
+item, as if it came from the server.
 """
 import json
 import sys
+import time
 from pathlib import Path
 
-from advr_common import AP_DIR, FLOOR_UNLOCKS, ONE_SHOTS, RELIC_PREFIX
+from advr_common import OFFLINE_DIR, load_items
 
-INBOX, CHECKS, STATE = AP_DIR / "inbox.jsonl", AP_DIR / "checks.jsonl", AP_DIR / "state.json"
-
-
-def known(name: str) -> bool:
-    return name in FLOOR_UNLOCKS.values() or name in ONE_SHOTS or name.startswith(RELIC_PREFIX)
+INBOX, STATE, JOURNAL = OFFLINE_DIR / "inbox.jsonl", OFFLINE_DIR / "state.json", OFFLINE_DIR / "journal.txt"
 
 
 def lines(path: Path) -> list[dict]:
@@ -30,40 +35,103 @@ def status() -> None:
     print(f"items sent ({len(items)}):")
     for i, it in enumerate(items, 1):
         print(f"  {i:3}. {it['name']}")
-    checks = lines(CHECKS)
-    print(f"checks reported by the game ({len(checks)}):")
-    for c in checks:
-        print(f"  {c['time']}  {c['id']}  {c['name']}")
+    if JOURNAL.exists():
+        checks = [l for l in JOURNAL.read_text(encoding="utf-8").splitlines() if " CHECK " in l or l.endswith(" GOAL")]
+        print(f"checks reported by the game ({len(checks)}):")
+        for c in checks:
+            print("  " + c)
     if STATE.exists():
         s = json.loads(STATE.read_text(encoding="utf-8"))
-        print(f"relic counts per floor: {s.get('RelicCounts')}, one-shots applied: {s.get('OneShotApplied')}, goal: {s.get('GoalDone')}")
+        print(f"one-shots applied: {s.get('OneShotsApplied')}, goal: {s.get('GoalSent')}, hearts this run: {s.get('RunHearts')}")
 
 
-def send(names: list[str]) -> None:
+def send(names: list[str], known: set[str]) -> None:
+    OFFLINE_DIR.mkdir(parents=True, exist_ok=True)
     with INBOX.open("a", encoding="utf-8") as f:
         for name in names:
-            if not known(name):
-                print(f"warning: '{name}' is not a known item (see --list); sending anyway")
+            if name not in known:
+                sys.exit(f"'{name}' is not an item name (see --list); nothing more sent")
             f.write(json.dumps({"name": name}) + "\n")
             print("sent:", name)
+
+
+def reset() -> None:
+    """Moves the offline state folder aside instead of deleting it (nothing is ever deleted)."""
+    if not OFFLINE_DIR.exists():
+        print("nothing to reset")
+        return
+    dest = OFFLINE_DIR.with_name(f"offline_old_{time.strftime('%Y%m%d_%H%M%S')}")
+    OFFLINE_DIR.rename(dest)
+    print(f"offline state moved to {dest}.")
+    print("A save bound to 'offline' stays bound: use a new empty save slot for the next offline test.")
+
+
+async def send_live(server: str, slot: str, admin: str, names: list[str]) -> None:
+    import asyncio
+    import websockets
+
+    async def replies(ws, seconds: float) -> list[dict]:
+        out = []
+        try:
+            while True:
+                out += json.loads(await asyncio.wait_for(ws.recv(), seconds))
+        except asyncio.TimeoutError:
+            return out
+
+    def show(packets: list[dict]) -> None:
+        for pk in packets:
+            if pk.get("cmd") == "PrintJSON" and pk.get("type") in (None, "CommandResult", "AdminCommandResult", "Chat"):
+                print("  server:", "".join(part.get("text", "") for part in pk.get("data", [])))
+
+    uri = server if "://" in server else f"ws://{server}"
+    async with websockets.connect(uri, max_size=None) as ws:
+        await ws.recv()  # RoomInfo
+        await ws.send(json.dumps([{
+            "cmd": "Connect", "password": "", "game": "", "name": slot, "uuid": "advr-ap-send",
+            "version": {"major": 0, "minor": 6, "build": 7, "class": "Version"},
+            "items_handling": 0, "tags": ["TextOnly", "AP"], "slot_data": False,
+        }]))
+        answer = await replies(ws, 3)
+        if not any(pk.get("cmd") == "Connected" for pk in answer):
+            sys.exit(f"not connected: {[pk for pk in answer if pk.get('cmd') == 'ConnectionRefused']}")
+        await ws.send(json.dumps([{"cmd": "Say", "text": f"!admin login {admin}"}]))
+        show(await replies(ws, 1.5))
+        for name in names:
+            await ws.send(json.dumps([{"cmd": "Say", "text": f"!admin /send {slot} {name}"}]))
+            print("sent:", name)
+            show(await replies(ws, 1.0))
 
 
 def main() -> None:
     args = sys.argv[1:]
     if not args:
         sys.exit(__doc__)
-    AP_DIR.mkdir(parents=True, exist_ok=True)
+    items = load_items()
+    if args[0] == "--server":
+        opts = {}
+        while args and args[0] in ("--server", "--slot", "--admin"):
+            if len(args) < 2:
+                sys.exit(f"{args[0]} needs a value")
+            opts[args[0]] = args[1]
+            args = args[2:]
+        if not {"--slot", "--admin"} <= opts.keys() or not args:
+            sys.exit("live mode: --server HOST:PORT --slot NAME --admin PASSWORD ITEM [ITEM ...]")
+        known = {e["name"] for e in items}
+        bad = [n for n in args if n not in known]
+        if bad:
+            sys.exit(f"not item names (see --list): {bad}; nothing sent")
+        import asyncio
+        asyncio.run(send_live(opts["--server"], opts["--slot"], opts["--admin"], args))
+        return
     if args == ["--list"]:
-        print("\n".join([*FLOOR_UNLOCKS.values(), *ONE_SHOTS, RELIC_PREFIX + "<relic_id>"]))
+        for e in items:
+            print(f"{e['category']:12} {e['name']}")
     elif args == ["--status"]:
         status()
     elif args == ["--reset"]:
-        for p in (INBOX, CHECKS, STATE):
-            p.unlink(missing_ok=True)
-        INBOX.write_text("", encoding="utf-8")
-        print("reset: inbox, checks and state cleared (restart the game so the plugin reloads)")
+        reset()
     else:
-        send(args)
+        send(args, {e["name"] for e in items})
 
 
 if __name__ == "__main__":

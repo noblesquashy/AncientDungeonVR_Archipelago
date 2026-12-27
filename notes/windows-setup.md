@@ -10,9 +10,15 @@ are in `advr-modding.md`.
    `winhttp.dll` (the proxy that boots the loader) and `MelonLoader\`. Needs the .NET 6 runtime
    (6.0.36 installed). The first launch runs Cpp2IL to generate interop assemblies, which takes minutes.
 3. **.NET SDK** (6.0.428 and 8.0.x installed) to build the plugin.
-4. **Python 3** (3.14, `py` launcher) for `tools/`, and later the apworld.
-5. **Git for Windows** (includes Git Bash).
-6. Optional: **VS Code** with the "ADVR Modding Tools" extension (`erthugames.advr-modding-tools`). We no
+4. **Python 3** (3.14, `py` launcher) for `tools/`.
+5. **Archipelago 0.6.7** frozen install at `E:\Archipelago` (generate and host; apworlds go in
+   `custom_worlds\`). For `tools/build_apworld.py` (tests, YAML templates, packaging) also an AP
+   **source checkout** of tag 0.6.7 with a Python 3.12 venv next to it named `venv312`
+   (`uv venv -p 3.12 venv312`, then `uv pip install -r requirements.txt pytest` with that venv). Run
+   with `SKIP_REQUIREMENTS_UPDATE=1`. Last used: a sparse checkout in the session scratchpad
+   (temporary; make a lasting one, e.g. `E:\apsrc\ap`, when needed).
+6. **Git for Windows** (includes Git Bash).
+7. Optional: **VS Code** with the "ADVR Modding Tools" extension (`erthugames.advr-modding-tools`). We no
    longer write Lua mods, but its `lua-definitions/library/` folder
    (`%USERPROFILE%\.vscode\extensions\erthugames.advr-modding-tools-*`) documents the game's API.
 
@@ -32,21 +38,28 @@ once with MelonLoader so `MelonLoader\Il2CppAssemblies\` exists. On another PC:
   MelonLoader and the plugin never load. The game must be closed to switch.
 - Lighter option: `Enabled = false` under `[ADVRArchipelago]` in `<game>\UserData\MelonPreferences.cfg`
   makes the plugin inert, but MelonLoader still loads.
-- **Uninstall:** delete `winhttp.dll`, `MelonLoader\`, `Mods\`, `Plugins\`, `UserData\` and `UserLibs\`
-  from the game folder. Steam "verify files" doesn't remove them.
+- **Uninstall:** first move `UserData\ADVRArchipelago\` somewhere safe (save backups and every seed's
+  state live there), then delete `winhttp.dll`, `MelonLoader\`, `Mods\`, `Plugins\`, `UserData\` and
+  `UserLibs\` from the game folder. Steam "verify files" doesn't remove them. The game's own saves
+  (`%USERPROFILE%\AppData\LocalLow\Erthu\Ancient_Dungeon`) are never touched by uninstalling.
 
 ## Test session
+AP only acts on a save bound to the seed; use a **new, empty save slot** for each seed (`archipelago.md`
+→ "First build" → Save safety). Every other save plays as vanilla even in AP mode.
 1. Close the game, `py tools/game_mode.py ap`, build the plugin.
-2. Optional: `py tools/ap_send.py --reset` for a fresh AP state, then queue starting items, e.g.
-   `py tools/ap_send.py "Coins x10" "Relic: gold_chime"`.
-3. Start the helpers: `py tools/auto_unlock.py [FLOOR ...]` (sends each floor's unlock 10 s after the
-   game refuses entry; named floors are held back) and `py tools/save_watch.py`.
+2. Choose the server in `<game>\UserData\MelonPreferences.cfg`, `[ADVRArchipelago]`:
+   - **Real server:** `Server = "localhost:38281"` (or the room's address), `Slot` = the YAML's name,
+     `Password` if any. Generate and host with the AP install, apworld in `custom_worlds\`.
+   - **Offline test mode:** `Server = ""`. Items come from `py tools/ap_send.py "<item>"` (names:
+     `--list`); `py tools/auto_unlock.py [FLOOR ...]` sends each floor's unlock 10 s after the game
+     refuses entry. `--reset` moves the offline state aside (then use another empty slot).
+3. Optional: `py tools/save_watch.py` logs every save change.
 4. Play. The in-game console is turned on in Settings → Advanced → Ingame Console and opened with
    Trigger + Grip on both controllers (`player invincible true`, `applyupgrade <relic>` inside a run).
-5. Afterwards read `<game>\MelonLoader\Latest.log` (`[AP]` lines), `UserData\ADVRArchipelago\scout\`
-   and `py tools/ap_send.py --status`. Then stop the helpers and `py tools/game_mode.py vanilla`.
+5. Afterwards read `<game>\MelonLoader\Latest.log` (`[AP]` lines), the seed's
+   `UserData\ADVRArchipelago\seeds\<seed>\journal.txt` and `scout\`. Then stop the helpers and
+   `py tools/game_mode.py vanilla`.
 
-Plugin settings (`[ADVRArchipelago]` in MelonPreferences.cfg): `Enabled`, `MessageAngle` (30),
-`Scout` (record discoveries), `Probe` (log the methods in `Probe.cs` Targets; off by default),
-`GhostTest` (potatoes and a random set of relics see-through and ungrabbable, another set shown as
-the AP logo; on in 0.3.5), `GhostRelicPercent` (33) and `LogoRelicPercent` (33).
+Plugin settings (`[ADVRArchipelago]` in MelonPreferences.cfg): `Enabled`, `Server`, `Slot`, `Password`,
+`MessageAngle` (25), `Scout` (record discoveries), `Probe` (log the methods in `Probe.cs` Targets; off
+by default). Old entries from 0.3.x (`GhostTest`, `GhostRelicPercent`, `LogoRelicPercent`) do nothing now.

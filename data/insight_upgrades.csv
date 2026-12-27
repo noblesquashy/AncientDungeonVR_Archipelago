@@ -1,0 +1,25 @@
+Upgrade ID,Name,Price,After,Effect
+a_point_of_interest,A Point of Interest,30,orbs_galore,Areas featuring unique elements may be found
+a_walk_in_the_park,A Walk in the Park,35,the_boss_stash,Movement speed increases when no enemies are present
+another_interesting_point,Another Interesting Point,50,a_point_of_interest,Points of interest have a higher chance of appearing.
+business_senseless,Business Sense(less),25,jackpot_junction,Merchants offer an additional item for sale when a purchase is made.
+carto_graphix,Carto GraphiX,30,introspecd,"Chests, Relics and sacrifice statues you encounter are indicated on the map"
+devilish_deals,Devilish Deals,20,hidden_passages,Some rooms contain mysterious statues with which a bargain can be made.
+dilemmatic_pedestals,Dilemmatic Pedestals,25,devilish_deals,Pedestals may offer two upgrade items to choose from.
+exotic_delicacies,Exotic Delicacies,10,hidden_passages,New food and health related relics may now be found in the dungeon
+gourmet_selections,Gourmet Selections,30,exotic_delicacies,A greater variety of food items can be found while exploring
+hidden_passages,Hidden Passages,3,,"Secret areas may be found in walls, ceilings, or floors."
+honeypot,Precious Pottery,50,devilish_deals,"Interspersed among the mundane ceramics, golden pots brimming with coin can rarely be found."
+i_have_a_system,I have a system,20,jackpot_junction,Your chance of winning at The Merchant's Slot Machine is increased.
+introspecd,Introspec'd,15,marvellous_marks,The stat screen will show you more detailed information on your stats and the chances of your relics
+jackpot_junction,Jackpot Junction,15,hidden_passages,Merchants may offer slot machines for players to gamble on
+last_meal,Last Meal,50,gourmet_selections,Stored food is automatically consumed when lethal damage could occur
+magnetic_aesthetic,Magnetic Aesthetic,25,marvellous_marks,Coins and keys are collected from a greater distance
+marvellous_marks,Marvellous Marks,20,orbs_galore,Having a mark equipped grants an additional effect unique to the mark.
+orbs_galore,Orbs Galore,10,hidden_passages,Powerful orbs with different effects may now be found in the dungeon
+relic_hunter,Relic Hunter,40,i_have_a_system,Undiscovered relics have a greater chance of appearing
+shiney_slimey,Shiney Slimey,50,honeypot,Golden Slimes may appear throughout all areas of The Ancient Dungeon.
+smorgasbord,Smorgasbord,50,business_senseless,Merchants will always offer some food for adventurers that arrive with low health.
+super_size_me,Super Size Me,25,exotic_delicacies,Food has a chance of getting upgraded to the next tier.
+the_boss_stash,The Boss's Stash,20,exotic_delicacies,You receive a potato after defeating boss enemies.
+willful_hearts,Willful Hearts,25,devilish_deals,Items offering different types of protection may appear within The Ancient Dungeon

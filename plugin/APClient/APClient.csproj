@@ -34,6 +34,9 @@
   <ItemGroup>
     <!-- Official Archipelago icon, unmodified (CC BY-NC 4.0, see Resources/AP-LOGO-LICENSE.txt). -->
     <EmbeddedResource Include="Resources\ap_icon.png" LogicalName="ap_icon.png" />
+    <!-- The apworld's own item and location tables (tools/build_ap_tables.py), so ids always match. -->
+    <EmbeddedResource Include="..\..\apworld\ancient_dungeon_vr\data\locations.json" LogicalName="locations.json" />
+    <EmbeddedResource Include="..\..\apworld\ancient_dungeon_vr\data\items.json" LogicalName="items.json" />
   </ItemGroup>
 
   <Target Name="CopyToGameMods" AfterTargets="Build" Condition="'$(Deploy)' != 'false' and Exists('$(GameDir)\Mods')">
