@@ -4,7 +4,13 @@ Only unanswered questions. When one is answered, add a dated entry to `research-
 design decision in `archipelago.md`, and delete it here.
 
 ## Third live test (plugin 0.5.1 + apworld 0.3.0, built, not played yet)
-Session 2 answers: `research-log.md` 2026-12-27 "second live test". Still to see in the game:
+Session 2 answers: `research-log.md` 2026-12-27 "second live test".
+Set up 2026-12-27: seed 33966432752299665223 (apworld 0.3.0, defaults + trap_chance 20, slot "ADVR"),
+files, spoiler and `admin_password.txt` in `<game>\UserData\ADVRArchipelago\test_server_2026-12-27\`;
+server on 127.0.0.1:38281 (started from Claude's session; restart: `ArchipelagoServer.exe <zip> --host
+127.0.0.1 --port 38281 --server_password <admin_password.txt>` in that folder). Game in AP mode. No empty
+save slot: slots 2 and 3 are old tests, backed up in `save_backups\manual_2026-12-27_before_third_test\`;
+the user frees one in the game's menu. Still to see in the game:
 - **Slot reserve** (new in 0.5.1): with crystals for fewer than all unbought Sword/Crossbow slots, a Tome
   or Flail slot is refused ("Keep N crystals for the Sword and Crossbow slots"; log "slot refused");
   Sword/Crossbow slots always buy. Does refusing `OpenSlotBuyForCrystals` hold (no crystals taken)?
