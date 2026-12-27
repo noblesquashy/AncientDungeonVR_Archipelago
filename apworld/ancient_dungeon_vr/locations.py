@@ -65,9 +65,10 @@ def create_all_locations(world: AncientDungeonVRWorld) -> None:
         region = world.get_region(data["region"])
         location = AncientDungeonVRLocation(world.player, data["name"], data["id"], region)
         # Luck-based checks hold only filler unless the player opts in. Checks whose trigger isn't known yet
-        # (a wrong guess must not block a seed) and relic grinds never hold anything important.
+        # (a wrong guess must not block a seed), relic grinds and the filler-only ones (their reason is in the
+        # table: golden food, a Difficult quest first, Tome/Flail augment slots) never hold anything important.
         luck_only = data.get("rare") and not world.options.rare_check_progression
-        if data.get("uncertain") or data.get("grind") or luck_only:
+        if data.get("uncertain") or data.get("grind") or data.get("filler_only") or luck_only:
             location.progress_type = LocationProgressType.EXCLUDED
         if data["category"] == "insight_upgrade" and data["name"] not in EARLY_BOARD:
             # Deeper on the board: insight is spent in whatever order the player likes and only comes from items,

@@ -46,7 +46,7 @@ Quests,deep_pockets,Deep Pockets,Prior to Beast win,Sure,Yes,Can be done before 
 Quests,dentist_delight,Dentist's Delight,Prior to Beast win,Sure,Yes,Can be done before a win.,
 Quests,double_or_nothing,Double or Nothing,Prior to Beast win,Sure,Yes,Can be done before a win.,
 Quests,down_the_hatch,Down the Hatch,Prior to Beast win,Sure,Yes,Can be done before a win.,
-Quests,eldritch_mage,Eldritch Mage,Prior to Beast win,Sure,Yes,Can be done before a win.,
+Quests,eldritch_mage,Eldritch Mage,After Beast win,Sure,No (after Beast win),Can be done before a win.,"Augments are bought with beast blood, which comes only from beating The Beast. Removed from the checks (apworld 0.3.0)."
 Quests,empty_belly,Empty Belly,After Beast win,Sure,No (after Beast win),Completes on a won run (onRunComplete).,
 Quests,errant_entrance,Errant Entrances,Prior to Beast win,Sure,Yes,Can be done before a win.,
 Quests,feed_the_friend,Feed The Friend,Prior to Beast win,Sure,Yes,Can be done before a win.,
@@ -60,16 +60,16 @@ Quests,hale_and_hearty,Hale And Hearty,Prior to Beast win,Sure,Yes,Can be done b
 Quests,hammer_time,Hammer Time,Prior to Beast win,Sure,Yes,Can be done before a win.,
 Quests,hasty_gatekeeper,Hasty Gatekeeper,After Beast win,Sure,No (after Beast win),"Only appears after Quick Like A Bunny, which is After.",
 Quests,hit_the_bricks,Hit the Bricks,Prior to Beast win,Sure,Yes,Can be done before a win.,
-Quests,holy_champion,Holy Champion,Prior to Beast win,Sure,Yes,Can be done before a win.,
+Quests,holy_champion,Holy Champion,After Beast win,Sure,No (after Beast win),Can be done before a win.,"Augments are bought with beast blood, which comes only from beating The Beast. Removed from the checks (apworld 0.3.0)."
 Quests,insistent_demands,Insistent Demands,Prior to Beast win,Sure,Yes,Can be done before a win.,
 Quests,itsy_bitsy,Itsy Bitsy,Prior to Beast win,Sure,Yes,Can be done before a win.,
 Quests,jackpot,Jackpot!,Prior to Beast win,Sure,Yes,Can be done before a win.,
-Quests,journals,Seer-ious Work,Prior to Beast win,Sure,Yes,Can be done before a win.,
+Quests,journals,Seer-ious Work,After Beast win,Sure,No (Soul Delve),Can be done before a win.,Belongs to the Soul Delves (it leads to Lost Soul). Removed from the checks (apworld 0.3.0).
 Quests,laid_to_rest,Laid to Rest,After Beast win,Sure,No (Soul Delve),Can be done before a win.,Moved to After by the group (2026-12-26) to keep it out of the first pass; may not really need a win.
 Quests,lost_soul,Lost Soul,After Beast win,Sure,No (Soul Delve),Can be done before a win.,Moved to After by the group (2026-12-26) to keep it out of the first pass; may not really need a win.
 Quests,master_of_unlocking,Master of Unlocking,Prior to Beast win,Sure,Yes,Can be done before a win.,
 Quests,merchant_shop_boycott,Merchant Shop Boycott,After Beast win,Sure,No (after Beast win),Completes on a won run (onRunComplete).,
-Quests,merciless_killer,Merciless Killer,Prior to Beast win,Sure,Yes,Can be done before a win.,
+Quests,merciless_killer,Merciless Killer,After Beast win,Sure,No (after Beast win),Can be done before a win.,"Augments are bought with beast blood, which comes only from beating The Beast. Removed from the checks (apworld 0.3.0)."
 Quests,mind_if_we_pop_in,Mind If We Pop In?,Prior to Beast win,Sure,Yes,Can be done before a win.,
 Quests,mock_the_cradle,Mock the Cradle,Prior to Beast win,Sure,No (Horde),"Arena mode: survive the Arena until the Beast's Cradle (= beating arena mode). Needs the arena, which The Bestiary quest unlocks before a win.","Out again (user, 2026-12-26): arena checks are dropped from the first pass."
 Quests,model_adventurer,Model Adventurer,After Beast win,Sure,No (after Beast win),Completes on a won run (onRunComplete); needs Hard Mode (unlocked by wins).,
@@ -90,7 +90,7 @@ Quests,quick_like_a_bunny,Quick Like A Bunny,After Beast win,Sure,No (after Beas
 Quests,reliquary_carry,Reliquary Carry,Prior to Beast win,Sure,Yes,Can be done before a win.,
 Quests,ride_the_waves,Ride the Waves,Prior to Beast win,Sure,No (Horde),Can be done before a win.,"Out (user, 2026-12-26): an arena score of 750 is too hard."
 Quests,risky_bossness,Risky Boss-ness,Prior to Beast win,Sure,Yes,Can be done before a win.,
-Quests,savage_soldier,Savage Soldier,Prior to Beast win,Sure,Yes,Can be done before a win.,
+Quests,savage_soldier,Savage Soldier,After Beast win,Sure,No (after Beast win),Can be done before a win.,"Augments are bought with beast blood, which comes only from beating The Beast. Removed from the checks (apworld 0.3.0)."
 Quests,second_sight,Second Sight,Prior to Beast win,Sure,Yes,Can be done before a win.,
 Quests,shiney_slimey,Shiney Slimey,Prior to Beast win,Sure,Yes,Can be done before a win.,
 Quests,show_off,Show Off,After Beast win,Sure,No (after Beast win),Completes on a won run (onRunComplete).,
@@ -292,7 +292,7 @@ Relics,valued_customer_card,Valued Customer Card,Prior to Beast win,Sure,Yes,"In
 Relics,velvet_purse,Velvet Purse,Prior to Beast win,Sure,Yes,"Unlocked by quest Deep Pockets, which can be done before a win.",
 Relics,vial_of_blue_blood,Vial of Blue Blood,After Beast win,Sure,No (after Beast win),Unlocked by quest Try Hard: completes on a won run (onRunComplete); needs New Game+.,
 Relics,vicious_barb,Vicious Barb,Prior to Beast win,Sure,Yes,"In the base relic pool (SPECIAL, BOSS).",
-Relics,volatile_heart,Volatile Heart,Prior to Beast win,Sure,Yes,"Unlocked by quest The Savant, which can be done before a win.",
+Relics,volatile_heart,Volatile Heart,Prior to Beast win,Sure,Yes,"Unlocked by quest The Savant, which can be done before a win.",Not in any shop or chest pool: it spawns as an ethereal heart once The Savant unlocks it. The logic asks for The Savant (apworld 0.3.0).
 Relics,warthog_underbelly,Warthog Underbelly,Prior to Beast win,Sure,Yes,"Unlocked by quest Deep Cut, which can be done before a win.",
 Relics,wasp_nest,Wasp Nest,Prior to Beast win,Sure,Yes,"In the base relic pool (PODEST, GOLDEN_CHEST, BOSS).",
 Relics,weak_link,Weak Link,Prior to Beast win,Sure,Yes,"In the base relic pool (CHEST, GOLDEN_CHEST, SHOP, BOSS, PODEST).",
@@ -314,7 +314,7 @@ Bestiary,abberrant_og_plant_4x,(Aberrant) Azure Bloom,Prior to Beast win,Sure,Ye
 Bestiary,abberrant_og_slime_bullet,(Aberrant) Aberrant Gob Slime,Prior to Beast win,Sure,Yes,"Aberrant variant (Overgrown Gatehouse): rare in normal runs, more common in Hard Mode/NG+ (check that it appears before a win).",
 Bestiary,achievement_the,The Bestiary,Prior to Beast win,Sure,No (Not a Check),"Odd entry (looks like The Bestiary quest page, not an enemy): check in game.","Out (Claude, 2026-12-26): not a creature (the entry for The Bestiary itself), so no kill can record it. Check in game later."
 Bestiary,boss_crystal_prisom,(Boss) Crystal Prisom,Prior to Beast win,Sure,Yes,Floor boss (killed for the boss check anyway).,
-Bestiary,boss_deranged_adventurer,(Boss) Deranged Adventurer,Prior to Beast win,Sure,Yes,Floor boss (killed for the boss check anyway).,
+Bestiary,boss_deranged_adventurer,(Boss) Deranged Adventurer,Prior to Beast win,Sure,Yes,Floor boss (killed for the boss check anyway).,The Overgrown Gatehouse's second boss; King Slime is the other. Seen in the first live test. Normal check (apworld 0.3.0).
 Bestiary,boss_doomshroom,(Boss) Doomshroom,Prior to Beast win,Sure,Yes,Floor boss (killed for the boss check anyway).,
 Bestiary,boss_elder_skeleton,(Boss) Elder Skeleton,Prior to Beast win,Sure,Yes,Floor boss (killed for the boss check anyway).,
 Bestiary,boss_fly_hive,(Boss) The Swarm,Prior to Beast win,Sure,Yes,Floor boss (killed for the boss check anyway).,
@@ -324,7 +324,7 @@ Bestiary,boss_sc_gardener,(Boss) Growthsome Gardener,Prior to Beast win,Sure,Yes
 Bestiary,boss_the_beast_stage3,(Boss) The Beast,After Beast win,Sure,No (goal),Killing The Beast is the goal itself.,
 Bestiary,boss_wr_cursed_masterpiece,(Boss) Cursed Masterpiece,Prior to Beast win,Sure,Yes,Floor boss (killed for the boss check anyway).,
 Bestiary,enemy_bc_skull_darkness,Skull of Darkness,Prior to Beast win,Sure,Yes,Regular enemy of The Cradle (Beast fight).,
-Bestiary,enemy_bg_slime_rotten_abberrant,(Aberrant) Aberrant Glow Slime,Prior to Beast win,Sure,Yes,Aberrant Glow Slime; floor unknown (bg = ?): check.,
+Bestiary,enemy_bg_slime_rotten_abberrant,(Aberrant) Aberrant Glow Slime,Prior to Beast win,Sure,No (skipped),Aberrant Glow Slime; floor unknown (bg = ?): check.,In no floor file of the game. Removed from the checks (apworld 0.3.0).
 Bestiary,enemy_challenge_ghost,(Special) Restless Soul,After Beast win,Sure,No (left out for now),Restless Soul: challenge/ghost rooms; may belong to Soul Delve (check).,Moved to After by the group (2026-12-26) to keep it out of the first pass; may not really need a win.
 Bestiary,enemy_chest_mimic,Mimic,Prior to Beast win,Sure,Yes,"Mimic chest, can appear on any run.",
 Bestiary,enemy_corrupted_shopkeeper,The Shopkeeper,Prior to Beast win,Sure,Yes,"Mad Merchant, appears when a shop is attacked.",
@@ -343,7 +343,7 @@ Bestiary,enemy_gm_skeleton,Gloaming Skeleton,Prior to Beast win,Sure,Yes,Regular
 Bestiary,enemy_gm_skeleton_miner,Gloaming Skeleton Miner,Prior to Beast win,Sure,Yes,Regular enemy of Gloaming Mines.,
 Bestiary,enemy_gm_slime_bone,Gloaming Glob Burster,Prior to Beast win,Sure,Yes,Regular enemy of Gloaming Mines.,
 Bestiary,enemy_gm_slime_stone,Gloaming Glob Spiker,Prior to Beast win,Sure,Yes,Regular enemy of Gloaming Mines.,
-Bestiary,enemy_healing_tome,Healing Tome,Prior to Beast win,Sure,Yes,Unknown where it spawns (maybe Forgotten Library or a challenge): check.,
+Bestiary,enemy_healing_tome,Healing Tome,Prior to Beast win,Sure,No (skipped),Unknown where it spawns (maybe Forgotten Library or a challenge): check.,Spawns only in Arena rooms in the floor files. Removed from the checks (apworld 0.3.0).
 Bestiary,enemy_id_bat,Infested Bat,Prior to Beast win,Sure,Yes,Regular enemy of Infested Dungeon.,
 Bestiary,enemy_id_goo_exploding,Exploding Goo,Prior to Beast win,Sure,Yes,Regular enemy of Infested Dungeon.,
 Bestiary,enemy_id_maggot,Infested Grub,Prior to Beast win,Sure,Yes,Regular enemy of Infested Dungeon.,
@@ -353,7 +353,7 @@ Bestiary,enemy_id_possessed_axe,Possessed Axe,Prior to Beast win,Sure,Yes,Regula
 Bestiary,enemy_id_slime,Infested Slime,Prior to Beast win,Sure,Yes,Regular enemy of Infested Dungeon.,
 Bestiary,enemy_id_slime_bullet,Infested Gob Slime,Prior to Beast win,Sure,Yes,Regular enemy of Infested Dungeon.,
 Bestiary,enemy_id_wight,Infested Zombie Lunger,Prior to Beast win,Sure,Yes,Regular enemy of Infested Dungeon.,
-Bestiary,enemy_invincibility_tome,Invincibility Tome,Prior to Beast win,Sure,Yes,Unknown where it spawns (maybe Forgotten Library or a challenge): check.,
+Bestiary,enemy_invincibility_tome,Invincibility Tome,Prior to Beast win,Sure,Yes,Unknown where it spawns (maybe Forgotten Library or a challenge): check.,Spawns in a few Infested Dungeon and Forgotten Library rooms. Luck-based check.
 Bestiary,enemy_ld_crystal_elemental,Luminous Elemental,Prior to Beast win,Sure,Yes,Regular enemy of Luminous Depths.,
 Bestiary,enemy_ld_fat_crystal_slime,Luminous Great Slime,Prior to Beast win,Sure,Yes,Regular enemy of Luminous Depths.,
 Bestiary,enemy_ld_plant_crystal,Luminous Bloom,Prior to Beast win,Sure,Yes,Regular enemy of Luminous Depths.,
@@ -382,7 +382,7 @@ Bestiary,enemy_og_slime_bullet,Overgrown Gob Slime,Prior to Beast win,Sure,Yes,R
 Bestiary,enemy_og_wight_advanced,Overgrown Zombie Lunger,Prior to Beast win,Sure,Yes,Regular enemy of Overgrown Gatehouse.,
 Bestiary,enemy_og_wight,Overgrown Zombie,Prior to Beast win,Sure,Yes,Regular enemy of Overgrown Gatehouse.,
 Bestiary,enemy_og_wight_crawling,Overgrown Zombie Crawler,Prior to Beast win,Sure,Yes,Regular enemy of Overgrown Gatehouse.,
-Bestiary,enemy_poi_poison_sentry,Noxious Sprig,Prior to Beast win,Sure,Yes,"Noxious Sprig, in a POI (needs the POI insight upgrades, before a win).",
+Bestiary,enemy_poi_poison_sentry,Noxious Sprig,Prior to Beast win,Sure,Yes,"Noxious Sprig, in a POI (needs the POI insight upgrades, before a win).","In The Bog, a POI in Noxious Sewers. Normal check."
 Bestiary,enemy_sa_ash_wisp,Ash Wisp,Prior to Beast win,Sure,Yes,Regular enemy of Scorched Archives.,
 Bestiary,enemy_sa_cinder_grimoire,Cinder Grimoire,Prior to Beast win,Sure,Yes,Regular enemy of Scorched Archives.,
 Bestiary,enemy_sa_leaping_ember,Leaping Ember,Prior to Beast win,Sure,Yes,Regular enemy of Scorched Archives.,
@@ -406,7 +406,7 @@ Bestiary,enemy_wr_ritual_slime,Ritual Slime,Prior to Beast win,Sure,Yes,Regular 
 Bestiary,enemy_wr_royal_chandelier,Royal Chandelier,Prior to Beast win,Sure,Yes,Regular enemy of Whispering Rooms.,
 Bestiary,poi_arcane_rift,Arcane Rift,Prior to Beast win,Sure,Yes,In the Arcane Rift POI (Forgotten Library).,
 Bestiary,poi_clarence,Clarence,Prior to Beast win,Sure,Yes,In Clarence's Lair POI (Entangled Thicket).,
-Bestiary,poi_seance_ghost,(Special) The Medium,Prior to Beast win,Sure,Yes,The Medium: a POI/special event; which one is unknown: check.,
+Bestiary,poi_seance_ghost,(Special) The Medium,Prior to Beast win,Sure,Yes,The Medium: a POI/special event; which one is unknown: check.,"In The Séance, a POI in Whispering Rooms. Normal check."
 POIs,et_erthu_poi_the_sinkhole,The Sinkhole,Prior to Beast win,Sure,Yes,Entangled Thicket; POIs need the insight upgrade A Point of Interest (before a win); spawn chance 0.7.,
 POIs,og_erthu_poi_clarence,Clarence's Lair,Prior to Beast win,Sure,Yes,Entangled Thicket; POIs need the insight upgrade A Point of Interest (before a win); spawn chance 0.33.,
 POIs,fl_erthu_poi_arcane_rift,Arcane Rift,Prior to Beast win,Sure,Yes,Forgotten Library; POIs need the insight upgrade A Point of Interest (before a win); spawn chance 0.7.,
@@ -438,9 +438,9 @@ NPC talks,blacksmith:augmentcrystals,Blacksmith: augment crystals,Prior to Beast
 NPC talks,blacksmith:augmentshop,Blacksmith: augment shop,After Beast win,Sure,No (left out for now),"Opens the beast-blood augment shop; seen after a win (2026-12-26), but may only need beast blood (also earned by damaging The Beast and dying): check.",Moved to After by the group (2026-12-26) to keep it out of the first pass; may not really need a win.
 NPC talks,blacksmith:accessories,Blacksmith: accessories,Prior to Beast win,Sure,No (left out for now),"Opens the accessory (gem) shop; trigger unknown, likely beast blood like the augment shop: check.","Out (Claude, 2026-12-26): the accessory shop opens with accessory parts (accessories_weaponsettings.lua), which the game hands out per NG+ loop (ACCESSORY_PIECES_PER_LOOP), i.e. after a win. All gems are out too."
 NPC talks,seer:seer_intro,Seer: introduction,After Beast win,Sure,No (left out for now),The Seer gives crystal hints and Soul Delves; when the Seer arrives is unknown: check.,Moved to After by the group (2026-12-26) to keep it out of the first pass; may not really need a win.
-NPC talks,hunter:entangled_thicket,Hunter: Entangled Thicket,Prior to Beast win,Sure,Yes,Part of the Hunter's trail (appears after first entering The Cradle?): check.,
-NPC talks,hunter:maggot_caves,Hunter: Maggot Caves,Prior to Beast win,Sure,Yes,Part of the Hunter's trail: check.,
-NPC talks,hunter:whispering_rooms,Hunter: Whispering Rooms,Prior to Beast win,Sure,Yes,Part of the Hunter's trail: check.,
+NPC talks,hunter:entangled_thicket,Hunter: Entangled Thicket,Prior to Beast win,Sure,No (skipped),Part of the Hunter's trail (appears after first entering The Cradle?): check.,The mod has no hook for the Hunter's talks. Removed after the first live test.
+NPC talks,hunter:maggot_caves,Hunter: Maggot Caves,Prior to Beast win,Sure,No (skipped),Part of the Hunter's trail: check.,The mod has no hook for the Hunter's talks. Removed after the first live test.
+NPC talks,hunter:whispering_rooms,Hunter: Whispering Rooms,Prior to Beast win,Sure,No (skipped),Part of the Hunter's trail: check.,The mod has no hook for the Hunter's talks. Removed after the first live test.
 NPC talks,hunter:scorched_archives,Hunter: Scorched Archives gate,Prior to Beast win,Sure,No (skipped),Waits at the Scorched Archives gate and uses the gold keys (seen 2026-12-26).,"Skipped (user, 2026-12-26): gold keys are out; the Scorched Archives Connector item opens the gate (option A), so the Hunter's key talk is bypassed."
 NPC talks,hunter:won_run,Hunter: after the won run,After Beast win,Sure,No (after Beast win),Met at the end of a won run (2026-12-26).,
 Augment crystals,OvergrownGatehouse1,Overgrown Gatehouse crystal 1,Prior to Beast win,Sure,Yes,"Floor crystal, can spawn on a normal run (random; the user found them rare).",

@@ -23,6 +23,8 @@ The dungeon itself is still random every run, as in the normal game. What Archip
   once all their part items have arrived (3, 4 and 6). Until then the run preparation screen shows how many arrived
   and won't select the weapon.
 - **Augment crystals.** Picking up a crystal sends a check; your crystal count comes from "Augment Crystal" items.
+- **Augment slots.** Buying a slot sends a check. A Tome & Wand or Flail & Bomb slot is refused while buying it would
+  leave fewer crystals than the Sword & Knife and Crossbow & Dagger slots you haven't bought yet still cost.
 - **Insight comes only from items.** Killing a new creature or finding a POI sends its check but pays no insight.
   Receiving its "Bestiary Entry: X" or "POI Entry: X" item pays four times the insight the game would have given
   (together more than the whole insight board costs), and each "10 Insight" item pays 10. The game-over screen still

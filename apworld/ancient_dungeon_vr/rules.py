@@ -27,10 +27,15 @@ from .regions import EXITS, FLOORS, THE_CRADLE, enter_rule
 if TYPE_CHECKING:
     from .world import AncientDungeonVRWorld
 
-# All 16 augment slots cost 24 crystals (prices 1, 1, 2, 2 per weapon); repairing the anvil gives 2 for free.
-# With this many crystals received every slot is affordable in any buying order, so a slot that is in logic
-# can never be out of reach because the crystals went elsewhere first.
-CRYSTALS_FOR_SLOTS = 22
+# Augment slots cost 1, 1, 2, 2 crystals per weapon; repairing the anvil gives 2 for free. Only the Sword and
+# Crossbow slots can hold anything important (user, 2026-12-27): their 8 slots cost 12, so with 10 crystals
+# received all of them are affordable in any buying order. The plugin refuses a Tome or Flail slot that would
+# leave fewer crystals than the unbought Sword and Crossbow slots cost (Slots.cs), so crystals spent there
+# can't put a slot that is in logic out of reach.
+IMPORTANT_SLOT_WEAPONS = ["swordknife", "crossbowdagger"]
+CRYSTALS_FOR_IMPORTANT_SLOTS = 10
+# Tome and Flail slots hold filler only; their rule asks for every slot to be affordable (24 - 2 free).
+CRYSTALS_FOR_ALL_SLOTS = 22
 # Hammer Time needs one augment on one slot: the anvil's 2 free crystals already buy a slot; this is margin.
 CRYSTALS_FOR_HAMMER_TIME = 2
 
@@ -101,6 +106,9 @@ def relic_needs(item: dict) -> list[str] | None:
 
 
 RELIC_NEEDS: dict[str, list[str]] = {e["name"]: n for e in ITEMS if e["category"] == "relic" and (n := relic_needs(e))}
+# Relics outside every pool that only turn up once a quest unlocked them: Volatile Heart is The Savant's reward
+# (achievement.unlocksItem) and spawns like the Heart relics, as an ethereal heart (user, 2026-12-27).
+RELIC_AFTER_QUEST: dict[str, str] = {"volatile_heart": "the_savant"}
 QUEST_UPGRADES: dict[str, list[str]] = {
     "attics_anonymous": [HIDDEN_PASSAGES], "errant_entrance": [HIDDEN_PASSAGES],  # secret rooms
     "jackpot": [JACKPOT_JUNCTION], "shiney_slimey": [SHINEY_SLIMEY],
@@ -178,7 +186,9 @@ def set_all_rules(world: AncientDungeonVRWorld) -> None:
     }
 
     def slots(combo: str) -> Rule:
-        return weapon(combo) & item(AUGMENT_CRYSTAL, CRYSTALS_FOR_SLOTS)
+        """Any augment slot of this weapon can be bought (an augment goes into a slot of its weapon)."""
+        crystals = CRYSTALS_FOR_IMPORTANT_SLOTS if combo in IMPORTANT_SLOT_WEAPONS else CRYSTALS_FOR_ALL_SLOTS
+        return weapon(combo) & item(AUGMENT_CRYSTAL, crystals)
 
     def traverse(floor: str) -> Rule:
         """Get through a floor without damage: reach it and be able to go on to a next floor."""
@@ -186,9 +196,6 @@ def set_all_rules(world: AncientDungeonVRWorld) -> None:
 
     def floors_reachable(count: int) -> Rule:
         return at_least("Places reached", count, [reach(f) for f in FLOORS], groups)
-
-    # Beast-blood augments: blood comes from damaging The Beast, also on a death in the fight.
-    beast_blood = reach(THE_CRADLE)
 
     if hearts_option >= 4:
         hale_and_hearty = item(HEART_CONTAINER, 4)
@@ -202,11 +209,7 @@ def set_all_rules(world: AncientDungeonVRWorld) -> None:
         "a_contract_breached": part_access["crossbowdagger"],
         "a_pact_sundered": part_access["magicwand"],
         "a_vow_forsworn": part_access["flailbomb"],
-        # "Buy at least 5 different augments": 1 to 3 per weapon cost coins, the rest beast blood
-        "merciless_killer": slots("crossbowdagger") & beast_blood,
-        "eldritch_mage": slots("magicwand") & beast_blood,
-        "holy_champion": slots("flailbomb") & beast_blood,
-        "savage_soldier": slots("swordknife") & beast_blood,
+        # The four "buy 5 augments" quests aren't checks: they need beast blood from several Beast fights.
         "hammer_time": item(AUGMENT_CRYSTAL, CRYSTALS_FOR_HAMMER_TIME),
         # relics
         "ur2op": reach_any(TIER_3) & tier_3_relics(TIER_3_RELICS_FOR_UR2OP),
@@ -310,8 +313,11 @@ def set_all_rules(world: AncientDungeonVRWorld) -> None:
                 put(location, item(SHINEY_SLIMEY))
         elif category == "relic":
             needs = RELIC_NEEDS.get(ITEM_NAME_OF_RELIC.get(key, ""))
-            if needs:
-                put(location, any_of(item(n) for n in needs))
+            rules = [any_of(item(n) for n in needs)] if needs else []
+            if key in RELIC_AFTER_QUEST:
+                rules.append(quest_rule(RELIC_AFTER_QUEST[key]))
+            if rules:
+                put(location, all_of(rules))
         elif category == "crystal" and key in CRYSTAL_UPGRADES:
             put(location, item(CRYSTAL_UPGRADES[key]))
         elif category == "insight_upgrade" and location.name in EARLY_BOARD:

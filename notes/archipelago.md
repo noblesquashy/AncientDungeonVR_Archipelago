@@ -79,14 +79,19 @@ board 24, poi 17, crystal 25, augment_slot 16, weapon_part 13, talk 12, floor 11
 **apworld** (`apworld/ancient_dungeon_vr`, AP 0.6.7 layout like `worlds/apquest`): `archipelago.json`,
 options (Easy Quests on, Difficult Quests off, Heart Containers 0-5 = 5, Allow Progression in Rare
 Checks off, Trap Chance 0, DeathLink; presets Short / Everything / Hard), regions = the route map
-above (each floor also needs hearts: FL/WR/SA 1, GM/LD 2, Cradle 3, capped by the option), goal event
-"Defeat The Beast" in The Cradle. Locations are EXCLUDED (filler only) when uncertain (6 bestiary
-entries, Seer-ious Work), a grind (They Belong in a Museum, Reliquary Carry) or rare (luck-based: relic
-finds, crystals, aberrant/special enemies, POIs that don't always spawn) unless the rare option is on.
-Rules worth knowing: quest chains follow `achievement.predecessors`; food and the 26 tier-3 relics
+above (Heart Containers since apworld 0.3.0: GM/LD 1, Cradle 2, i.e. 2 and 3 hearts; capped by the
+option), goal event "Defeat The Beast" in The Cradle. Locations are EXCLUDED (filler only) when uncertain
+(none left since apworld 0.3.0), a grind (They Belong in a Museum, Reliquary Carry), `filler_only`
+(reason in the table: golden food quests, Untouchable Trek, Tome/Flail augment slots and augments) or rare
+(luck-based: relic finds, crystals, aberrant/special enemies, POIs that don't always spawn and their
+creatures Clarence and Arcane Rift) unless the rare option is on.
+Rules worth knowing: quest chains follow `achievement.predecessors`; relic Volatile Heart needs The
+Savant's chain (`RELIC_AFTER_QUEST`, its unlock); food and the 26 tier-3 relics
 become progression only when quests need them; weapon-part pickups need floors only (parts spawn by
-the save's pickup counts), using a weapon needs all its part items; augment slots/augments need the
-weapon + 22 Augment Crystals. "10 Insight" is defined but kept out of the pool (no setter found).
+the save's pickup counts), using a weapon needs all its part items; Sword/Crossbow augment slots and
+augments need the weapon + 10 Augment Crystals (all 8 slots cost 12, anvil gives 2; the plugin's
+`Slots.cs` refuses a Tome/Flail slot that would leave less than the unbought Sword/Crossbow slots cost);
+Tome/Flail ones hold filler and keep the 22-crystal rule. "10 Insight" is defined but kept out of the pool (no setter found).
 Tests: `apworld/ancient_dungeon_vr/test` (48 tests) plus AP's general tests, all green; 200+ solo
 seeds and 5-player mixes generate.
 
@@ -243,7 +248,7 @@ Required sections: **floors/connectors, bosses, primary relics**. Every other se
 | **Food** (settled 2026-12-26) | none: "Food pickup is not a check, just the ability to pick up food is a check" (user) | One unlock item per food type (`ItemFood.FOOD_TYPE`, all 12). Until unlocked, that food spawns but is **see-through and can't be grabbed or eaten**. | always in |
 | Bestiary | First kill of each enemy (104) | — | option |
 | Lore pages | Each page (50) | — | option |
-| Quests | Completing a quest, in tiers: **Easy** and **Difficult** (2+ tiers, each an option). Sorted in the shared sheet's **Quests** tab (from `data/quest_list.csv`) in two columns: **Mode** (Dungeon Mode / Horde / Soul Delve / Not a Check) and **Difficulty** (Easy / Difficult / **Happens after beating game at least once**: impossible before the Beat The Beast goal ends the AP run, so excluded for now). **Group's final sort (read back 2026-12-25, saved in `data/quest_list.csv`): Dungeon Mode 39 Easy + 27 Difficult + 23 after-beating-the-game (excluded for now); Soul Delve 3 (disabled section); Horde 2; Not a Check 10.** Seer-ious Work counts as Dungeon Mode. So the Quests options are Easy Quests (39) and Difficult Quests (27) | Quest relic rewards are covered by relic unlocks | option |
+| Quests | Completing a quest, in tiers: **Easy** and **Difficult** (2+ tiers, each an option). Sorted in the shared sheet's **Quests** tab (from `data/quest_list.csv`) in two columns: **Mode** (Dungeon Mode / Horde / Soul Delve / Not a Check) and **Difficulty** (Easy / Difficult / **Happens after beating game at least once**: impossible before the Beat The Beast goal ends the AP run, so excluded for now). **Group's final sort (read back 2026-12-25, saved in `data/quest_list.csv`): Dungeon Mode 39 Easy + 27 Difficult + 23 after-beating-the-game (excluded for now); Soul Delve 3 (disabled section); Horde 2; Not a Check 10.** Seer-ious Work counts as Dungeon Mode (but it belongs to the Soul Delves: not a check since apworld 0.3.0, user 2026-12-27). So the Quests options are Easy Quests (39) and Difficult Quests (27) | Quest relic rewards are covered by relic unlocks | option |
 | POIs | Discovering each POI (17) | — | option |
 | Weapons | Each weapon part, each finished weapon, augment crystals (weapon slots), beast-blood weapon enhancements | the same things as items | option |
 | Horde mode | **First pass (user, 2026-12-26):** the Acolyte's arena talk (unlocking arena mode), Mock the Cradle (beating arena mode) + its relic Jousting Lance, the Arena Veteran crystal. Not Ride the Waves (score 750, too hard) or the arena curse relics. Checks must not fire from floor/boss/relic logic in arena mode (the arena moves currentFloor). | arena unlock comes from The Bestiary quest (45 unique kills) | option |

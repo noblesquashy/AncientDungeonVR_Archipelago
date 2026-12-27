@@ -27,7 +27,7 @@ class HeartContainers(Range):
     """
     You start every run with a single heart. This many permanent Heart Containers are shuffled into
     the item pool; each one adds a heart to every run from then on.
-    Deeper floors expect some of them in logic: one for the third floor, two for the fourth, three for The Cradle
+    Deeper floors expect some of them in logic: one for the fourth floor and two for The Cradle
     (never more than this setting).
     """
 

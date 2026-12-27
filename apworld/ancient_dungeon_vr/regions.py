@@ -43,11 +43,11 @@ EXITS: dict[str, list[str]] = {
     "The Cradle": [],
 }
 
-# Permanent Heart Containers expected before entering a floor (capped by the heart_containers option).
+# Permanent Heart Containers expected before entering a floor (capped by the heart_containers option): 2 hearts
+# for the fourth floor, 3 for The Cradle (user, 2026-12-27; was 1/2/3 containers from the third floor on).
 HEARTS_NEEDED: dict[str, int] = {
-    "Forgotten Library": 1, "Whispering Rooms": 1, "Scorched Archives": 1,
-    "Gloaming Mines": 2, "Luminous Depths": 2,
-    "The Cradle": 3,
+    "Gloaming Mines": 1, "Luminous Depths": 1,
+    "The Cradle": 2,
 }
 
 

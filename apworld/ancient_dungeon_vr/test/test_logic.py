@@ -16,10 +16,17 @@ class TestFloorLogic(AncientDungeonVRTestBase):
         self.assertTrue(self.can_reach_region("Sunken Courtyard"))
 
     def test_hearts_gate_deep_floors(self) -> None:
-        self.collect_by_name(["Infested Dungeon Floor", "Forgotten Library Floor"])
-        self.assertFalse(self.can_reach_region("Forgotten Library"))
-        self.collect(self.get_item_by_name("Heart Container"))
+        # 2 hearts for the fourth floor, 3 for The Cradle (user, 2026-12-27); the third floor needs none
+        self.collect_by_name(["Infested Dungeon Floor", "Forgotten Library Floor", "Gloaming Mines Floor",
+                              "The Cradle Floor"])
         self.assertTrue(self.can_reach_region("Forgotten Library"))
+        self.assertFalse(self.can_reach_region("Gloaming Mines"))
+        hearts = self.get_items_by_name("Heart Container")
+        self.collect(hearts[0])
+        self.assertTrue(self.can_reach_region("Gloaming Mines"))
+        self.assertFalse(self.can_reach_region("The Cradle"))
+        self.collect(hearts[1])
+        self.assertTrue(self.can_reach_region("The Cradle"))
 
     def test_scorched_archives_route(self) -> None:
         self.collect_by_name(["Infested Dungeon Floor", "Forgotten Library Floor", "Luminous Depths Floor"])
@@ -79,10 +86,24 @@ class TestWeaponLogic(AncientDungeonVRTestBase):
         self.assertTrue(self.can_reach_location("Talk: Blacksmith - Crossbow"))
 
     def test_slots_need_crystals(self) -> None:
-        self.assertFalse(self.can_reach_location("Augment Slot: Sword & Knife 1"))
-        self.collect(self.get_items_by_name("Augment Crystal")[:22])
-        self.assertTrue(self.can_reach_location("Augment Slot: Sword & Knife 1"))
+        # Sword and Crossbow slots: 10 crystals buy all 8 of them (12, 2 free), the plugin keeps them reserved
+        crystals = self.get_items_by_name("Augment Crystal")
+        self.collect(crystals[:9])
+        self.assertFalse(self.can_reach_location("Augment Slot: Sword & Knife 4"))
+        self.collect(crystals[9])
+        self.assertTrue(self.can_reach_location("Augment Slot: Sword & Knife 4"))
+        self.assertTrue(self.can_reach_location("Augment: Sword & Knife - Honed Edge"))
         self.assertFalse(self.can_reach_location("Augment Slot: Crossbow & Dagger 1"))
+        self.collect_by_name("Crossbow & Dagger Part")
+        self.assertTrue(self.can_reach_location("Augment Slot: Crossbow & Dagger 1"))
+
+    def test_tome_and_flail_slots_hold_filler(self) -> None:
+        from BaseClasses import LocationProgressType
+        for loc in self.multiworld.get_locations(self.player):
+            if loc.name.startswith(("Augment Slot: ", "Augment: ")):
+                filler = "Tome & Wand" in loc.name or "Flail & Bomb" in loc.name
+                expected = LocationProgressType.EXCLUDED if filler else LocationProgressType.DEFAULT
+                self.assertEqual(loc.progress_type, expected, loc.name)
 
 
 class TestQuestChains(AncientDungeonVRTestBase):
@@ -107,6 +128,24 @@ class TestQuestChains(AncientDungeonVRTestBase):
         from BaseClasses import LocationProgressType
         self.assertEqual(self.world.get_location("Quest: Reliquary Carry").progress_type,
                          LocationProgressType.EXCLUDED)
+
+    def test_volatile_heart_needs_the_savant(self) -> None:
+        # The Savant (no damage through Whispering Rooms) unlocks it, after The Cultivator and The Gatekeeper
+        self.collect_all_but(["Whispering Rooms Floor", "Victory"])
+        self.assertFalse(self.can_reach_location("Relic: Volatile Heart"))
+        self.collect_by_name("Whispering Rooms Floor")
+        self.assertTrue(self.can_reach_location("Relic: Volatile Heart"))
+
+    def test_logic_review_answers(self) -> None:
+        # user, 2026-12-27: golden food and a Difficult quest first -> filler; beast-blood quests gone
+        from BaseClasses import LocationProgressType
+        names = {loc.name for loc in self.multiworld.get_locations(self.player)}
+        for quest in ("Merciless Killer", "Eldritch Mage", "Holy Champion", "Savage Soldier"):
+            self.assertNotIn(f"Quest: {quest}", names)
+        for name in ("Quest: Untouchable Trek", "Quest: Itsy Bitsy", "Bestiary: Clarence", "Bestiary: Arcane Rift"):
+            self.assertEqual(self.world.get_location(name).progress_type, LocationProgressType.EXCLUDED, name)
+        for name in ("Quest: Hale And Hearty", "Quest: Surprise! Teeth!", "Quest: Crush Capitalism", "Bestiary: Mimic"):
+            self.assertEqual(self.world.get_location(name).progress_type, LocationProgressType.DEFAULT, name)
 
 
 class TestGrindQuests(AncientDungeonVRTestBase):

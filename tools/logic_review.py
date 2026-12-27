@@ -105,6 +105,8 @@ def holds(data: dict, loc, early_board: list[str]) -> str:
         return "Filler only: trigger not confirmed"
     if data.get("grind"):
         return "Filler only: relic grind"
+    if data.get("filler_only"):
+        return "Filler only: " + data["filler_only"]
     if data.get("rare"):
         return "Filler only: luck-based (unless Allow Progression in Rare Checks)"
     return "Anything"

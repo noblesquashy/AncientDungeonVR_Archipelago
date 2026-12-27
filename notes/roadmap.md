@@ -6,56 +6,64 @@ Where the project is and what's next. History is in `research-log.md`; unanswere
 ## Where we are (2026-12-27)
 - **Two live tests played** on apworld 0.1.0 + plugin 0.4.x (`research-log.md` 2026-12-26 late and
   2026-12-27): nearly everything works, including the insight board, reconnect, POIs, floors and relics.
-- **Built, not played:** apworld **0.2.0** (444 checks, 325 item kinds; entries pay ×4 insight, YAML
-  counts for "10 Insight" and "20 Coin Donation", 0-10 each) and plugin **0.5.0** (weapon lock fix, logo
-  pause, check text, coin donations, 30 s Slow Trap), deployed to `Mods\`. Design and file map: `archipelago.md` → "First build".
-- Verified without the game: 67 apworld tests, AP's general tests, 45 seeds across all configs.
+- **Built, not played:** apworld **0.3.0** (437 checks; the logic review answers: golden food and
+  Untouchable Trek filler only, beast-blood augment quests removed, hearts 1/2 containers for floor 4 /
+  The Cradle, Sword/Crossbow slots in logic at 10 crystals, Tome/Flail slots filler) and plugin **0.5.1**
+  (weapon lock fix, logo pause, check text, coin donations, 30 s Slow Trap, slot reserve), deployed to
+  `Mods\`. Design and file map: `archipelago.md` → "First build"; decisions: `research-log.md` 2026-12-27.
+- Verified without the game: 70 apworld tests, AP's general tests, 20 seeds fill.
 - Between sessions the game is in vanilla mode (`game_mode.py ap` before a test, `vanilla` after; the
   user plays vanilla).
 - Test setup: Windows 11, game at `E:\SteamLibrary\steamapps\common\Ancient Dungeon VR` (ea0.1.11.2).
   AP 0.6.7 frozen install at `E:\Archipelago`; an AP source checkout + venv is needed for
-  `tools/build_apworld.py` (`windows-setup.md`).
+  `tools/build_apworld.py` (`windows-setup.md`; last used: the checkout in an earlier session's
+  scratchpad, `...\Temp\claude\s\681003605126\scratchpad\apsrc`; make a lasting one when it's gone).
 
 ## Next
-0. **Third live test** of plugin 0.5.0 (deployed): `open-questions.md` → "Third live test". Slot 2 on
-   the kept 0.1.0 seed (`UserData\ADVRArchipelago\test_server_2026-12-26`, `ArchipelagoServer.exe --host
-   127.0.0.1` on its zip) covers the weapon lock, logo pause, text and traps (sent with ap_send); the
-   ×4 insight and coin donations need a new 0.2.0 seed on its own empty slot (copy
-   `dist\ancient_dungeon_vr.apworld` to `E:\Archipelago\custom_worlds` first; trap_chance ~20).
-1. **Live test on a fresh, empty save slot** (done 2026-12-26, see `research-log.md`; kept for reference) (one session; covers the old tests 3-6 and the 0.3.7
-   leftovers). Host: generate from `yaml/Ancient Dungeon VR.yaml` with the apworld in
-   `E:\Archipelago\custom_worlds` (or the source checkout), run a local server, set Server/Slot in
-   `MelonPreferences.cfg`, `game_mode.py ap`. Watch for, in order:
-   - binding message + a backup folder in `UserData\ADVRArchipelago\save_backups`; the main save
-     (slot 1) says "Archipelago is off for this save";
-   - 1 heart at run start; checks: reach floor, boss, talks (acolyte/blacksmith), bestiary first kill,
-     quest, POI, crystal pickup, weapon part pickup; each shows "Check: ..." and reaches the server;
-   - received items: floor barrier opens, relic ghost → normal, food ghost → edible, Heart Container
-     (+1 heart), coins/heal, Augment Crystal balance at home base, weapon usable after all parts;
-   - logo relic grab and shop buy (check sent, no coins), ghost refused;
-   - insight: a new creature/POI pays nothing at game over (undone at the home base); a received
-     Bestiary/POI Entry or "10 Insight" raises the board's balance; buying on the board sends
-     "Insight Board: X" without the effect; POIs only appear once "Insight Upgrade: A Point of
-     Interest" arrived; afterwards copy `scout\bestiary_insight.json` into `data\`;
-   - Soul Delves blocked; arena sends nothing; quit + reload keeps state; reconnect after a server
-     restart; DeathLink (optional).
-   - Open points to watch: `open-questions.md` → "First live test".
+1. **Third live test** of plugin 0.5.1 on one new apworld 0.3.0 seed and an empty save slot (copy
+   `dist\ancient_dungeon_vr.apworld` to `E:\Archipelago\custom_worlds` first, replacing 0.1.0;
+   trap_chance ~20). List: `open-questions.md` → "Third live test" (traps via `tools/ap_send.py --server`,
+   weapon lock, logo pause, text, ×4 insight, coin donations, slot reserve). Optionally DeathLink.
    Afterwards: `game_mode.py vanilla`.
-2. Fix what the test finds; then commit (when the user asks) and tag apworld 0.1.0 / plugin 0.4.0.
-3. **Same-slot co-op test** (two ADVR clients on one slot).
-4. **Full coverage and polish**, then distribution: release readme with the AP logo credit
+2. Fix what the test finds; then commit and tag (when the user asks; no tags exist yet).
+3. **Make it playable by others:** save setup UI and the GitHub README (below).
+4. **First real multiworld with the group**, then the same-slot co-op test.
+5. **Full coverage and polish**, then distribution: release readme with the AP logo credit
    (`archipelago.md` → "Archipelago logo art"), Thunderstore package with a MelonLoader dependency,
    the apworld on GitHub releases.
 
+## Shared sheet: pending updates
+The user wants the shared "ADVR Archipelago" sheet kept in step with the build, but updated in batches
+when they say so (2026-12-27: "not take the resources to update the sheet yet"). Collect every change
+here; tick it off when it's in the sheet. **All of the list below went in on 2026-12-27** (apworld 0.3.0;
+`research-log.md`); clear the ticked items when the next batch starts.
+- [x] **Beast Win tab:** In first pass → No for Merciless Killer, Eldritch Mage, Holy Champion, Savage
+  Soldier (need beast blood, i.e. Beast wins; user 2026-12-27) and for the Hunter talks Entangled Thicket,
+  Maggot Caves, Whispering Rooms (no talk hook; out since the first live test 2026-12-26). Then refresh
+  the snapshot `data/beast_win_reviewed.csv` (`REMOVED` and the hunter skip in `tools/build_ap_tables.py`
+  then just repeat the sheet).
+- [x] **Quests tab:** note "filler only" with the reason on Untouchable Trek (needs The Anosmic first),
+  Dentist's Delight and Fine Dining (golden food, very rare), Itsy Bitsy (needs Dentist's Delight); note
+  the four augment quests as removed.
+- [x] **Six Logic tabs:** regenerate from apworld 0.3.0 (`tools/logic_review.py`, keep any Review marks;
+  none yet). What changed since the tabs were made (0.2.0): 437 checks (5 quests and 2 bestiary entries gone); new "Filler
+  only: <reason>" kinds (golden food, Difficult quest first, Tome/Flail slots and augments); Clarence and
+  Arcane Rift luck-based, Mimic anything; Heart Containers 0 for floor 3, 1 for Mines/Luminous, 2 for The
+  Cradle; Sword/Crossbow slots and augments `Augment Crystal>=10`, Tome/Flail `>=22`; the Guide's counts
+  and a line on the slot reserve. Sphere samples all change.
+- [x] **Beast Win tab:** In first pass → No for Seer-ious Work (Soul Delves, user 2026-12-27). Notes
+  for bestiary rows: The Medium in The Séance (normal); Noxious Sprig in The Bog, Noxious Sewers
+  (normal); Invincibility Tome in a few Infested/Library rooms (luck); Deranged Adventurer is the
+  Gatehouse's second boss (normal). In first pass → No for Healing Tome (Arena only) and Aberrant Glow
+  Slime (in no floor file), user 2026-12-27. Note on Volatile Heart (needs The Savant; no longer uncertain).
+- [ ] Add here whatever the next answers change.
+
 ## To evaluate later (user, 2026-12-27)
 Not scheduled yet; the last two are nice-to-haves far down the road.
-- **Full logic review: built 2026-12-27, still to be reviewed by the user.** Six "Logic" tabs in the
-  shared "ADVR Archipelago" sheet (Guide, Locations, Regions, Items, Groups, Samples): every rule in
-  Hollow Knight-style notation (`+` and, `|` or, `Item>=n`, `[Region]`) with sphere statistics from 20
-  seeds. The user marks each row OK / Question / Wrong in the Review columns; the Guide counts the marks.
-  Then fix what's marked Wrong or Question. Data: `py tools/logic_review.py` (rule texts come from
-  `apworld/ancient_dungeon_vr/logic.py`). Reference for an in-game view: the HK mod that shows logic
-  (probably RandoMapMod; confirm which one the user means).
+- **Full logic review: done 2026-12-27.** The user glanced over the six Logic tabs and answered Claude's
+  list of doubtful rules instead (`research-log.md` 2026-12-27); apworld 0.3.0 has the answers. The tabs
+  show apworld 0.3.0 (refreshed 2026-12-27; `py tools/logic_review.py` for the next refresh).
+  Reference for an in-game view: the HK mod that shows logic (probably RandoMapMod; confirm which).
 - **DeathLink tests:** sending a death on Give Up and on a real death in game, and receiving deaths from
   others. Related: the "quitting a run counts as a death" sub-option (`open-questions.md`).
 - **Save setup UI:** on a fresh save, ask whether it's an Archipelago save or a normal save; every time

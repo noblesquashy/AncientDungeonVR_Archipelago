@@ -263,6 +263,7 @@ namespace ADVRArchipelago
         {
             if (!APClientMod.Active) return;
             ScanSlots();
+            Scout.LogWeaponPartTable();
         }
 
         static void ScanSlots()

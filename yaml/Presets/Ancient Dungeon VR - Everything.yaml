@@ -34,7 +34,7 @@ game: Ancient Dungeon VR
 requires:
   version: 0.6.7 # Version of Archipelago required for this yaml to work as expected.
   game:
-    Ancient Dungeon VR: 0.2.0 # Version of the world required for this yaml to work as expected.
+    Ancient Dungeon VR: 0.3.0 # Version of the world required for this yaml to work as expected.
 
 Ancient Dungeon VR:
   ################
@@ -93,7 +93,7 @@ Ancient Dungeon VR:
   heart_containers:
     # You start every run with a single heart. This many permanent Heart Containers are shuffled into
     # the item pool; each one adds a heart to every run from then on.
-    # Deeper floors expect some of them in logic: one for the third floor, two for the fourth, three for The Cradle
+    # Deeper floors expect some of them in logic: one for the fourth floor and two for The Cradle
     # (never more than this setting).
     #
     # You can define additional values between the minimum and maximum values.

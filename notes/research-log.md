@@ -456,3 +456,71 @@ and 5 multiplayer seeds generate, no warnings.
   item is used). Goal sphere mean 6.3 (2-15); deepest: Quest: Reliquary Carry 12.1, augment slots and
   augments about 9; 191 checks open at sphere 0. Difficult Quest rows have no samples (option off by
   default). **The user still has to review it** (Review columns); nothing marked yet.
+
+## 2026-12-27: logic review answers → apworld 0.3.0, plugin 0.5.1 (built, not played)
+The user found the sheet too much to go through ("on a glance things looked correct"), so Claude listed
+the rules it doubted and the user answered:
+- **Golden food is very rare:** Dentist's Delight, Fine Dining and Itsy Bitsy (Easy, but it only shows
+  after Dentist's Delight) are filler only.
+- **Easy quests behind a Difficult one:** Untouchable Trek (after The Anosmic, no-damage Sewers) is filler
+  only. Scan of the board order: the others are fine (Hale and Hearty after Feed the Friend needs only
+  items, user: keep; A Pact Sundered / A Vow Forsworn after A Contract Breached is just part pickups).
+- **Mimics are common** (Surprise! Teeth! stays; the Mimic bestiary check is no longer "rare").
+  **Mad Merchants are easy to get** (Crush Capitalism stays normal).
+- **Hearts:** floor 3 needs no Heart Container, Mines/Luminous 1 (2 hearts), The Cradle 2 (3 hearts).
+- **"Buy 5 augments" quests** (Merciless Killer, Eldritch Mage, Holy Champion, Savage Soldier) removed:
+  only 9 augments cost coins (Crossbow 3, Flail 3, Sword 2, Tome 1), the rest beast blood (cheapest:
+  Crossbow 4, Flail 6, Sword 8, Tome 11 blood; a win gives 5), so they need the Beast beaten.
+- **Augment slots:** the user disliked the 22-crystal rule. Sword and Crossbow slots (and their 5 coin
+  augments) can hold anything with 10 crystals; Tome and Flail slots and their 4 coin augments are filler
+  only. New plugin hook `Slots.cs` (prefix on `ProgressShopBeastBlood.OpenSlotBuyForCrystals`) refuses a
+  Tome/Flail slot that would leave fewer crystals than the unbought Sword/Crossbow slots cost.
+- **Bestiary Clarence and Arcane Rift** are POI-only creatures of POIs that don't always spawn: now rare.
+- User confident that buying a logo relic counts for Big Spender. Quest checks go out when the game marks
+  the quest done (`AchievementDiskRepresentation.Unlock`, usually mid-run), not at the board.
+- Found while doing it: removing the Hunter talks had freed ids 7776009-7776011 (used in the 0.1.0 seed).
+  `build_ap_tables.py` now keeps `RETIRED_LOCATION_IDS` (those three and the four removed quests) out of
+  reuse; `REMOVED` and `FILLER_ONLY` hold the new decisions.
+- Result (before the next entry): 440 locations; 69 apworld tests green; 20 seeds (1000-1019) fill. Mean spheres: Sword slot 1
+  3.1 (was ~9), Crossbow slot 4 6.7, Library 3.9, Mines 4.8, Cradle 6.1. The six Logic tabs in the shared
+  sheet still show the 0.2.0 rules. Plugin 0.5.1 also accepts 0.2.0 seeds.
+
+## 2026-12-27: more answers, weapon parts from the game files
+- **Weapon parts don't need the POI upgrade.** The parts come from a scrying-glass event
+  (`SpecialEventGraph.GetPotentialWeaponUnlock`, object entries `crossbow_in_poi`, `tome_in_poi`,
+  `flail_in_poi`, `accessories_in_poi`: "in_poi" is only a name). On a fresh save with no insight
+  upgrades (scout 2026-12-25 17:21) the game offered `crossbow_in_poi` in the Gatehouse and it was picked
+  up. Scout logs, offers per floor: crossbow OG, SC, FL; tome FL, NS, WR, ID; flail LD. One weapon at a
+  time (the tome was offered only after the crossbow's 3 parts). Each weapon has `AllowedFloors`
+  (`WeaponPartSpawnData`, built in code); int arrays of floor values in global-metadata.dat suggest
+  [ID, OG, NS, SC, FL, WR] (crossbow?), [FL, WR, ID, NS, SC] (tome?), [ID, NS, SC, GM, LD] or [SC, WR, LD]
+  (flail?). The logic only uses floors seen, so it's safe; plugin 0.5.1 logs the real table once.
+  DUNGEON_FLOOR values: OG 1, SC 2, ET 3, ID 10, NS 11, MC 12, FL 100, Sealed Apocrypha 101, WR 102,
+  SA 103, GM 1000, LD 1001, Cradle 10000.
+- User answers: side openings (Gatehouse → Maggot Caves, Library → Scorched Archives) are always there;
+  Jackpot! is medium, fine; Orb Some Trio very easy, Insistent Demands a bit harder, both fine; The
+  Gatekeeper/Delver/Librarian stay as they are; Talk: Blacksmith - Augment Crystals may hold anything.
+- **Seer-ious Work** removed (it belongs to the Soul Delves; user). **The Medium** is in The Séance (user;
+  the POI always spawns): a normal check now. Found in the floor files: **Noxious Sprig** in The Bog (all
+  three layouts; The Bog always spawns): Noxious Sewers, normal. **Invincibility Tome**: a few room
+  layouts in Infested Dungeon, Forgotten Library and sealed rooms of GM/LD: Infested Dungeon, rare.
+- Arena-only scan of every bestiary check against the floor files (`*.roomdump`, POI `.room`): the only
+  creatures missing outside Arena rooms that the game doesn't spawn in code are the Healing Tome (Arena
+  rooms only) and the Deranged Adventurer (Arena encounters only; a boss, so maybe picked in code too).
+  Both stay filler only until the user says whether they've seen them outside the Arena.
+- 439 locations; 69 tests green; plugin rebuilt with the new table.
+- Follow-up: the **Deranged Adventurer** is the Gatehouse's second boss (sound `BOSS_OG_DERANGED_ADVENTURER_*`;
+  first live test 2026-12-26: King Slime at 22:38, the Deranged Adventurer at 22:50 on the fresh AP save, no
+  Beast win). Now a normal check. **Healing Tome** and **Aberrant Glow Slime** removed (user), with their
+  Bestiary Entry items; ids retired (`RETIRED_LOCATION_IDS`, new `RETIRED_ITEM_IDS`). Volatile Heart stays
+  (user: blocked by The Savant). 437 locations, 323 item kinds; 69 tests green.
+- **Volatile Heart** no longer uncertain (user): its rule asks for The Savant's chain (`rules.py`
+  `RELIC_AFTER_QUEST`; the_savant.lua `achievement.unlocksItem`). Still luck-based like every relic find.
+  How it spawns stays unknown (no pool, weight 0, `RegisterEtherealHeart`; Willful Hearts' reroll list
+  names only the five other hearts). Nothing is marked uncertain any more. 70 tests green.
+- **Shared sheet updated** (user asked): Beast Win (augment quests, Seer-ious Work, Hunter talks, Healing
+  Tome, Aberrant Glow Slime → No; notes on Volatile Heart, Deranged Adventurer, Invincibility Tome,
+  Noxious Sprig, The Medium), Quests notes (filler only, removed), the six Logic tabs from apworld 0.3.0
+  (7 rows and 2 items gone, 44 rule/holds cells, 6 regions, new 20-seed samples; the Guide's counts match
+  a local recount: 438 rows, goal mean sphere 5.6, 0 filler-only checks with progression).
+  `data/beast_win_reviewed.csv` refreshed to match (tables unchanged, 437 checks).

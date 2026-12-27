@@ -30,6 +30,35 @@ namespace ADVRArchipelago
         static readonly Dictionary<string, int> _counts = new();
         static IntPtr _subscribedTo = IntPtr.Zero;
 
+        static bool _partTableLogged;
+
+        /// <summary>Logs the game's weapon part table once, Scout on or off: the floors each weapon's parts may spawn
+        /// on (SpecialEventGraph._weaponPartsSpawnData). Seen so far: crossbow OG/SC/FL, tome ID/NS/FL/WR, flail LD;
+        /// the metadata suggests more floors, so this settles the logic's part rules (rules.py part_access).</summary>
+        public static void LogWeaponPartTable()
+        {
+            if (_partTableLogged) return;
+            try
+            {
+                var table = SpecialEventGraph._weaponPartsSpawnData;
+                if (table == null) return; // not built yet: try again at the next poll
+                _partTableLogged = true;
+                foreach (var kv in table)
+                {
+                    var floors = new List<string>();
+                    var allowed = kv.Value?.AllowedFloors;
+                    if (allowed != null)
+                        foreach (var f in allowed) floors.Add(f.ToString());
+                    APClientMod.Log.Msg($"[AP] weapon parts {kv.Key} ({kv.Value?.ObjectMapperEntry}): {string.Join(", ", floors)}");
+                }
+            }
+            catch (Exception e)
+            {
+                _partTableLogged = true;
+                APClientMod.Log.Warning("[AP] weapon part table: " + e.Message);
+            }
+        }
+
         /// <summary>Creates the Scout setting; if on, opens a new log and installs the hooks.</summary>
         public static void Init(MelonPreferences_Category cat, HarmonyLib.Harmony harmony)
         {

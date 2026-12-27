@@ -67,25 +67,66 @@ BOSS_FLOOR = {
     "boss_doomshroom": "INFESTED_DUNGEON", "boss_fly_hive": "NOXIOUS_SEWERS",
     "boss_rabid_bestiary": "FORGOTTEN_LIBRARY", "boss_wr_cursed_masterpiece": "WHISPERING_ROOMS",
     "boss_elder_skeleton": "GLOAMING_MINES", "boss_crystal_prisom": "LUMINOUS_DEPTHS",
+    # the Gatehouse's other boss (first live test 2026-12-26: killed on a fresh AP save, no Beast win needed)
+    "boss_deranged_adventurer": "OVERGROWN_GATEHOUSE",
 }
 # Bestiary entries that can turn up on any floor (shops, chests, insight-upgrade spawns).
 ANY_FLOOR_ENEMIES = {"enemy_chest_mimic", "enemy_corrupted_shopkeeper", "enemy_shopkeeper_corrupted_mask",
                      "enemy_slime_golden"}
 SPECIAL_ENEMY_FLOOR = {"poi_arcane_rift": "FORGOTTEN_LIBRARY", "poi_clarence": "ENTANGLED_THICKET",
-                       "poi_seance_ghost": "WHISPERING_ROOMS", "enemy_id_maggot_jockey": "INFESTED_DUNGEON"}
+                       "poi_seance_ghost": "WHISPERING_ROOMS", "enemy_id_maggot_jockey": "INFESTED_DUNGEON",
+                       # The Bog's three layouts (noxious_sewers/pois/ns_erthu_poi_the_bog*.room); The Bog always spawns
+                       "enemy_poi_poison_sentry": "NOXIOUS_SEWERS",
+                       # a few room layouts: Infested Dungeon (2), Forgotten Library (1), sealed rooms in GM/LD
+                       "enemy_invincibility_tome": "INFESTED_DUNGEON"}
+# Only in some room layouts, so a run may not have them (luck, like the aberrant enemies).
+FEW_ROOMS_ENEMIES = {"enemy_invincibility_tome"}
 # Where or how these spawn isn't known yet. They stay checks (the group kept them), but the world
 # never puts anything important there, so a wrong guess can't block a seed.
+# 2026-12-27: The Medium (The Seance, user), Noxious Sprig (The Bog), the Invincibility Tome (floor files) and the
+# Deranged Adventurer (the Gatehouse's other boss, live test) were found; Healing Tome and Aberrant Glow Slime
+# are removed (REMOVED).
 UNCERTAIN = {
-    "bestiary": {"enemy_healing_tome", "enemy_invincibility_tome", "enemy_bg_slime_rotten_abberrant",
-                 "boss_deranged_adventurer", "poi_seance_ghost", "enemy_poi_poison_sentry"},
-    # Seer-ious Work: needs special event 1000 ("remind a sealed soul"); where that happens isn't known.
-    "quest": {"journals"},
-    # weight 0 and no pool: spawns only as a kind of ethereal heart (game.RegisterEtherealHeart); when is unknown.
-    "relic": {"volatile_heart"},
+    "bestiary": set(),
+    "quest": set(),
+    # Volatile Heart (weight 0, no pool, an ethereal heart) is no longer uncertain: The Savant unlocks it and the
+    # world asks for that quest's chain (rules.py RELIC_AFTER_QUEST; user, 2026-12-27).
+    "relic": set(),
 }
 # Grinds that only get done with most of the relic pool unlocked: 500 relics taken in total, 30 in one run.
 # Kept as checks (group decision) but never hold anything important.
 GRIND = {"quest": {"they_belong_in_a_museum", "reliquary_carry"}}
+# Checks that stay but never hold anything important (user, 2026-12-27, logic review), with the reason.
+FILLER_ONLY = {
+    ("quest", "untouchable_trek"): "needs The Anosmic (a Difficult no-damage quest) done first",
+    ("quest", "dentist_delight"): "needs a golden food (very rare)",
+    ("quest", "fine_dining"): "needs a golden dragonfruit (very rare)",
+    ("quest", "itsy_bitsy"): "needs Dentist's Delight (a golden food) done first",
+}
+# Augment slots: crystals go to the Sword and Crossbow slots first (the plugin refuses a Tome or Flail slot that
+# would leave too few crystals for them), so only those can hold anything important (user, 2026-12-27).
+FILLER_ONLY_WEAPONS = {"magicwand": "Tome & Wand slots come after the Sword and Crossbow slots",
+                       "flailbomb": "Flail & Bomb slots come after the Sword and Crossbow slots"}
+# "Buy at least 5 different augments" for one weapon: only 1-3 augments per weapon cost coins, the rest beast
+# blood, which takes Beast fights (5 per win). Not checks (user, 2026-12-27: they need the Beast beaten).
+# Seer-ious Work belongs to the Soul Delves, which are out (user, 2026-12-27).
+# Healing Tome: only in Arena rooms in the floor files; Aberrant Glow Slime: in no floor file (user, 2026-12-27:
+# take both out). Their Bestiary Entry items go with them.
+REMOVED = {"quest": {"merciless_killer", "eldritch_mage", "holy_champion", "savage_soldier", "journals"},
+           "bestiary": {"enemy_healing_tome", "enemy_bg_slime_rotten_abberrant"}}
+# Ids given out before and no longer used: never hand them out again.
+RETIRED_LOCATION_IDS = {
+    7776009: "Talk: Hunter - Entangled Thicket", 7776010: "Talk: Hunter - Maggot Caves",
+    7776011: "Talk: Hunter - Whispering Rooms",  # apworld 0.1.0
+    7773017: "Quest: Eldritch Mage", 7773028: "Quest: Holy Champion", 7773034: "Quest: Merciless Killer",
+    7773042: "Quest: Savage Soldier", 7773032: "Quest: Seer-ious Work",  # apworld 0.2.0
+    7774019: "Bestiary: Aberrant Glow Slime", 7774037: "Bestiary: Healing Tome",  # apworld 0.2.0
+}
+RETIRED_ITEM_IDS = {
+    7781019: "Bestiary Entry: Aberrant Glow Slime", 7781037: "Bestiary Entry: Healing Tome",  # apworld 0.2.0
+}
+# Creatures that only live in a point of interest that doesn't always spawn: as luck-based as their POI.
+POI_ONLY_CREATURES = {"poi_arcane_rift", "poi_clarence"}
 
 CRYSTAL_EVENT_NAMES = {
     "ChallengeChestCompleted": "Finish a Challenge Chest",
@@ -224,10 +265,15 @@ def main() -> None:
 
     OUT.mkdir(parents=True, exist_ok=True)
     loc_ids = Ids(LOCATION_BASE, LOC_BLOCK, load_existing(OUT / "locations.json"))
+    loc_ids.used |= set(RETIRED_LOCATION_IDS)
     item_ids = Ids(ITEM_BASE, ITEM_BLOCK, load_existing(OUT / "items.json"))
+    item_ids.used |= set(RETIRED_ITEM_IDS)
     locations: list[dict] = []
 
     def add_loc(cat, key, name, region, fixed=None, **extra):
+        if key in REMOVED.get(cat, ()):
+            return
+        extra.setdefault("filler_only", FILLER_ONLY.get((cat, key)))
         entry = {"id": loc_ids.get(cat, key, fixed), "name": name, "category": cat, "key": key, "region": region}
         entry.update({k: v for k, v in extra.items() if v})
         locations.append(entry)
@@ -262,8 +308,11 @@ def main() -> None:
                     grind=rid in GRIND["quest"])
         elif cat == "Bestiary":
             add_loc("bestiary", rid, f"Bestiary: {bestiary_name(name)}", LABEL[floor_of_bestiary(rid)],
-                    rare=rid.startswith("abberrant") or "(Special)" in name or "(Aberrant)" in name
-                    or rid in ANY_FLOOR_ENEMIES - {"enemy_corrupted_shopkeeper", "enemy_shopkeeper_corrupted_mask"},
+                    # Mimics are common (user, 2026-12-27); the Golden Slime is luck even with its upgrade.
+                    # The Medium is "(Special)" but lives in The Seance, which always spawns (user, 2026-12-27).
+                    rare=(rid.startswith("abberrant") or "(Special)" in name or "(Aberrant)" in name
+                          or rid == "enemy_slime_golden" or rid in POI_ONLY_CREATURES or rid in FEW_ROOMS_ENEMIES)
+                    and rid != "poi_seance_ghost",
                     uncertain=rid in UNCERTAIN["bestiary"])
         elif cat == "POIs":
             floor_label = r[how_col].split(";")[0].strip()
@@ -286,11 +335,13 @@ def main() -> None:
                 add_loc("crystal", rid, f"Crystal: {LABEL[floor_enum]} {m.group(2)}", LABEL[floor_enum], rare=True)
         elif cat == "Augment slots":
             w, n = re.match(r"(\w+)_slot_(\d)", rid).groups()
-            add_loc("augment_slot", f"{w}:{n}", f"Augment Slot: {WEAPON_LABEL[w]} {n}", HOME)
+            add_loc("augment_slot", f"{w}:{n}", f"Augment Slot: {WEAPON_LABEL[w]} {n}", HOME,
+                    filler_only=FILLER_ONLY_WEAPONS.get(w))
         elif cat == "Augments":
             shop, aug = rid.split(":")
             w = shop.split("_")[1]
-            add_loc("augment", rid, f"Augment: {WEAPON_LABEL[w]} - {name.split(':', 1)[1].strip()}", HOME)
+            add_loc("augment", rid, f"Augment: {WEAPON_LABEL[w]} - {name.split(':', 1)[1].strip()}", HOME,
+                    filler_only=FILLER_ONLY_WEAPONS.get(w))  # an augment sits in a slot of its weapon
         elif cat == "Weapon parts":
             m = re.match(r"(\w+)_parts$", rid)
             if not m:

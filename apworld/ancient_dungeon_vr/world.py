@@ -7,7 +7,7 @@ from . import items, locations, regions, rules, web_world
 from . import options as advr_options  # renamed: World already has an "options" attribute
 
 # Bumped together with archipelago.json's world_version; the client warns on a mismatch.
-WORLD_VERSION = "0.2.0"
+WORLD_VERSION = "0.3.0"
 
 
 class AncientDungeonVRWorld(World):
