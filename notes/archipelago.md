@@ -111,25 +111,35 @@ barriers, locks, checks or writes). Per-seed state lives outside the save in
 `UserData\ADVRArchipelago\seeds\<seed_slot>\state.json` (atomic write + `.prev`, plus `journal.txt`).
 Backups of the whole `Slot_N` folder + `save_metadata.json` go to `UserData\ADVRArchipelago\save_backups`
 on binding, on the first load of a bound save each launch, and before any `ResetSaveSlot` (the menu's
-delete). Nothing is ever pruned. The only save writes: `ap_binding` and the crystal balance
-(`augment_crystals`).
+delete). Nothing is ever pruned. The only save writes: `ap_binding`, the crystal balance
+(`augment_crystals`), and coin donations from items (`grand_library_coins` + `ap_donation_coins_granted`,
+the coins added so far, written together at home base so no item is added twice or lost).
 
 **Insight (user, 2026-12-26):** doing things in game never pays insight; only received items do:
-"Bestiary Entry: X" (101, the creature's own amount from the game's enemy registry, read in game and dumped
-to `scout\bestiary_insight.json` → copy to `data\` for the tables), "POI Entry: X" (17, `poi.insightOnFind`
-3-8), "10 Insight" / "25 Insight". The plugin keeps `player_insight` = received insight - prices of board
-purchases at the home base (`Insight.cs`), which undoes the game-over payout and quest insight rewards.
+"Bestiary Entry: X" (101, the creature's own amount from the game's enemy registry: 1 each, bosses 5;
+`data/bestiary_insight.json`), "POI Entry: X" (17, `poi.insightOnFind` 3-8), each **× 4** (user, 2026-12-27:
+948 in all, more than the board's 673; `items.ENTRY_INSIGHT_SCALE`, sent as slot data
+`entry_insight_scale`, older seeds 1), and "10 Insight" (YAML `insight_injections`, 0-10, default 5; "25
+Insight" no longer used, id kept). The plugin's balance = received insight - prices of board purchases
+(`Insight.cs`), shown on the board's number; the game's own count is ignored.
 **Insight board both ways:** the Acolyte's 24 upgrades (`data/insight_upgrades.csv`, 673 insight in all) are
 checks "Insight Board: X" (normal price, next in a chain opens after buying the one before, as vanilla)
 and items "Insight Upgrade: X" (the effect). `IsBought` follows the item except inside the board's UI.
 Board checks within 2 purchases (Hidden Passages; Devilish Deals, Exotic Delicacies, Jackpot Junction,
 Orbs Galore: 58 insight) hold anything (user, 2026-12-26): their rule is 58 counted insight. Counted =
-the first top-up "10 Insight"/"25 Insight" items, made progression_skip_balancing; `world.collect` adds
-their value to the state count `_insight`. The plugin refuses a deeper purchase that would leave less
-insight than the unbought early ones cost, so they stay affordable in any buying order. Deeper board
-checks are EXCLUDED and never hold our insight items (finite currency). The pool tops up "10 Insight"
-(or "25 Insight" when space is short) until the insight outside the board is ≥ 1.15 × 673 (bestiary
-entries counted as 1 until their amounts are known).
+the "10 Insight" items, then the entries that pay most, until 58, made progression_skip_balancing
+(`items.count_early_board_insight`); `world.collect` adds their value to the state count `_insight`. The
+plugin refuses a deeper purchase that would leave less insight than the unbought early ones cost, so they
+stay affordable in any buying order. Deeper board checks are EXCLUDED and never hold our insight items
+(finite currency). Generation fails if the pool's insight is below 673 (a data mistake).
+**What checks show (user, 2026-12-27):** in the dungeon only whose item ("Bob's item" / "Your item", name
+and description of a logo relic, shop or not); at home base the name says whose item and the description
+names it: insight board upgrades, and coin augments until bought (then their own text, since the augment
+is still what the player equips). No progression/useful/trap wording. `Scouts.cs` (scouts relic, board
+and augment locations).
+**Coin donations (user, 2026-12-27):** "20 Coin Donation" (YAML `coin_donations`, 0-10, default 5): 20
+coins in the home base donation glasses, added at home base (`Grants.CoinDonations`). Random filler is only
+10 Coins and Heal (plus traps: Damage Trap half a heart, Slow Trap 30 s).
 Upgrades that gate checks (all progression): A Point of Interest (every POI, POI creatures, Grand
 Cartographer, Second Sight), Hidden Passages (secret-room quests; with Devilish Deals the SPECIAL-pool
 relics: statues/secret rooms), Orbs Galore (orb quests, Alchemist's Mark), Exotic Delicacies (steak,
@@ -137,8 +147,10 @@ dragonfruit), Gourmet Selections (yam, beet, plum, pear, orange, cheese, chicken
 Shiney Slimey (Golden Slime), Willful Hearts (5 Heart relics), Precious Pottery (golden pots). Hidden
 board milestones `prog_X_unlocked` (open later quests) follow the same items.
 
-**What items do:** floors/connectors open barriers; relics and food stop being ghosts; weapon =
-`IsUnlocked` postfix once all part items arrived (no save writes); Heart Containers set each new run
+**What items do:** floors/connectors open barriers; relics and food stop being ghosts; weapon = usable once
+all part items arrived (no save writes): the `IsUnlocked` postfix alone didn't hold (live test 2026-12-26),
+so the prep screen's weapon button refuses and shows "(locked: n/N parts)", and a locked combo is swapped
+for Sword & Knife in `GetSelectedWeaponCombo`/`GetPlayerWeaponCombo`/`Inventory.ApplyWeaponCombo`; Heart Containers set each new run
 to 1 + N hearts (+1 at once if one arrives mid-run); crystals: balance at home base = received + 2
 (anvil gift) - bought slot prices; one-shots (coins, heal, traps) inside a run, one every 1.5 s. AP
 relics are forced into the relic pool (`HasUnlockedItem` postfix). Arena and Soul Delves are outside

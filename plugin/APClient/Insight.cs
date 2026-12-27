@@ -17,7 +17,9 @@ namespace ADVRArchipelago
     ///   discoveries - prices of IsBought upgrades (live test 2026-12-26: the board showed 22 - 3 = 19 while
     ///   the save's player_insight said 49; the slot menu said 22 - 95 = -73 with three upgrade items in).
     ///   So the getter is answered instead: insight of received items - prices of upgrades bought on the
-    ///   board. Board, purchases and slot menu all read it; the game-over screen's count is only shown.
+    ///   board. The board doesn't go through the getter (it showed the vanilla count, live test 2026-12-26),
+    ///   so it is taken over too: its number shows the AP balance, its buy button follows it, and when the
+    ///   game's own count refuses a purchase the AP balance covers, the plugin makes it (OnBuy).
     /// - The board: buying an upgrade (normal price) is a check (Checks.AugmentPost); its effect only starts
     ///   once its "Insight Upgrade: X" item arrives. ProgressDiskRepresentation.IsBought is tied to the item for
     ///   the Acolyte's upgrades, except inside the board's own UI ("raw" mode), which sees real purchases: an
@@ -63,9 +65,14 @@ namespace ADVRArchipelago
             Raw(typeof(ProgressShopInsight), "Start", "OnPlayerPresenceChanged", "UpdateShopToItem", "SetupShop",
                 "_Start_b__28_0");
             foreach (var mi in AccessTools.GetDeclaredMethods(typeof(ProgressShopInsight)))
+            {
                 if (mi.Name == "Buy")
-                    try { harmony.Patch(mi, prefix: Get(nameof(BuyPre)), postfix: rawOff); ok++; }
+                    try { harmony.Patch(mi, prefix: Get(nameof(BuyPre)), postfix: Get(nameof(BuyPost))); ok++; }
                     catch (Exception e) { APClientMod.Log.Warning($"[AP] insight: can't patch Buy: {e.Message}"); }
+                else if (mi.Name is "Start" or "SetupShop" or "UpdateShopToItem" or "OnPlayerPresenceChanged")
+                    try { harmony.Patch(mi, postfix: Get(nameof(ShopRefreshPost))); ok++; }
+                    catch (Exception e) { APClientMod.Log.Warning($"[AP] insight: can't patch {mi.Name}: {e.Message}"); }
+            }
             // the hover text too: it shows "???" unless IsUnlocked (predecessor bought), live test 2026-12-26
             Raw(typeof(ProgressItemUI), "UpdateInfosInsight", "OnButtonPress", "OnPointerEnter", "OnPointerExit");
             Raw(typeof(ProgressShopInsight), "ShowHoverInfo");
@@ -122,29 +129,94 @@ namespace ADVRArchipelago
             return reserve;
         }
 
-        /// <summary>Runs before the board's Buy (raw mode on until its postfix). False refuses the purchase.</summary>
+        static ProgressHandler.ProgressDiskRepresentation _buying; // allowed by BuyPre, finished by BuyPost
+
+        /// <summary>Runs before the board's Buy (raw mode on until its postfix). Pays from the AP balance: false
+        /// refuses the purchase (too little insight, or insight kept for the early upgrades).</summary>
         static bool BuyPre(ProgressShopInsight __instance)
         {
             _raw++;
+            _buying = null;
             try
             {
                 if (!APClientMod.Active || Checks.InSideMode()) return true;
                 var pr = __instance?._currentSelectedProgressItem?.progressRepresentation;
-                if (pr == null || pr.npcId != Npc || !Board().ContainsKey(pr.id) || IsEarly(pr.id) || pr.IsBought())
-                    return true;
-                int reserve = EarlyReserve();
+                if (pr == null || pr.npcId != Npc || !Board().ContainsKey(pr.id) || pr.IsBought() || !pr.IsUnlocked())
+                    return true; // not ours, or the game refuses it anyway
                 int balance = Balance();
                 if (balance < 0) return true;
-                if (balance - pr.price >= reserve) return true;
-                Messages.Show($"Keep {reserve} insight for the first five upgrades on the board, or buy them first");
-                APClientMod.Log.Msg($"[AP] insight: refused {pr.id} ({pr.price}), balance {balance}, early ones need {reserve}");
-                return false;
+                if (balance < pr.price)
+                {
+                    Messages.Show($"Not enough insight: {balance} of {pr.price}");
+                    return false;
+                }
+                int reserve = IsEarly(pr.id) ? 0 : EarlyReserve();
+                if (balance - pr.price < reserve)
+                {
+                    Messages.Show($"Keep {reserve} insight for the first five upgrades on the board, or buy them first");
+                    APClientMod.Log.Msg($"[AP] insight: refused {pr.id} ({pr.price}), balance {balance}, early ones need {reserve}");
+                    return false;
+                }
+                _buying = pr;
+                return true;
             }
             catch (Exception e)
             {
                 APClientMod.Log.Warning("[AP] insight buy check: " + e.Message);
                 return true;
             }
+        }
+
+        /// <summary>After the board's Buy: if the game's own count refused what the AP balance pays for, buy it.</summary>
+        static void BuyPost(ProgressShopInsight __instance)
+        {
+            if (_raw > 0) _raw--;
+            var pr = _buying;
+            _buying = null;
+            if (pr == null) return;
+            try
+            {
+                if (!Purchased(pr))
+                {
+                    pr.OnBuy(); // the game's own purchase step (Checks.AugmentPost sends the check)
+                    APClientMod.Log.Msg($"[AP] insight: bought {pr.id} from the AP balance (the game's own count was short)");
+                    try { __instance.buyParticles?.Play(); } catch { }
+                    try { GameHandler.INSTANCE?.RefreshHomeBaseUIs(); } catch { }
+                    try { __instance.UpdateShopToItem(__instance._currentSelectedProgressItem); } catch { }
+                }
+                _cacheFrame = -1;
+                ShowBalance(__instance);
+            }
+            catch (Exception e) { APClientMod.Log.Warning("[AP] insight buy: " + e.Message); }
+        }
+
+        static readonly System.Text.RegularExpressions.Regex Number = new(@"-?\d+(?![^<]*>)"); // a number outside rich-text tags like <sprite=0>
+
+        /// <summary>The board's insight number shows the AP balance; its buy button follows it.</summary>
+        static void ShowBalance(ProgressShopInsight shop)
+        {
+            if (shop == null || !APClientMod.Active || Checks.InSideMode()) return;
+            int b = Balance();
+            if (b < 0) return;
+            var txt = shop.txtAmountCurrency;
+            if (txt != null)
+            {
+                var old = txt.text ?? "";
+                var now = Number.IsMatch(old) ? Number.Replace(old, b.ToString(), 1) : b.ToString();
+                if (now != old) txt.text = now;
+            }
+            var pr = shop._currentSelectedProgressItem?.progressRepresentation;
+            if (shop.buyButton != null && pr != null && pr.npcId == Npc && Board().ContainsKey(pr.id))
+            {
+                _raw++;
+                try { shop.buyButton.interactable = !pr.IsBought() && pr.IsUnlocked() && b >= pr.price; }
+                finally { _raw--; }
+            }
+        }
+
+        static void ShopRefreshPost(ProgressShopInsight __instance)
+        {
+            try { ShowBalance(__instance); } catch { }
         }
         static void RawOff() { if (_raw > 0) _raw--; }
 
@@ -178,11 +250,15 @@ namespace ADVRArchipelago
 
         static bool _textLogged;
 
+        /// <summary>The check behind a board upgrade, or behind a coin augment not bought yet (once bought, the
+        /// augment's own text is back: it is still the augment the player equips).</summary>
         static bool Scouted(ProgressHandler.ProgressDiskRepresentation pr, out APConnection.NetworkItem item)
         {
             item = default;
-            return APClientMod.Active && pr != null && pr.npcId == Npc && !Checks.InSideMode()
-                   && Board().TryGetValue(pr.id, out var loc) && Scouts.TryGet(loc, out item);
+            if (!APClientMod.Active || pr == null || Checks.InSideMode()) return false;
+            if (pr.npcId == Npc) return Board().TryGetValue(pr.id, out var loc) && Scouts.TryGet(loc, out item);
+            var aug = GameData.Location("augment", $"{pr.npcId}:{pr.id}");
+            return aug != null && !Session.IsChecked(aug) && Scouts.TryGet(aug, out item);
         }
 
         static void NamePost(ProgressHandler.ProgressDiskRepresentation __instance, ref string __result)
@@ -191,7 +267,7 @@ namespace ADVRArchipelago
             {
                 if (!Scouted(__instance, out var it)) return;
                 var vanilla = __result;
-                __result = Scouts.Title(it);
+                __result = Scouts.Whose(it);
                 if (!_textLogged) { _textLogged = true; APClientMod.Log.Msg($"[AP] insight: board text \"{vanilla}\" -> \"{__result}\""); }
             }
             catch { }
@@ -202,7 +278,7 @@ namespace ADVRArchipelago
             try
             {
                 if (!Scouted(__instance, out var it)) return;
-                __result = Scouts.Describe(it);
+                __result = Scouts.Title(it);
             }
             catch { }
         }
@@ -213,6 +289,17 @@ namespace ADVRArchipelago
         public static int ValueOf(ItemEntry item)
         {
             if (item == null) return 0;
+            int scale = item.Category == "bestiary_entry" || item.Category == "poi_entry" ? EntryScale : 1;
+            int v = GameAmount(item);
+            return v < 0 ? -1 : v * scale;
+        }
+
+        /// <summary>Bestiary and POI entries pay this many times the game's amount: the seed's
+        /// entry_insight_scale (apworld 0.2.0: 4, so the entries alone pay for the whole board); 1 for older seeds.</summary>
+        public static int EntryScale => Session.SlotInt("entry_insight_scale", Session.Offline ? 4 : 1);
+
+        static int GameAmount(ItemEntry item)
+        {
             if (item.Insight >= 0) return item.Insight;
             if (item.Category != "bestiary_entry") return 0;
             if (_bestiaryValues.TryGetValue(item.Key, out var v)) return v;
@@ -234,6 +321,13 @@ namespace ADVRArchipelago
         {
             if (!APClientMod.Active || Checks.InSideMode()) return;
             if (!_dumped) DumpBestiaryValues();
+            if (floor == DUNGEON_FLOOR.HOME_BASE)
+                try
+                {
+                    foreach (var shop in UnityEngine.Object.FindObjectsByType<ProgressShopInsight>(UnityEngine.FindObjectsSortMode.None))
+                        ShowBalance(shop);
+                }
+                catch { }
             int b = Balance();
             if (b >= 0 && b != _lastLogged)
             {

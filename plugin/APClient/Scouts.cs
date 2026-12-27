@@ -3,10 +3,10 @@ using System.Collections.Generic;
 namespace ADVRArchipelago
 {
     /// <summary>
-    /// What sits at the checks the game shows as things you can look at: AP-logo relics and the insight
-    /// board. The game shows the check's item instead of its own name and description (user, 2026-12-26:
-    /// "the check grabbing the relic unlocks should be listed, overwriting the relic name and description";
-    /// the board likewise, price kept). Asked once per connection with LocationScouts, which makes no hints.
+    /// What sits at the checks the game shows as things you can look at: AP-logo relics, the insight board
+    /// and the Blacksmith's coin augments. Asked once per connection with LocationScouts, which makes no hints.
+    /// What is shown (user, 2026-12-27): in the dungeon only whose item it is ("Bob's item"); at home base
+    /// whose item as the name and the item itself as the description (prices kept).
     /// Only locations this seed has are asked: the server refuses the whole request otherwise.
     /// </summary>
     public static class Scouts
@@ -24,7 +24,8 @@ namespace ADVRArchipelago
             _items.Clear();
             var ids = new List<long>();
             foreach (var l in GameData.Locations)
-                if ((l.Category == "relic" || l.Category == "insight_upgrade") && APConnection.SlotLocations.Contains(l.Id))
+                if ((l.Category == "relic" || l.Category == "insight_upgrade" || l.Category == "augment")
+                    && APConnection.SlotLocations.Contains(l.Id))
                     ids.Add(l.Id);
             APConnection.ScoutLocations(ids);
         }
@@ -32,7 +33,7 @@ namespace ADVRArchipelago
         static void Got(List<APConnection.NetworkItem> items)
         {
             foreach (var it in items) _items[it.Location] = it;
-            APClientMod.Log.Msg($"[AP] scouted {items.Count} relic and insight board checks (no hints made)");
+            APClientMod.Log.Msg($"[AP] scouted {items.Count} relic, insight board and augment checks (no hints made)");
         }
 
         public static bool TryGet(LocationEntry loc, out APConnection.NetworkItem item)
@@ -44,13 +45,8 @@ namespace ADVRArchipelago
         /// <summary>The item's name, as its own game calls it.</summary>
         public static string Title(APConnection.NetworkItem it) => APConnection.ItemName(it.Item, it.Player);
 
-        /// <summary>Whose it is and how much it matters, e.g. "Your progression item", "Bob's useful item".</summary>
-        public static string Describe(APConnection.NetworkItem it)
-        {
-            var whose = it.Player == APConnection.Slot ? "Your" : APConnection.PlayerName(it.Player) + "'s";
-            var kind = (it.Flags & 1) != 0 ? "progression item" : (it.Flags & 2) != 0 ? "useful item"
-                     : (it.Flags & 4) != 0 ? "trap" : "item";
-            return $"{whose} {kind}";
-        }
+        /// <summary>Whose it is: "Your item", "Bob's item" (no progression/useful/trap wording, user 2026-12-27).</summary>
+        public static string Whose(APConnection.NetworkItem it)
+            => it.Player == APConnection.Slot ? "Your item" : APConnection.PlayerName(it.Player) + "'s item";
     }
 }

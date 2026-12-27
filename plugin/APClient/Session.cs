@@ -44,6 +44,31 @@ namespace ADVRArchipelago
         static long _inboxLength = -1;
         static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
+        /// <summary>A number from the seed's slot data: live when connected, else as last seen for this session.</summary>
+        public static int SlotInt(string name, int fallback)
+        {
+            try
+            {
+                var sd = APConnection.SlotData;
+                if (sd.ValueKind != JsonValueKind.Object && !string.IsNullOrEmpty(_s?.SlotDataJson))
+                    sd = JsonDocument.Parse(_s.SlotDataJson).RootElement;
+                if (sd.ValueKind == JsonValueKind.Object && sd.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number)
+                    return v.GetInt32();
+            }
+            catch { }
+            return fallback;
+        }
+
+        /// <summary>Keeps the seed's slot data with the session (for play while the server is away).</summary>
+        public static void KeepSlotData(JsonElement sd)
+        {
+            if (_s == null || sd.ValueKind != JsonValueKind.Object) return;
+            var text = sd.GetRawText();
+            if (text == _s.SlotDataJson) return;
+            _s.SlotDataJson = text;
+            Save();
+        }
+
         public static bool Open => _s != null;
         public static string Binding => _s?.Binding;
         public static bool Offline => _s?.Binding == OfflineBinding;

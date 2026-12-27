@@ -176,16 +176,35 @@ class TestInsightUpgrades(AncientDungeonVRTestBase):
 
     def test_early_board_needs_insight(self) -> None:
         self.assertFalse(self.can_reach_location("Insight Board: Hidden Passages"))
+        from ..items import INSIGHT_ITEMS
+        from ..locations import EARLY_BOARD_INSIGHT
         counted = [i for i in self.multiworld.itempool
-                   if i.player == self.player and i.advancement and i.name in ("10 Insight", "25 Insight")]
-        self.assertTrue(counted)
+                   if i.player == self.player and i.advancement and i.name in INSIGHT_ITEMS]
+        self.assertGreaterEqual(sum(INSIGHT_ITEMS[i.name] for i in counted), EARLY_BOARD_INSIGHT)
         self.collect(counted)
         self.assertTrue(self.can_reach_location("Insight Board: Hidden Passages"))
         self.assertTrue(self.can_reach_location("Insight Board: Devilish Deals"))
 
     def test_pool_carries_enough_insight(self) -> None:
-        from ..items import INSIGHT_ITEMS, INSIGHT_MARGIN
+        # entries pay 4x the game's amount (user, 2026-12-27): together they pay for the whole board
+        from ..items import INSIGHT_ITEMS
         from ..locations import LOCATION_DATA
         board = sum(d["price"] for d in LOCATION_DATA.values() if d["category"] == "insight_upgrade")
-        pool = sum(INSIGHT_ITEMS.get(item.name, 0) for item in self.multiworld.itempool if item.player == self.player)
-        self.assertGreaterEqual(pool, board * INSIGHT_MARGIN)
+        mine = [i for i in self.multiworld.itempool if i.player == self.player]
+        entries = sum(INSIGHT_ITEMS[i.name] for i in mine if i.name.startswith(("Bestiary Entry: ", "POI Entry: ")))
+        self.assertGreaterEqual(entries, board)
+        self.assertEqual(INSIGHT_ITEMS["Bestiary Entry: Overgrown Slime"], 4)
+
+    def test_yaml_counts_of_insight_and_coin_donations(self) -> None:
+        mine = [i.name for i in self.multiworld.itempool if i.player == self.player]
+        self.assertEqual(mine.count("10 Insight"), self.world.options.insight_injections.value)
+        self.assertEqual(mine.count("20 Coin Donation"), self.world.options.coin_donations.value)
+        self.assertNotIn("25 Insight", mine)
+
+    def test_cleared_out_needs_restock_and_four_places(self) -> None:
+        # buy 4 items from one shop: the restock upgrade and coins from several floors (user, 2026-12-26)
+        self.assertFalse(self.can_reach_location("Quest: Cleared Out"))
+        self.collect_by_name(["Entangled Thicket Connector", "Sunken Courtyard Floor", "Maggot Caves Connector"])
+        self.assertFalse(self.can_reach_location("Quest: Cleared Out"), "4 places, no restock")
+        self.collect_by_name("Insight Upgrade: Business Sense(less)")
+        self.assertTrue(self.can_reach_location("Quest: Cleared Out"))

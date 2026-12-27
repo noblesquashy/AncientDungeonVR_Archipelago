@@ -12,6 +12,9 @@ namespace ADVRArchipelago
     ///   floors, connectors     Gates.cs (barriers open while the unlock is owned)
     ///   relics, food           ItemLocks.cs (normal instead of logo/ghost)
     ///   weapon parts           WeaponComboDiskRepresentation.IsUnlocked is true once all parts arrived. The
+    ///                          prep screen doesn't ask it (live test 2026-12-26: Crossbow & Dagger playable with
+    ///                          0/3 part items after the vanilla third pickup), so a locked weapon is also swapped
+    ///                          for Sword & Knife where a run applies and looks up the selected combo. The
     ///                          save's own story_X / pickup counts stay vanilla, so parts keep spawning until
     ///                          picked up (those pickups are the checks). Nothing is written to the save.
     ///   Heart Container        every run starts with 1 heart plus one per container (user, 2026-12-26);
@@ -20,7 +23,7 @@ namespace ADVRArchipelago
     ///                          (vanilla gift) - prices of bought slots. Picking a crystal up is the check;
     ///                          its currency comes from the item.
     ///   one-shots              10 Coins, Heal, Damage Trap (half a heart, never lethal),
-    ///                          Slow Trap (slower for 15 s): once each, inside a run, in arrival order.
+    ///                          Slow Trap (slower for 30 s, user 2026-12-27): once each, inside a run, in arrival order.
     ///   insight, insight upgrades  Insight.cs (balance kept at the home base; upgrades active once received)
     /// First-pass relics are always in the relic pool (HasUnlockedItem), so every relic check can turn up.
     /// </summary>
@@ -28,7 +31,7 @@ namespace ADVRArchipelago
     {
         const string SlowKey = "ap_slow_trap";
         const float SlowFactor = 0.6f;
-        const float SlowSeconds = 15f;
+        const float SlowSeconds = 30f;
 
         static bool _runStartPending, _runLoaded;
         static float _runStartTime, _heartsRecheckAt = -1f, _slowUntil = -1f, _nextOneShot;
@@ -47,6 +50,23 @@ namespace ADVRArchipelago
                 if (mi.Name == "HasUnlockedItem" && mi.ReturnType == typeof(bool))
                     try { harmony.Patch(mi, postfix: Get(nameof(RelicPoolPost))); ok++; }
                     catch (Exception e) { APClientMod.Log.Warning("[AP] grants: can't patch HasUnlockedItem: " + e.Message); }
+            var comboPost = Get(nameof(WeaponComboPost));
+            foreach (var (t, m) in new[] { (typeof(PlayerLiving), "GetSelectedWeaponCombo"), (typeof(GameHandler), "GetPlayerWeaponCombo") })
+                foreach (var mi in AccessTools.GetDeclaredMethods(t))
+                    if (mi.Name == m)
+                        try { harmony.Patch(mi, postfix: comboPost); ok++; }
+                        catch (Exception e) { APClientMod.Log.Warning($"[AP] grants: can't patch {t.Name}.{m}: {e.Message}"); }
+            foreach (var (m, pre, post) in new (string, string, string)[] { ("OnButtonPress", nameof(SelectWeaponPre), null),
+                                                   ("ApplyWeaponInfos", null, nameof(WeaponInfosPost)),
+                                                   ("RefreshWeaponInfos", null, nameof(WeaponInfosPost)) })
+                foreach (var mi in AccessTools.GetDeclaredMethods(typeof(RunPreparationUI_ButtonSelectWeapon)))
+                    if (mi.Name == m)
+                        try { harmony.Patch(mi, prefix: pre == null ? null : Get(pre), postfix: post == null ? null : Get(post)); ok++; }
+                        catch (Exception e) { APClientMod.Log.Warning($"[AP] grants: can't patch weapon button {m}: {e.Message}"); }
+            foreach (var mi in AccessTools.GetDeclaredMethods(typeof(Inventory)))
+                if (mi.Name == "ApplyWeaponCombo")
+                    try { harmony.Patch(mi, prefix: Get(nameof(ApplyComboPre))); ok++; }
+                    catch (Exception e) { APClientMod.Log.Warning("[AP] grants: can't patch Inventory.ApplyWeaponCombo: " + e.Message); }
             APClientMod.Log.Msg($"[AP] grant hooks installed on {ok} methods");
         }
 
@@ -60,6 +80,74 @@ namespace ADVRArchipelago
                 var part = GameData.WeaponPartItem(__instance.id);
                 if (part == null) return; // sword, accessories, unarmed: as the game says
                 __result = Session.Count(part) >= part.Count;
+            }
+            catch { }
+        }
+
+        /// <summary>An AP weapon whose part items haven't all arrived (in the dungeon; arena and Soul Delves vanilla).</summary>
+        static bool WeaponLocked(WeaponComboInterpreter.WeaponComboDiskRepresentation combo, out int have, out int need)
+        {
+            have = need = 0;
+            if (!APClientMod.Active || Checks.InSideMode() || combo == null) return false;
+            var part = GameData.WeaponPartItem(combo.id);
+            if (part == null) return false;
+            have = Session.Count(part);
+            need = part.Count;
+            return have < need;
+        }
+
+        static WeaponComboInterpreter.WeaponComboDiskRepresentation StarterWeapon()
+            => GameHandler.INSTANCE?.weaponComboInterpreter?.GetWeaponComboById("swordknife");
+
+        static void WeaponComboPost(ref WeaponComboInterpreter.WeaponComboDiskRepresentation __result)
+        {
+            try
+            {
+                if (!WeaponLocked(__result, out _, out _)) return;
+                var starter = StarterWeapon();
+                if (starter != null) __result = starter;
+            }
+            catch { }
+        }
+
+        /// <summary>Prep screen: a locked weapon's button doesn't select it.</summary>
+        static bool SelectWeaponPre(RunPreparationUI_ButtonSelectWeapon __instance)
+        {
+            try
+            {
+                var combo = __instance.weaponCombo;
+                if (!WeaponLocked(combo, out int have, out int need)) return true;
+                Messages.Show($"{combo.GetLocalizedComboName()} is locked until all its parts arrive ({have}/{need})");
+                return false;
+            }
+            catch { return true; }
+        }
+
+        /// <summary>Prep screen: a locked weapon's button shows how many of its parts arrived.</summary>
+        static void WeaponInfosPost(RunPreparationUI_ButtonSelectWeapon __instance)
+        {
+            try
+            {
+                var combo = __instance.weaponCombo;
+                if (__instance.weaponComboName == null || !WeaponLocked(combo, out int have, out int need)) return;
+                __instance.weaponComboName.text = $"{combo.GetLocalizedComboName()} <size=70%>(locked: {have}/{need} parts)</size>";
+            }
+            catch { }
+        }
+
+        static void ApplyComboPre(Inventory __instance, ref WeaponComboInterpreter.WeaponComboDiskRepresentation repre)
+        {
+            try
+            {
+                var own = GameHandler.INSTANCE?.inventory;
+                if (own == null || __instance.Pointer != own.Pointer) return; // another player's, in co-op
+                if (!WeaponLocked(repre, out int have, out int need)) return;
+                var starter = StarterWeapon();
+                if (starter == null) return;
+                var name = repre.GetLocalizedComboName();
+                APClientMod.Log.Msg($"[AP] weapon {repre.id} locked ({have}/{need} parts): {starter.id} instead");
+                Messages.Show($"{name} is locked until all its parts arrive ({have}/{need})");
+                repre = starter;
             }
             catch { }
         }
@@ -144,6 +232,7 @@ namespace ADVRArchipelago
             if (floor == DUNGEON_FLOOR.HOME_BASE)
             {
                 KeepCrystalBalance(player);
+                CoinDonations(player);
                 if (_slowUntil > 0) ClearSlow();
                 return;
             }
@@ -208,6 +297,36 @@ namespace ADVRArchipelago
             Messages.Show(count == 1 ? "Heart Container: +1 heart" : $"Heart Containers: +{count} hearts");
         }
 
+        const string DonationKey = "ap_donation_coins_granted";
+        const int CoinsPerItem = 20;
+
+        /// <summary>
+        /// "20 Coin Donation": each adds 20 to the home base coins (PlayerLiving.GrandLibraryCoins, save
+        /// "grand_library_coins"), which the player also fills by donating run coins, so the amount can't be
+        /// recomputed like crystals. How many coins items added so far lives in the same save
+        /// ("ap_donation_coins_granted", like "ap_binding"): both are written together, so no item is added twice or
+        /// lost. Home base only, where the game isn't holding a run's count of its own.
+        /// </summary>
+        static void CoinDonations(PlayerLiving player)
+        {
+            try
+            {
+                var item = GameData.CoinDonation;
+                if (item == null) return;
+                int target = CoinsPerItem * Session.Count(item);
+                int granted = GameHandler.LoadInt(DonationKey, 0);
+                if (target <= granted) return;
+                int add = target - granted, before = player.GrandLibraryCoins;
+                player.GrandLibraryCoins = before + add;
+                GameHandler.SaveInt("grand_library_coins", before + add);
+                GameHandler.SaveInt(DonationKey, target);
+                APClientMod.Log.Msg($"[AP] coin donations: {before} -> {before + add} (+{add} from items, {target} in all)");
+                Messages.Show($"+{add} coins in the donation glasses");
+                try { GameHandler.INSTANCE?.RefreshHomeBaseUIs(); } catch { }
+            }
+            catch (Exception e) { APClientMod.Log.Warning("[AP] coin donations: " + e.Message); }
+        }
+
         /// <summary>crystals = received + 2 (repaired anvil, vanilla gift) - prices of bought slots.</summary>
         static void KeepCrystalBalance(PlayerLiving player)
         {
@@ -260,7 +379,7 @@ namespace ADVRArchipelago
                     case GameData.SlowTrap:
                         player.MoveSpeed.ChangeMultiplier(SlowKey, SlowFactor);
                         _slowUntil = Time.unscaledTime + SlowSeconds;
-                        Messages.Show("Trap! Slowed for 15 seconds.");
+                        Messages.Show($"Trap! Slowed for {SlowSeconds:0} seconds.");
                         break;
                     default:
                         APClientMod.Log.Warning($"[AP] no effect for one-shot item \"{item.Name}\"");

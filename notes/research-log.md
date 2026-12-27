@@ -418,3 +418,26 @@ Found and changed:
   (false trigger); a "+20 home base coins" item later; enemy insight: 1 each, bosses 5, Beast 15 (now
   in `data/bestiary_insight.json`, 144 in all).
 - The vanilla Acolyte opens the board after the first run (talk "Insight Shop").
+
+## 2026-12-27: second live test (plugin 0.4.1), then plugin 0.5.0 / apworld 0.2.0
+Slot 2 on the kept seed, server restarted mid-run for the reconnect test. 90 checks done in all. Worked:
+- Insight board (0.4.1 takeover): number, hover, purchases → checks ("insight board worked perfect").
+- Reconnect: server stopped, POI: Abandoned Storage done offline, server back → the plugin reconnected by
+  itself (~1 min: back-off cap 60 s, now 20 s), sent the kept check, the item arrived. Nothing lost.
+- POIs spawn (Abandoned Storage, The Breach); floor reach checks (Maggot Caves, Noxious Sewers); logo
+  relics in the dungeon (grab → check, leave or take); shop logo relics cost coins and send the check.
+- **Broken:** the weapon lock. After the vanilla third crossbow pickup and the Blacksmith's crossbow talk,
+  Crossbow & Dagger was selectable and played with 0/3 part items: the prep screen doesn't ask the patched
+  `WeaponComboDiskRepresentation.IsUnlocked`. 0.5.0: the button refuses (`RunPreparationUI_ButtonSelectWeapon`)
+  and a locked combo is swapped for Sword & Knife where a run applies it.
+- Buying an owned logo relic in a shop sent the check and then took the relic with the same press. 0.5.0:
+  1 s pause after a logo is found, a second grab takes it.
+User decisions:
+- Text: dungeon checks say only whose item ("Bob's item"); home base ones (board, coin augments) name whose
+  item, with the item as description; no progression/useful/trap words.
+- Bestiary and POI entries pay 4 × the game's amount (948 in all, more than the board's 673).
+- "10 Insight" and "20 Coin Donation" (first called "20 Home Base Coins"): YAML counts, 0-10 each (0 turns
+  them off), default 5; not in the random filler. Slow Trap 30 s (was 15). Test traps next.
+- Cleared Out needs Business Sense(less) + 4 places; Big Spender and Deep Pockets 4 places.
+Tests 67 green; 57 solo seeds (default, Short, Hard, no quests, edge, insight/coins 3/10, 10/3 and 0/0)
+and 5 multiplayer seeds generate, no warnings.

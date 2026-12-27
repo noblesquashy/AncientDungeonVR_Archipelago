@@ -3,19 +3,22 @@
 Only unanswered questions. When one is answered, add a dated entry to `research-log.md`, put any
 design decision in `archipelago.md`, and delete it here.
 
-## Second live test (plugin 0.4.1, built, not played yet)
-Session 1 answers: `research-log.md` 2026-12-26 "first live test". Still to see in the game:
-- **Insight board number:** answering the `PlayerLiving.Insight` getter didn't reach the board (it showed
-  the vanilla 12 while the mod's balance was 49): the board must compute it inline. Next: take over the
-  board's number (`ProgressShopInsight.txtAmountCurrency`), its buy button and `Buy` itself (call
-  `OnBuy` when the AP balance covers the price). Not built yet. Purchases themselves already count right.
-- **Board hover text** (built): "???" on every upgrade but Hidden Passages, because the hover asked
-  `IsUnlocked` outside raw mode; OnPointerEnter/Exit and ShowHoverInfo are raw now.
-- **Logo first** (built, user 2026-12-26): an owned relic whose check isn't done shows the AP logo too;
-  grabbing (or buying) it sends the check, then it is the real relic to take or leave.
-- **POIs follow the item?** At run start the game asked `IsBought` for every upgrade and got the AP
-  answer (A Point of Interest true, purchased false), so effects probably follow items; no POI found yet
-  (two Gatehouse POIs have spawn chance 1.0: Hidden Cellar, Abandoned Storage).
+## Third live test (plugin 0.5.0 + apworld 0.2.0, built, not played yet)
+Session 2 answers: `research-log.md` 2026-12-27 "second live test". Still to see in the game:
+- **Weapon lock** (rebuilt): the prep screen button should refuse Crossbow & Dagger and read "(locked:
+  0/3 parts)"; if a run starts with it anyway, the log says "weapon crossbowdagger locked ... swordknife
+  instead". The `IsUnlocked` postfix alone didn't hold.
+- **Logo pause:** buying or grabbing a logo relic only sends the check; the same press no longer takes an
+  owned relic (1 s pause), a second grab does.
+- **Text:** board upgrades and unbought coin augments named "Bob's item"/"Your item" with the item as the
+  description; logo relics "Bob's item" only. Does the shop's price sign read the relic name?
+- **New seed items** (apworld 0.2.0 only): entries pay ×4 ("+4 insight" for an enemy); "20 Coin
+  Donation" adds 20 at home base (log "coin donations: a -> b"), the anvil/augment displays follow.
+- **Traps** (user, 2026-12-27: test them next): Slow Trap now lasts 30 s; also Damage Trap. Any seed
+  works: `tools/ap_send.py --server ... "Slow Trap"` (admin /send needn't be in the pool). Check the
+  slow ends after 30 s, at a floor change and at run end, and stacking two.
+- **POIs follow the item?** POIs spawned (Abandoned Storage, The Breach), but A Point of Interest had
+  also been bought by then. A seed where the item arrives before the purchase would settle it.
 - **Hunter talks:** removed (`HunterTrail.Visits(MAGGOT_CAVES)` rose right after the Gatehouse boss
   with no talk). Coming back needs a real talk hook.
 - **Shared augment ids:** "Viscous Coating" has the same id in three blacksmith shops; buying it once
@@ -24,18 +27,15 @@ Session 1 answers: `research-log.md` 2026-12-26 "first live test". Still to see 
   `StoryEventEnded`; the anvil talk check is also sent from the quest, so watch the other talks.
 - **Seer-ious Work** (quest `journals`, special event 1000) and 6 bestiary entries are excluded as
   uncertain: find where they happen.
-- Not reached yet: weapons usable after all parts, Soul Delve block, reconnect after a server restart.
+- Not reached yet: Soul Delve block, the OnBuy fallback of the board (vanilla Buy always succeeded).
 
 ## Not solved yet
 - **Game-over screen** still shows the vanilla insight count (not kept): hide or relabel it later.
 - **Exotic Delicacies** also mentions "health related relics": which relics it gates isn't in the files.
-- **Which displays read relic names:** logo relics and board upgrades now answer `GetLocalizedName`/
-  `GetLocalizedDesc` with the check's item (Scouts.cs); the board hover does, the rest is unseen. Later
-  maybe a 3D logo (only human-made AP logo art; `archipelago.md` → "Archipelago logo art").
-- **"20 Home Base Coins" item** (user, 2026-12-26): "We FOR SURE need to inject +20 home base coins in
-  the future. That could be a slog for players early on." Home base coins = the donation glasses
-  (`grand_library_coins`, `PlayerLiving.GrandLibraryCoins`): the anvil repair (90) and coin-bought
-  augments. Filler item, not built yet.
+- **Which displays read relic names:** logo relics, board upgrades and coin augments answer
+  `GetLocalizedName`/`GetLocalizedDesc` (Scouts.cs); the board hover does, the rest is unseen. Augment
+  slots and talks have no text to change. Later maybe a 3D logo (only human-made AP logo art;
+  `archipelago.md` → "Archipelago logo art").
 - **Slot menu insight:** the game's slot menu showed -73 for the AP save (vanilla earned - prices of
   upgrades AP says are bought); the getter answer should fix it, unconfirmed.
 - **2D menu logo:** where the game draws its title/menu logo (not looked for yet). Same art rule.

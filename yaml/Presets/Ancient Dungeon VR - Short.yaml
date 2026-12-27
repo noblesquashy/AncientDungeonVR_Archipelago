@@ -34,7 +34,7 @@ game: Ancient Dungeon VR
 requires:
   version: 0.6.7 # Version of Archipelago required for this yaml to work as expected.
   game:
-    Ancient Dungeon VR: 0.1.0 # Version of the world required for this yaml to work as expected.
+    Ancient Dungeon VR: 0.2.0 # Version of the world required for this yaml to work as expected.
 
 Ancient Dungeon VR:
   ################
@@ -105,9 +105,36 @@ Ancient Dungeon VR:
     random-high: 0 # random value weighted towards higher values
     random-range-0-5: 0 # random value between 0 and 5
 
+  insight_injections:
+    # How many "10 Insight" filler items are shuffled in (0 for none). Insight is only ever paid by items: every
+    # Bestiary Entry and POI Entry pays four times the game's amount, which already covers the whole insight
+    # board; these are extra.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 10
+    5: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-10: 0 # random value between 0 and 10
+
+  coin_donations:
+    # How many "20 Coin Donation" filler items are shuffled in (0 for none). Each adds 20 coins to the home base
+    # donation glasses, which pay for the Blacksmith's anvil repair (90 coins) and the coin augments.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 10
+    5: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-10: 0 # random value between 0 and 10
+
   trap_chance:
     # Percentage chance that each filler item (coins or a heal) is replaced by a trap instead:
-    # a Damage Trap (loses half a heart, never lethal) or a Slow Trap (slower movement for a short while).
+    # a Damage Trap (loses half a heart, never lethal) or a Slow Trap (slower movement for 30 seconds).
     #
     # You can define additional values between the minimum and maximum values.
     # Minimum value is 0

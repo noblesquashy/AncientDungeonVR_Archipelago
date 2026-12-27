@@ -48,10 +48,35 @@ class RareCheckProgression(Toggle):
     default = 0
 
 
+class InsightInjections(Range):
+    """
+    How many "10 Insight" filler items are shuffled in (0 for none). Insight is only ever paid by items: every
+    Bestiary Entry and POI Entry pays four times the game's amount, which already covers the whole insight
+    board; these are extra.
+    """
+
+    display_name = "Insight Injections"
+    range_start = 0
+    range_end = 10
+    default = 5
+
+
+class CoinDonations(Range):
+    """
+    How many "20 Coin Donation" filler items are shuffled in (0 for none). Each adds 20 coins to the home base
+    donation glasses, which pay for the Blacksmith's anvil repair (90 coins) and the coin augments.
+    """
+
+    display_name = "Coin Donations"
+    range_start = 0
+    range_end = 10
+    default = 5
+
+
 class TrapChance(Range):
     """
     Percentage chance that each filler item (coins or a heal) is replaced by a trap instead:
-    a Damage Trap (loses half a heart, never lethal) or a Slow Trap (slower movement for a short while).
+    a Damage Trap (loses half a heart, never lethal) or a Slow Trap (slower movement for 30 seconds).
     """
 
     display_name = "Trap Chance"
@@ -66,13 +91,15 @@ class AncientDungeonVROptions(PerGameCommonOptions):
     difficult_quests: DifficultQuests
     heart_containers: HeartContainers
     rare_check_progression: RareCheckProgression
+    insight_injections: InsightInjections
+    coin_donations: CoinDonations
     trap_chance: TrapChance
     death_link: DeathLink
 
 
 option_groups = [
     OptionGroup("Checks", [EasyQuests, DifficultQuests, RareCheckProgression]),
-    OptionGroup("Items", [HeartContainers, TrapChance]),
+    OptionGroup("Items", [HeartContainers, InsightInjections, CoinDonations, TrapChance]),
     OptionGroup("Multiplayer", [DeathLink]),
 ]
 

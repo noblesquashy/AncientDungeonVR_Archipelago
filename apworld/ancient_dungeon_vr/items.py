@@ -18,9 +18,12 @@ HEART_CONTAINER = "Heart Container"
 AUGMENT_CRYSTAL = "Augment Crystal"
 SCRIBES_MONOCLE = "Scribe's Monocle"
 
-# Random filler. "25 Insight" is only used to fit enough insight in a small pool (create_all_items).
-FILLER_ITEMS = [e["name"] for e in ITEMS if e["category"] == "filler" and e["name"] != "25 Insight"]
 INSIGHT_10, INSIGHT_25 = "10 Insight", "25 Insight"
+COIN_DONATION = "20 Coin Donation"
+# Random filler: coins and heals. Insight and coin donations come in the counts the YAML sets (user,
+# 2026-12-27); "25 Insight" is no longer used (its id stays reserved).
+FILLER_ITEMS = [e["name"] for e in ITEMS
+                if e["category"] == "filler" and e["name"] not in (INSIGHT_10, INSIGHT_25, COIN_DONATION)]
 TRAP_ITEMS = [e["name"] for e in ITEMS if e["category"] == "trap"]
 FOOD_ITEMS = [e["name"] for e in ITEMS if e["category"] == "food"]
 
@@ -32,15 +35,15 @@ WEAPON_PARTS: dict[str, tuple[str, int]] = {
 # Insight upgrade id -> item name ("Insight Upgrade: Hidden Passages").
 UPGRADE_ITEMS: dict[str, str] = {e["key"]: e["name"] for e in ITEMS if e["category"] == "insight_upgrade"}
 
-# Insight only comes from items (user, 2026-12-26): bestiary and POI entries pay the game's own amount,
-# "10/25 Insight" their number. Bestiary amounts are null until read in game: counted as 1 here (the least
-# any entry gives), so the pool never has less insight than the board costs.
+# Insight only comes from items (user, 2026-12-26). Bestiary and POI entries pay ENTRY_INSIGHT_SCALE times the
+# game's own amount (user, 2026-12-27: 948 in all, more than the whole board's 673), "10/25 Insight" their
+# number. A bestiary amount the game files don't give is counted as 1 (the least any entry pays).
+ENTRY_INSIGHT_SCALE = 4
 INSIGHT_ITEMS: dict[str, int] = {
     e["name"]: (e["insight"] if e.get("insight") is not None else 1)
+    * (ENTRY_INSIGHT_SCALE if e["category"] in ("bestiary_entry", "poi_entry") else 1)
     for e in ITEMS if "insight" in e
 }
-# The insight board costs this much; the pool carries at least this much more on top (outside the board).
-INSIGHT_MARGIN = 1.15
 # Logic counts insight under this name (world.collect): only the insight items made progression count.
 INSIGHT_COUNT = "_insight"
 
@@ -54,7 +57,7 @@ ITEM_NAME_GROUPS: dict[str, set[str]] = {
     "Insight Upgrades": set(UPGRADE_ITEMS.values()),
     "Bestiary Entries": {e["name"] for e in ITEMS if e["category"] == "bestiary_entry"},
     "POI Entries": {e["name"] for e in ITEMS if e["category"] == "poi_entry"},
-    "Insight": set(INSIGHT_ITEMS),
+    "Insight": set(INSIGHT_ITEMS) - {INSIGHT_25},
     "Filler": set(FILLER_ITEMS),
     "Traps": set(TRAP_ITEMS),
 }
@@ -102,37 +105,31 @@ def create_all_items(world: AncientDungeonVRWorld) -> None:
             count = world.options.heart_containers.value
         pool += [world.create_item(data["name"]) for _ in range(count)]
 
+    pool += [world.create_item(INSIGHT_10) for _ in range(world.options.insight_injections.value)]
+    pool += [world.create_item(COIN_DONATION) for _ in range(world.options.coin_donations.value)]
+
     unfilled = len(world.multiworld.get_unfilled_locations(world.player))
     if len(pool) > unfilled:
         raise Exception(f"{GAME}: {len(pool)} items for {unfilled} locations (player {world.player_name})")
-    # Enough of the top-up insight counts in logic to buy every early board check; the rest is filler.
-    from .locations import EARLY_BOARD_INSIGHT
-    counted = 0
-    for name in insight_top_up(world, unfilled - len(pool)):
-        item = world.create_item(name)
-        if counted < EARLY_BOARD_INSIGHT:
-            item.classification = ItemClassification.progression_skip_balancing
-            counted += INSIGHT_ITEMS[name]
-        pool.append(item)
+    count_early_board_insight(pool)
     pool += [world.create_filler() for _ in range(unfilled - len(pool))]
     world.multiworld.itempool += pool
 
 
-def insight_top_up(world: AncientDungeonVRWorld, free: int) -> list[str]:
-    """"10 Insight" items (some "25 Insight" if space is short) so that the insight outside the board covers
-    every board price with a margin: the board's checks can always all be bought in the end."""
-    import math
+def count_early_board_insight(pool: list[Item]) -> None:
+    """Makes enough insight items count in logic (world.collect) to buy every early board check: the
+    "10 Insight" items first, then the entries that pay the most. The rest stay filler."""
     from .locations import EARLY_BOARD_INSIGHT, LOCATION_DATA
+    payers = sorted((i for i in pool if i.name in INSIGHT_ITEMS),
+                    key=lambda i: (i.name != INSIGHT_10, -INSIGHT_ITEMS[i.name], i.name))
+    counted = 0
+    for item in payers:
+        if counted >= EARLY_BOARD_INSIGHT:
+            break
+        if not item.advancement:
+            item.classification = ItemClassification.progression_skip_balancing
+        counted += INSIGHT_ITEMS[item.name]
     board = sum(d["price"] for d in LOCATION_DATA.values() if d["category"] == "insight_upgrade")
-    have = sum(v for name, v in INSIGHT_ITEMS.items() if name not in (INSIGHT_10, INSIGHT_25))
-    # at least enough to count in logic for the early board checks
-    need = max(EARLY_BOARD_INSIGHT, math.ceil(board * INSIGHT_MARGIN) - have)
-    if need <= 10 * free:
-        return [INSIGHT_10] * math.ceil(need / 10)
-    big = min(free, math.ceil((need - 10 * free) / 15))
-    small = min(free - big, math.ceil(max(0, need - 25 * big) / 10))
-    if 25 * big + 10 * small < need:
-        import logging
-        logging.warning(f"{GAME}: only room for {25 * big + 10 * small} of {need} extra insight "
-                        f"(player {world.player_name}); some insight board checks may stay unaffordable")
-    return [INSIGHT_25] * big + [INSIGHT_10] * small
+    total = sum(INSIGHT_ITEMS[i.name] for i in payers)
+    if total < board:  # every entry is always in the pool, so this would be a data mistake
+        raise Exception(f"{GAME}: the pool pays {total} insight but the insight board costs {board}")

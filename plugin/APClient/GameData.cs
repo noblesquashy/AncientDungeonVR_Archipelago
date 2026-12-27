@@ -131,6 +131,9 @@ namespace ADVRArchipelago
         /// <summary>One-shot items act once inside a run (coins, heals, traps), in the order they arrive.
         /// Insight items are not one-shots: they count toward the insight balance (Grants).</summary>
         public static bool IsOneShot(ItemEntry item)
-            => item != null && item.Insight == 0 && (item.Category == "filler" || item.Category == "trap");
+            => item != null && item.Insight == 0 && (item.Category == "filler" || item.Category == "trap") && item != CoinDonation;
+
+        /// <summary>"20 Coin Donation": added to the home base donation glasses at home base (Grants), not in a run.</summary>
+        public static ItemEntry CoinDonation => Item("filler", "coin_donation");
     }
 }

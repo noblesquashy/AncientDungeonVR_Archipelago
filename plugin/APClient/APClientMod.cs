@@ -21,9 +21,11 @@ namespace ADVRArchipelago
     /// </summary>
     public class APClientMod : MelonMod
     {
-        public const string Version = "0.4.1";
+        public const string Version = "0.5.0";
         /// <summary>The apworld version this build was made with (archipelago.json world_version).</summary>
-        public const string WorldVersion = "0.1.0";
+        public const string WorldVersion = "0.2.0";
+        // Seeds from these apworld versions play too (0.1.0: entries pay the game's amount, no home coins item).
+        static readonly string[] OlderWorldVersions = { "0.1.0" };
 
         internal static MelonLogger.Instance Log;
         static MelonPreferences_Entry<bool> _enabledPref;
@@ -197,6 +199,7 @@ namespace ADVRArchipelago
         {
             if (!Session.Offline && APConnection.Binding == Session.Binding)
             {
+                Session.KeepSlotData(APConnection.SlotData);
                 ApplyServerItems();
                 Session.MergeServerChecked(_serverChecked);
                 APConnection.SendChecks(Session.CheckedIds.ToList());
@@ -234,7 +237,8 @@ namespace ADVRArchipelago
         {
             _serverItems.Clear(); // the server re-sends the full list right after Connected
             var sd = APConnection.SlotData;
-            if (sd.ValueKind == JsonValueKind.Object && sd.TryGetProperty("world_version", out var wv) && wv.GetString() != WorldVersion)
+            if (sd.ValueKind == JsonValueKind.Object && sd.TryGetProperty("world_version", out var wv)
+                && wv.GetString() != WorldVersion && Array.IndexOf(OlderWorldVersions, wv.GetString()) < 0)
             {
                 Log.Warning($"[AP] the seed was made with apworld {wv.GetString()}, this plugin expects {WorldVersion}");
                 Messages.Show($"Warning: seed made with apworld {wv.GetString()}, plugin expects {WorldVersion}.");

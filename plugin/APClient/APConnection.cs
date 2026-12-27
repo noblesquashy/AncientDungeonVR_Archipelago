@@ -128,7 +128,7 @@ namespace ADVRArchipelago
                 if (token.IsCancellationRequested) return;
                 State = Status.Connecting;
                 try { await Task.Delay(TimeSpan.FromSeconds(delay), token); } catch { return; }
-                delay = Math.Min(delay * 2, 60);
+                delay = Math.Min(delay * 2, 20); // a restarted server is found within 20 s (live test: 60 s felt long)
             }
         }
 

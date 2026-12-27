@@ -40,6 +40,10 @@ namespace ADVRArchipelago
         static readonly Dictionary<IntPtr, float> _lastLockedMessage = new();
         static readonly Dictionary<IntPtr, (IntPtr mat, int queue)> _applied = new();
         static bool _plainNames; // the relic's own name, for the log and lock messages
+        // A logo relic just bought or grabbed: the same trigger press would go on to take it (live test
+        // 2026-12-26), so it stays put for a moment; a fresh grab takes it (user: "grab it or leave it").
+        static readonly Dictionary<IntPtr, float> _justFound = new();
+        const float FoundPause = 1f;
 
         public static void Init(HarmonyLib.Harmony harmony) => Install(harmony);
 
@@ -110,6 +114,7 @@ namespace ADVRArchipelago
             }
 
             _ghosts.IntersectWith(seen); // forget destroyed items
+            foreach (var k in new List<IntPtr>(_justFound.Keys)) if (!seen.Contains(k)) _justFound.Remove(k);
             foreach (var k in new List<IntPtr>(_applied.Keys)) if (!seen.Contains(k)) _applied.Remove(k);
             Logos.Forget(seen);
         }
@@ -201,15 +206,15 @@ namespace ADVRArchipelago
             return Scouts.TryGet(GameData.Location("relic", id), out item);
         }
 
-        /// <summary>Postfix: a logo relic is named after the item its check sends.</summary>
+        /// <summary>Postfixes: a logo relic only says whose item its check sends ("Bob's item"), name and description.</summary>
         static void LogoNamePost(ItemUpgrade __instance, ref string __result)
         {
-            try { if (LogoCheck(__instance, out var it)) __result = Scouts.Title(it); } catch { }
+            try { if (LogoCheck(__instance, out var it)) __result = Scouts.Whose(it); } catch { }
         }
 
         static void LogoDescPost(ItemUpgrade __instance, ref string __result)
         {
-            try { if (LogoCheck(__instance, out var it)) __result = Scouts.Describe(it); } catch { }
+            try { if (LogoCheck(__instance, out var it)) __result = Scouts.Whose(it); } catch { }
         }
 
         // ---------- blocking hooks ----------
@@ -276,6 +281,7 @@ namespace ADVRArchipelago
             APClientMod.Log.Msg($"[AP] AP-logo relic {how}: {id}");
             if (loc != null) Checks.Send(loc);
             if (Logos.Has(relic)) Logos.Remove(relic);
+            _justFound[relic.Pointer] = Time.unscaledTime;
             if (RelicLook(id) == Look.Ghost) MakeGhost(relic, relic.Creator);
         }
 
@@ -293,6 +299,8 @@ namespace ADVRArchipelago
                     FindLogoRelic(relic, "grabbed");
                     return false;
                 }
+                if (_justFound.TryGetValue(__instance.Pointer, out var found) && Time.unscaledTime - found < FoundPause)
+                    return false; // the press that found it doesn't also take it
                 if (!IsGhost(__instance)) return true;
                 Refused(__instance, __originalMethod.Name);
                 return false;

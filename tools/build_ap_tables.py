@@ -345,6 +345,10 @@ def main() -> None:
     add_item("filler", "heal", "Heal", "filler", count=0, fixed=ITEM_BASE + 102)
     add_item("filler", "insight", "10 Insight", "filler", count=0, fixed=ITEM_BASE + 103, insight=10)
     add_item("filler", "insight25", "25 Insight", "filler", count=0, fixed=ITEM_BASE + 104, insight=25)
+    # Coins for the home base donation glasses (anvil repair, coin augments): the plugin adds them at home base.
+    # How many is a YAML option (user, 2026-12-27: "We FOR SURE need to inject +20 home base coins"; named
+    # "20 Coin Donation").
+    add_item("filler", "coin_donation", "20 Coin Donation", "filler", count=0, fixed=ITEM_BASE + 105)
     # Insight only ever comes from items (user, 2026-12-26): doing a bestiary or POI check in game pays none,
     # receiving its entry pays the game's own amount. Bestiary amounts live in the game's enemy registry (not
     # in the game files): null until read in game (the plugin logs them to scout\bestiary_insight.json).

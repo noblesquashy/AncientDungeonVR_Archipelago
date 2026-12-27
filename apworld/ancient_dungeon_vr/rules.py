@@ -74,8 +74,10 @@ JACKPOT_JUNCTION = UPGRADE_ITEMS["jackpot_junction"]  # slot machines in shops
 SHINEY_SLIMEY = UPGRADE_ITEMS["shiney_slimey"]  # slimes may spawn as Golden Slimes
 WILLFUL_HEARTS = UPGRADE_ITEMS["willful_hearts"]  # ethereal hearts may roll as one of the five Heart relics
 PRECIOUS_POTTERY = UPGRADE_ITEMS["honeypot"]  # golden pots
+BUSINESS_SENSELESS = UPGRADE_ITEMS["business_senseless"]  # merchants restock an item after each purchase
 GATING_UPGRADES = [POI_UPGRADE, HIDDEN_PASSAGES, DEVILISH_DEALS, ORBS_GALORE, EXOTIC_DELICACIES,
-                   GOURMET_SELECTIONS, JACKPOT_JUNCTION, SHINEY_SLIMEY, WILLFUL_HEARTS, PRECIOUS_POTTERY]
+                   GOURMET_SELECTIONS, JACKPOT_JUNCTION, SHINEY_SLIMEY, WILLFUL_HEARTS, PRECIOUS_POTTERY,
+                   BUSINESS_SENSELESS]
 
 FOOD_NEEDS: dict[str, list[str]] = {
     "Steak": [EXOTIC_DELICACIES], "Dragonfruit": [EXOTIC_DELICACIES],
@@ -232,6 +234,11 @@ def set_all_rules(world: AncientDungeonVRWorld) -> None:
         # Long counter quests that work on any floor: only once 4 places (the Gatehouse counts, connectors
         # too) are reachable, so a seed never asks for them while only the Gatehouse is open (user, 2026-12-26).
         **{q: floors_reachable(GRIND_FLOORS) for q in GRIND_ANYWHERE_QUESTS},
+        # Coin quests (live test 2026-12-26: the seed asked for Cleared Out with only the Gatehouse open).
+        # Coins pile up over several floors; a shop holds too few items for four without the restock.
+        "big_spender": floors_reachable(GRIND_FLOORS),  # acquire 4 shop items in one delve
+        "deep_pockets": floors_reachable(GRIND_FLOORS),  # hold 250 coins at once
+        "cleared_out": lambda s: s.has(BUSINESS_SENSELESS, p) and floors_reachable(GRIND_FLOORS)(s),
         "untouchable_trek": reach_any(TIER_3),
         "the_gatekeeper": traverse("Overgrown Gatehouse"),
         "the_delver": traverse("Infested Dungeon"),

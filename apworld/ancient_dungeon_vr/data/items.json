@@ -3,6 +3,7 @@
   {"id": 7780102, "name": "Heal", "category": "filler", "key": "heal", "classification": "filler", "count": 0},
   {"id": 7780103, "name": "10 Insight", "category": "filler", "key": "insight", "classification": "filler", "count": 0, "insight": 10},
   {"id": 7780104, "name": "25 Insight", "category": "filler", "key": "insight25", "classification": "filler", "count": 0, "insight": 25},
+  {"id": 7780105, "name": "20 Coin Donation", "category": "filler", "key": "coin_donation", "classification": "filler", "count": 0},
   {"id": 7780110, "name": "Damage Trap", "category": "trap", "key": "damage", "classification": "trap", "count": 0},
   {"id": 7780111, "name": "Slow Trap", "category": "trap", "key": "slow", "classification": "trap", "count": 0},
   {"id": 7780201, "name": "Entangled Thicket Connector", "category": "floor", "key": "ENTANGLED_THICKET", "classification": "progression", "count": 1},

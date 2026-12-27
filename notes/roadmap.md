@@ -3,24 +3,25 @@
 Where the project is and what's next. History is in `research-log.md`; unanswered questions in
 `open-questions.md`; design in `archipelago.md`.
 
-## Where we are (2026-12-26, night)
-- **First full build done, not yet played:** apworld 0.1.0 (`apworld/ancient_dungeon_vr`, 447 checks,
-  324 item kinds; insight only from items, insight board both ways), YAML template + presets (`yaml/`), packaged apworld (`dist/`, from
-  `tools/build_apworld.py`), and plugin **0.4.0**, now a real AP client with per-seed save binding and
-  backups. Design and file map: `archipelago.md` → "First build". Not committed yet (user: commit only
-  when asked).
-- Verified without the game: apworld tests + AP's general tests green, 200+ seeds generate, the
-  plugin's connection code against a local AP 0.6.7 server (connect, items, checks, goal, reconnect).
-- 0.4.0 is in `Mods\`; the game is in vanilla mode (`game_mode.py status`). The old 0.3.6 DLL is
-  rebuildable from commit 311ae35.
+## Where we are (2026-12-27)
+- **Two live tests played** on apworld 0.1.0 + plugin 0.4.x (`research-log.md` 2026-12-26 late and
+  2026-12-27): nearly everything works, including the insight board, reconnect, POIs, floors and relics.
+- **Built, not played:** apworld **0.2.0** (444 checks, 325 item kinds; entries pay ×4 insight, YAML
+  counts for "10 Insight" and "20 Coin Donation", 0-10 each) and plugin **0.5.0** (weapon lock fix, logo
+  pause, check text, coin donations, 30 s Slow Trap), deployed to `Mods\`. Design and file map: `archipelago.md` → "First build".
+- Verified without the game: 67 apworld tests, AP's general tests, 45 seeds across all configs.
+- Between sessions the game is in vanilla mode (`game_mode.py ap` before a test, `vanilla` after; the
+  user plays vanilla).
 - Test setup: Windows 11, game at `E:\SteamLibrary\steamapps\common\Ancient Dungeon VR` (ea0.1.11.2).
   AP 0.6.7 frozen install at `E:\Archipelago`; an AP source checkout + venv is needed for
   `tools/build_apworld.py` (`windows-setup.md`).
 
 ## Next
-0. **Second live test** (continue slot 2 on the kept seed: `UserData\ADVRArchipelago\test_server_2026-12-26`,
-   run `ArchipelagoServer.exe --host 127.0.0.1` on its zip). First build the insight board takeover
-   (`open-questions.md` → "Second live test"), then check that list.
+0. **Third live test** of plugin 0.5.0 (deployed): `open-questions.md` → "Third live test". Slot 2 on
+   the kept 0.1.0 seed (`UserData\ADVRArchipelago\test_server_2026-12-26`, `ArchipelagoServer.exe --host
+   127.0.0.1` on its zip) covers the weapon lock, logo pause, text and traps (sent with ap_send); the
+   ×4 insight and coin donations need a new 0.2.0 seed on its own empty slot (copy
+   `dist\ancient_dungeon_vr.apworld` to `E:\Archipelago\custom_worlds` first; trap_chance ~20).
 1. **Live test on a fresh, empty save slot** (done 2026-12-26, see `research-log.md`; kept for reference) (one session; covers the old tests 3-6 and the 0.3.7
    leftovers). Host: generate from `yaml/Ancient Dungeon VR.yaml` with the apworld in
    `E:\Archipelago\custom_worlds` (or the source checkout), run a local server, set Server/Slot in
