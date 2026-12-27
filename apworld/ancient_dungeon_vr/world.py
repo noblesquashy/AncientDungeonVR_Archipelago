@@ -48,6 +48,10 @@ class AncientDungeonVRWorld(World):
             self.multiworld.early_items[self.player][self.random.choice(first_steps)] = 1
 
     def create_regions(self) -> None:
+        # Each rule written out, by entrance or location name, and the members of named counts: read by the
+        # logic review (tools/logic_review.py), unused in generation.
+        self.rule_texts: dict[str, str] = {}
+        self.rule_groups: dict[str, list[str]] = {}
         regions.create_and_connect_regions(self)
         locations.create_all_locations(self)
 

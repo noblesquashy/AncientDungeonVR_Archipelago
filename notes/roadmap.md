@@ -49,9 +49,13 @@ Where the project is and what's next. History is in `research-log.md`; unanswere
 
 ## To evaluate later (user, 2026-12-27)
 Not scheduled yet; the last two are nice-to-haves far down the road.
-- **Full logic review**, written out in statistics notation in Google Sheets (the shared "ADVR
-  Archipelago" sheet could take a tab). Reference: the Hollow Knight randomizer's logic, and the HK mod
-  that shows the logic in game (probably RandoMapMod; confirm which one the user means).
+- **Full logic review: built 2026-12-27, still to be reviewed by the user.** Six "Logic" tabs in the
+  shared "ADVR Archipelago" sheet (Guide, Locations, Regions, Items, Groups, Samples): every rule in
+  Hollow Knight-style notation (`+` and, `|` or, `Item>=n`, `[Region]`) with sphere statistics from 20
+  seeds. The user marks each row OK / Question / Wrong in the Review columns; the Guide counts the marks.
+  Then fix what's marked Wrong or Question. Data: `py tools/logic_review.py` (rule texts come from
+  `apworld/ancient_dungeon_vr/logic.py`). Reference for an in-game view: the HK mod that shows logic
+  (probably RandoMapMod; confirm which one the user means).
 - **DeathLink tests:** sending a death on Give Up and on a real death in game, and receiving deaths from
   others. Related: the "quitting a run counts as a death" sub-option (`open-questions.md`).
 - **Save setup UI:** on a fresh save, ask whether it's an Archipelago save or a normal save; every time

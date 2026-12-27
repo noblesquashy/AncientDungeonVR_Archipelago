@@ -441,3 +441,18 @@ User decisions:
 - Cleared Out needs Business Sense(less) + 4 places; Big Spender and Deep Pockets 4 places.
 Tests 67 green; 57 solo seeds (default, Short, Hard, no quests, edge, insight/coins 3/10, 10/3 and 0/0)
 and 5 multiplayer seeds generate, no warnings.
+
+## 2026-12-27: logic review sheet (not reviewed yet)
+- Rules now carry their own text: `apworld/ancient_dungeon_vr/logic.py` defines `Rule` (function + text,
+  combined with `+` and `|`); `rules.py` and `regions.py` build every rule from it and the world keeps
+  `rule_texts` / `rule_groups`. Same spoilers as before on seeds 900-902 in 5 configs; 67 tests green.
+- The early insight board rule reads `Insight>=58`: 58 is the total price of the five board checks in
+  the first two purchases. Counted insight = "10 Insight" items first, then the best-paying entries.
+- `tools/logic_review.py --ap <AP source> --out <folder> [--seeds 20] [--first-seed 1000]` (run with
+  the AP venv's Python) writes `logic_review.json`: locations, regions with minimal item sets (DNF),
+  items, groups, and each check's sphere / progression flag in each seed.
+- The shared sheet got six Logic tabs from it (seeds 1000-1019, default options). Health checks all 0
+  (no filler-only check held progression, every item a rule names is progression, every progression
+  item is used). Goal sphere mean 6.3 (2-15); deepest: Quest: Reliquary Carry 12.1, augment slots and
+  augments about 9; 191 checks open at sphere 0. Difficult Quest rows have no samples (option off by
+  default). **The user still has to review it** (Review columns); nothing marked yet.

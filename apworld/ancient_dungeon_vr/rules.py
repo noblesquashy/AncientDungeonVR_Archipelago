@@ -13,21 +13,19 @@ Two things shape most quest rules:
 """
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from BaseClasses import CollectionState
 from worlds.generic.Rules import add_rule
 
+from . import logic
 from .game_data import ITEMS, QUESTS
 from .items import AUGMENT_CRYSTAL, HEART_CONTAINER, INSIGHT_COUNT, SCRIBES_MONOCLE, UPGRADE_ITEMS, WEAPON_PARTS
 from .locations import EARLY_BOARD, EARLY_BOARD_INSIGHT, LOCATION_DATA, VICTORY
-from .regions import EXITS, FLOORS, THE_CRADLE, can_enter
+from .logic import ALWAYS, Rule, all_of, any_of, at_least
+from .regions import EXITS, FLOORS, THE_CRADLE, enter_rule
 
 if TYPE_CHECKING:
     from .world import AncientDungeonVRWorld
-
-Rule = Callable[[CollectionState], bool]
 
 # All 16 augment slots cost 24 crystals (prices 1, 1, 2, 2 per weapon); repairing the anvil gives 2 for free.
 # With this many crystals received every slot is affordable in any buying order, so a slot that is in logic
@@ -132,65 +130,70 @@ def logic_items(world: AncientDungeonVRWorld) -> set[str]:
 
 
 def set_all_rules(world: AncientDungeonVRWorld) -> None:
+    """Rules are logic.Rule objects: the generator gets each rule's function, the logic review its text
+    (world.rule_texts, world.rule_groups)."""
     p = world.player
     hearts_option = world.options.heart_containers.value
+    groups = world.rule_groups
+
+    def item(name: str, count: int = 1) -> Rule:
+        return logic.has(name, p, count)
 
     def reach(region: str) -> Rule:
-        return lambda state: state.can_reach_region(region, p)
+        return logic.reach(region, p)
 
     def reach_any(regions: list[str]) -> Rule:
-        return lambda state: any(state.can_reach_region(r, p) for r in regions)
+        return any_of(reach(r) for r in regions)
 
-    def relic(name: str, state: CollectionState) -> bool:
-        return state.has(name, p) and (name not in RELIC_NEEDS or state.has_any(RELIC_NEEDS[name], p))
+    def relic(name: str) -> Rule:
+        """The relic's item, and one of the upgrades it needs to turn up, if any."""
+        if name not in RELIC_NEEDS:
+            return item(name)
+        return item(name) & any_of(item(n) for n in RELIC_NEEDS[name])
 
-    def relics(names: list[str], state: CollectionState) -> int:
-        return sum(relic(n, state) for n in names)
+    def tier_3_relics(count: int) -> Rule:
+        return at_least("Tier 3 relics", count, [relic(n) for n in TIER_3_RELICS], groups)
 
-    def food(name: str, state: CollectionState) -> bool:
-        return state.has(name, p) and state.has_all(FOOD_NEEDS.get(name, []), p)
-
-    def foods(names: list[str], state: CollectionState) -> int:
-        return sum(food(n, state) for n in names)
+    def food(name: str) -> Rule:
+        """The food's item and the upgrades that make it spawn."""
+        return all_of([item(name), *(item(n) for n in FOOD_NEEDS.get(name, []))])
 
     def weapon(combo: str) -> Rule:
         if combo == "swordknife":
-            return lambda state: True  # the starting weapon
-        item, count = WEAPON_PARTS[combo]
-        return lambda state: state.has(item, p, count)
+            return ALWAYS  # the starting weapon
+        name, count = WEAPON_PARTS[combo]
+        return item(name, count)
 
     def weapons_up_to(combo: str) -> Rule:
-        needed = WEAPON_ORDER[:WEAPON_ORDER.index(combo) + 1]
-        return lambda state: all(weapon(w)(state) for w in needed)
+        return all_of(weapon(w) for w in WEAPON_ORDER[:WEAPON_ORDER.index(combo) + 1])
 
     # Picking the parts up is a separate thing from owning the weapon: the parts spawn by the save's own
     # pickup counts (the plugin leaves those vanilla), one weapon at a time, on these floors (scout logs).
     # Owning the weapon (being able to fight with it) needs all its part items.
     tome_floors = ["Infested Dungeon", "Noxious Sewers", "Forgotten Library", "Whispering Rooms"]
     part_access: dict[str, Rule] = {
-        "crossbowdagger": lambda state: True,  # from the first floor on
+        "crossbowdagger": ALWAYS,  # from the first floor on
         "magicwand": reach_any(tome_floors),  # after all crossbow parts were picked up
-        "flailbomb": lambda state: reach_any(tome_floors)(state) and state.can_reach_region("Luminous Depths", p),
+        "flailbomb": reach_any(tome_floors) & reach("Luminous Depths"),
     }
 
     def slots(combo: str) -> Rule:
-        return lambda state: weapon(combo)(state) and state.has(AUGMENT_CRYSTAL, p, CRYSTALS_FOR_SLOTS)
+        return weapon(combo) & item(AUGMENT_CRYSTAL, CRYSTALS_FOR_SLOTS)
 
     def traverse(floor: str) -> Rule:
         """Get through a floor without damage: reach it and be able to go on to a next floor."""
-        return lambda state: state.can_reach_region(floor, p) and any(
-            can_enter(world, nxt, state) for nxt in EXITS[floor])
+        return reach(floor) & any_of(enter_rule(world, nxt) for nxt in EXITS[floor])
 
-    def floors_reachable(n: int) -> Rule:
-        return lambda state: sum(state.can_reach_region(f, p) for f in FLOORS) >= n
+    def floors_reachable(count: int) -> Rule:
+        return at_least("Places reached", count, [reach(f) for f in FLOORS], groups)
 
     # Beast-blood augments: blood comes from damaging The Beast, also on a death in the fight.
     beast_blood = reach(THE_CRADLE)
 
-    def hale_and_hearty(state: CollectionState) -> bool:
-        if hearts_option >= 4:
-            return state.has(HEART_CONTAINER, p, 4)
-        return state.has(HEART_CONTAINER, p, hearts_option) and relics(HEART_RELICS, state) == len(HEART_RELICS)
+    if hearts_option >= 4:
+        hale_and_hearty = item(HEART_CONTAINER, 4)
+    else:
+        hale_and_hearty = item(HEART_CONTAINER, hearts_option) & all_of(relic(n) for n in HEART_RELICS)
 
     # ---------- each quest's own condition; chains are added below ----------
     own: dict[str, Rule] = {
@@ -200,36 +203,36 @@ def set_all_rules(world: AncientDungeonVRWorld) -> None:
         "a_pact_sundered": part_access["magicwand"],
         "a_vow_forsworn": part_access["flailbomb"],
         # "Buy at least 5 different augments": 1 to 3 per weapon cost coins, the rest beast blood
-        "merciless_killer": lambda s: slots("crossbowdagger")(s) and beast_blood(s),
-        "eldritch_mage": lambda s: slots("magicwand")(s) and beast_blood(s),
-        "holy_champion": lambda s: slots("flailbomb")(s) and beast_blood(s),
-        "savage_soldier": lambda s: slots("swordknife")(s) and beast_blood(s),
-        "hammer_time": lambda s: s.has(AUGMENT_CRYSTAL, p, CRYSTALS_FOR_HAMMER_TIME),
+        "merciless_killer": slots("crossbowdagger") & beast_blood,
+        "eldritch_mage": slots("magicwand") & beast_blood,
+        "holy_champion": slots("flailbomb") & beast_blood,
+        "savage_soldier": slots("swordknife") & beast_blood,
+        "hammer_time": item(AUGMENT_CRYSTAL, CRYSTALS_FOR_HAMMER_TIME),
         # relics
-        "ur2op": lambda s: reach_any(TIER_3)(s) and relics(TIER_3_RELICS, s) >= TIER_3_RELICS_FOR_UR2OP,
-        "they_belong_in_a_museum": lambda s: relics(TIER_3_RELICS, s) == len(TIER_3_RELICS),
-        "reliquary_carry": lambda s: reach_any(TIER_4)(s) and relics(TIER_3_RELICS, s) == len(TIER_3_RELICS),
-        "second_sight": lambda s: s.can_reach_region("Whispering Rooms", p) and relic(SCRIBES_MONOCLE, s),
-        "unerring_daring": lambda s: weapon("crossbowdagger")(s) or weapon("magicwand")(s),  # a ranged weapon
+        "ur2op": reach_any(TIER_3) & tier_3_relics(TIER_3_RELICS_FOR_UR2OP),
+        "they_belong_in_a_museum": tier_3_relics(len(TIER_3_RELICS)),
+        "reliquary_carry": reach_any(TIER_4) & tier_3_relics(len(TIER_3_RELICS)),
+        "second_sight": reach("Whispering Rooms") & relic(SCRIBES_MONOCLE),
+        "unerring_daring": weapon("crossbowdagger") | weapon("magicwand"),  # a ranged weapon
         # food (picking food up needs its item)
-        "feed_the_friend": lambda s: food("Dragonfruit", s),
-        "dentist_delight": lambda s: foods(ALL_FOOD, s) >= FOODS_FOR_GOLDEN_FOOD,
-        "fine_dining": lambda s: food("Dragonfruit", s),
-        "overstuffed": lambda s: all(foods(tier, s) > 0 for tier in FOOD_TIERS),
+        "feed_the_friend": food("Dragonfruit"),
+        "dentist_delight": at_least("Foods", FOODS_FOR_GOLDEN_FOOD, [food(n) for n in ALL_FOOD], groups),
+        "fine_dining": food("Dragonfruit"),
+        "overstuffed": all_of(any_of(food(n) for n in tier) for tier in FOOD_TIERS),
         "hale_and_hearty": hale_and_hearty,
         # Hidden board milestones (not checks) that open later quests. prog_X_unlocked completes when X is bought,
         # or in the home base once X is active (prog_*.lua: IsBought, which the plugin ties to X's item).
-        "prog_jackpot_junction_unlocked": lambda s: s.has(JACKPOT_JUNCTION, p),
-        "prog_orbs_galore_unlocked": lambda s: s.has(ORBS_GALORE, p),
-        "prog_shiney_slimey_unlocked": lambda s: s.has(SHINEY_SLIMEY, p),
-        "prog_exotic_delicacies_unlocked": lambda s: s.has(EXOTIC_DELICACIES, p),
-        "prog_encountered_a_poi": lambda s: s.has(POI_UPGRADE, p),
-        "prog_encountered_a_dragonfruit": lambda s: food("Dragonfruit", s),
+        "prog_jackpot_junction_unlocked": item(JACKPOT_JUNCTION),
+        "prog_orbs_galore_unlocked": item(ORBS_GALORE),
+        "prog_shiney_slimey_unlocked": item(SHINEY_SLIMEY),
+        "prog_exotic_delicacies_unlocked": item(EXOTIC_DELICACIES),
+        "prog_encountered_a_poi": item(POI_UPGRADE),
+        "prog_encountered_a_dragonfruit": food("Dragonfruit"),
         # places and enemies
         "mosquito_bite": reach(THE_CRADLE),  # completes on entering The Cradle (user, 2026-12-26)
         "art_critic": reach("Whispering Rooms"),  # living paintings
         "un_parry_leled": reach("Forgotten Library"),  # enemy_fg_possessed_armor
-        "grand_cartographer": lambda s: all(s.can_reach_region(f, p) for f in FLOORS),  # a POI on every floor
+        "grand_cartographer": floors_reachable(len(FLOORS)),  # a POI on every floor
         "the_bestiary": floors_reachable(7),  # 45 different creatures
         # Long counter quests that work on any floor: only once 4 places (the Gatehouse counts, connectors
         # too) are reachable, so a seed never asks for them while only the Gatehouse is open (user, 2026-12-26).
@@ -238,7 +241,7 @@ def set_all_rules(world: AncientDungeonVRWorld) -> None:
         # Coins pile up over several floors; a shop holds too few items for four without the restock.
         "big_spender": floors_reachable(GRIND_FLOORS),  # acquire 4 shop items in one delve
         "deep_pockets": floors_reachable(GRIND_FLOORS),  # hold 250 coins at once
-        "cleared_out": lambda s: s.has(BUSINESS_SENSELESS, p) and floors_reachable(GRIND_FLOORS)(s),
+        "cleared_out": item(BUSINESS_SENSELESS) & floors_reachable(GRIND_FLOORS),
         "untouchable_trek": reach_any(TIER_3),
         "the_gatekeeper": traverse("Overgrown Gatehouse"),
         "the_delver": traverse("Infested Dungeon"),
@@ -250,7 +253,7 @@ def set_all_rules(world: AncientDungeonVRWorld) -> None:
         "the_spelunker": traverse("Luminous Depths"),
     }
 
-    def chain_rules(quest: str) -> list[Rule]:
+    def quest_rule(quest: str) -> Rule:
         """The quest's own rule plus every predecessor's, each once."""
         rules: list[Rule] = []
         seen: set[str] = set()
@@ -263,25 +266,25 @@ def set_all_rules(world: AncientDungeonVRWorld) -> None:
             if q in own:
                 rules.append(own[q])
             if q in QUEST_UPGRADES:
-                rules.append(lambda s, needed=QUEST_UPGRADES[q]: s.has_all(needed, p))
+                rules.append(all_of(item(n) for n in QUEST_UPGRADES[q]))
             todo += QUEST_AFTER.get(q, [])
-        return rules
-
-    def quest_rule(quest: str) -> Rule | None:
-        rules = chain_rules(quest)
-        if not rules:
-            return None
-        return lambda state: all(rule(state) for rule in rules)
+        return all_of(rules)
 
     # ---------- NPC talks ----------
     # The weapon talks follow the parts being complete; whether they also wait for the weapon to be usable
     # isn't known, so they ask for both.
     talk: dict[str, Rule] = {
-        "blacksmith:crossbow": lambda s: part_access["crossbowdagger"](s) and weapons_up_to("crossbowdagger")(s),
-        "blacksmith:tome": lambda s: part_access["magicwand"](s) and weapons_up_to("magicwand")(s),
-        "blacksmith:flail": lambda s: part_access["flailbomb"](s) and weapons_up_to("flailbomb")(s),
-        "blacksmith:augmentcrystals": lambda s: s.has(AUGMENT_CRYSTAL, p),
+        "blacksmith:crossbow": part_access["crossbowdagger"] & weapons_up_to("crossbowdagger"),
+        "blacksmith:tome": part_access["magicwand"] & weapons_up_to("magicwand"),
+        "blacksmith:flail": part_access["flailbomb"] & weapons_up_to("flailbomb"),
+        "blacksmith:augmentcrystals": item(AUGMENT_CRYSTAL),
     }
+
+    def put(location, rule: Rule) -> None:
+        if rule.op == "true":
+            return
+        add_rule(location, rule.fn)
+        world.rule_texts[location.name] = rule.text
 
     for location in world.get_locations():
         data = LOCATION_DATA.get(location.name)
@@ -289,33 +292,32 @@ def set_all_rules(world: AncientDungeonVRWorld) -> None:
             continue
         category, key = data["category"], data["key"]
         if category == "quest":
-            rule = quest_rule(key)
-            if rule:
-                add_rule(location, rule)
+            put(location, quest_rule(key))
         elif category == "talk":
             if key in talk:
-                add_rule(location, talk[key])
+                put(location, talk[key])
         elif category == "weapon_part":
-            add_rule(location, part_access[key.split(":")[0]])
+            put(location, part_access[key.split(":")[0]])
         elif category in ("augment_slot", "augment"):
             combo = key.split(":")[0] if category == "augment_slot" else key.split("_")[1]
-            add_rule(location, slots(combo))
+            put(location, slots(combo))
         elif category == "poi":
-            add_rule(location, lambda s: s.has(POI_UPGRADE, p))
+            put(location, item(POI_UPGRADE))
         elif category == "bestiary":
             if key.startswith(("poi_", "enemy_poi_")):  # creatures of a point of interest
-                add_rule(location, lambda s: s.has(POI_UPGRADE, p))
+                put(location, item(POI_UPGRADE))
             elif key == "enemy_slime_golden":
-                add_rule(location, lambda s: s.has(SHINEY_SLIMEY, p))
+                put(location, item(SHINEY_SLIMEY))
         elif category == "relic":
             needs = RELIC_NEEDS.get(ITEM_NAME_OF_RELIC.get(key, ""))
             if needs:
-                add_rule(location, lambda s, needs=needs: s.has_any(needs, p))
+                put(location, any_of(item(n) for n in needs))
         elif category == "crystal" and key in CRYSTAL_UPGRADES:
-            add_rule(location, lambda s, needed=CRYSTAL_UPGRADES[key]: s.has(needed, p))
+            put(location, item(CRYSTAL_UPGRADES[key]))
         elif category == "insight_upgrade" and location.name in EARLY_BOARD:
             # The first two purchases on the board: enough insight for all five (the plugin makes the player
             # buy these before anything deeper). Deeper ones have no rule: they hold filler only (locations.py).
-            add_rule(location, lambda s: s.has(INSIGHT_COUNT, p, EARLY_BOARD_INSIGHT))
+            counted = item(INSIGHT_COUNT, EARLY_BOARD_INSIGHT)  # written "Insight" rather than the state key
+            put(location, Rule(counted.fn, f"Insight>={EARLY_BOARD_INSIGHT}"))
 
     world.multiworld.completion_condition[p] = lambda state: state.has(VICTORY, p)

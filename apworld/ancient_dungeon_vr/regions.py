@@ -8,10 +8,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from BaseClasses import CollectionState, Region
+from BaseClasses import Region
 
 from .game_data import ITEMS
 from .items import HEART_CONTAINER
+from .logic import ALWAYS, Rule, has
 
 if TYPE_CHECKING:
     from .world import AncientDungeonVRWorld
@@ -54,12 +55,11 @@ def hearts_needed(world: AncientDungeonVRWorld, floor: str) -> int:
     return min(HEARTS_NEEDED.get(floor, 0), world.options.heart_containers.value)
 
 
-def can_enter(world: AncientDungeonVRWorld, floor: str, state: CollectionState) -> bool:
+def enter_rule(world: AncientDungeonVRWorld, floor: str) -> Rule:
     """The unlock and hearts for a floor, not counting how to get next to it."""
     if floor == START_FLOOR:
-        return True
-    return state.has(UNLOCK_ITEM[floor], world.player) and \
-        state.has(HEART_CONTAINER, world.player, hearts_needed(world, floor))
+        return ALWAYS
+    return has(UNLOCK_ITEM[floor], world.player) & has(HEART_CONTAINER, world.player, hearts_needed(world, floor))
 
 
 def create_and_connect_regions(world: AncientDungeonVRWorld) -> None:
@@ -69,7 +69,6 @@ def create_and_connect_regions(world: AncientDungeonVRWorld) -> None:
     regions[HOME_BASE].connect(regions[START_FLOOR], "Start a Run")
     for source, targets in EXITS.items():
         for target in targets:
-            regions[source].connect(
-                regions[target], f"{source} to {target}",
-                lambda state, t=target: can_enter(world, t, state),
-            )
+            name, rule = f"{source} to {target}", enter_rule(world, target)
+            regions[source].connect(regions[target], name, rule.fn)
+            world.rule_texts[name] = rule.text
