@@ -47,6 +47,23 @@ Where the project is and what's next. History is in `research-log.md`; unanswere
    (`archipelago.md` → "Archipelago logo art"), Thunderstore package with a MelonLoader dependency,
    the apworld on GitHub releases.
 
+## To evaluate later (user, 2026-12-27)
+Not scheduled yet; the last two are nice-to-haves far down the road.
+- **Full logic review**, written out in statistics notation in Google Sheets (the shared "ADVR
+  Archipelago" sheet could take a tab). Reference: the Hollow Knight randomizer's logic, and the HK mod
+  that shows the logic in game (probably RandoMapMod; confirm which one the user means).
+- **DeathLink tests:** sending a death on Give Up and on a real death in game, and receiving deaths from
+  others. Related: the "quitting a run counts as a death" sub-option (`open-questions.md`).
+- **Save setup UI:** on a fresh save, ask whether it's an Archipelago save or a normal save; every time
+  an AP save is entered, ask for hostname, port and password (optional). Replaces editing
+  MelonPreferences.cfg and the `game_mode.py` switch (`open-questions.md` → "For release").
+- **In-game logic tracker:** shows what is still possible to get with the items received so far.
+- **Documentation:** first the GitHub README (install, YAML, hosting, playing, AP logo credit), later a
+  full mod usage guide. A 1-click installer is a nice-to-have far down the road.
+- **Multiplayer:** prepare to test it extensively and decide how it should look. Goal: ADVR as a core
+  multiplayer game people play together while also playing other AP games (builds on step 3, the
+  same-slot co-op test). Nice-to-have, far down the road.
+
 ## Done
 - 2026-08-01: research on ADVR modding and Archipelago.
 - 2026-12-24: Windows rig set up. Lua mods turned out to have no file or network access, so the client
