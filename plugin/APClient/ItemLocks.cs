@@ -44,6 +44,11 @@ namespace ADVRArchipelago
         // 2026-12-26), so it stays put for a moment; a fresh grab takes it (user: "grab it or leave it").
         static readonly Dictionary<IntPtr, float> _justFound = new();
         const float FoundPause = 1f;
+        // Relics whose hand-over (PickUpUpgrade) we refused while finding them. A choose-one pedestal hands the
+        // relic over from its own grab path (test 2026-12-27: Sharpened Eagle Talon, owned, check sent, the other
+        // relic withered, then no grab took it, no message), so the next real grab gives it ourselves.
+        static readonly HashSet<IntPtr> _swallowed = new();
+        static bool _ourPickUp;
 
         public static void Init(HarmonyLib.Harmony harmony) => Install(harmony);
 
@@ -115,6 +120,7 @@ namespace ADVRArchipelago
 
             _ghosts.IntersectWith(seen); // forget destroyed items
             foreach (var k in new List<IntPtr>(_justFound.Keys)) if (!seen.Contains(k)) _justFound.Remove(k);
+            _swallowed.IntersectWith(seen);
             foreach (var k in new List<IntPtr>(_applied.Keys)) if (!seen.Contains(k)) _applied.Remove(k);
             Logos.Forget(seen);
         }
@@ -261,6 +267,11 @@ namespace ADVRArchipelago
                 try { harmony.Patch(mi, postfix: Get(post)); ok++; }
                 catch (Exception e) { APClientMod.Log.Warning($"[AP] locks: can't patch ItemUpgrade.{mi.Name}: {e.Message}"); }
             }
+            foreach (var t in new[] { typeof(PodestChooseOne), typeof(PodestChooseOneForEveryPlayer) })
+                foreach (var mi in AccessTools.GetDeclaredMethods(t))
+                    if (mi.Name is "ObjectPickedUp" or "RelicGranted" or "RelicRequested")
+                        try { harmony.Patch(mi, prefix: Get(nameof(PedestalLog))); ok++; }
+                        catch (Exception e) { APClientMod.Log.Warning($"[AP] locks: can't patch {t.Name}.{mi.Name}: {e.Message}"); }
             var noOutline = Get(nameof(NoOutline));
             foreach (var t in new[] { typeof(ItemUpgrade), typeof(ItemBase) })
             {
@@ -290,22 +301,55 @@ namespace ADVRArchipelago
         {
             try
             {
-                if (!On || __instance == null) return true;
-                if (__instance.TryCast<ItemUpgrade>() is ItemUpgrade relic && relic.rolledItem != null
+                if (!On || __instance == null || _ourPickUp) return true;
+                string method = __originalMethod.Name;
+                var asRelic = __instance.TryCast<ItemUpgrade>();
+                if (asRelic is ItemUpgrade relic && relic.rolledItem != null
                     && !IsGhost(relic) && RelicLook(relic.rolledItem.id) == Look.Logo)
                 {
                     var counter = CounterOf(relic);
                     if (counter != null && !counter.IsBought) return false; // in a shop: buy it first
-                    FindLogoRelic(relic, "grabbed");
+                    FindLogoRelic(relic, $"grabbed ({method})");
+                    if (method == "PickUpUpgrade") _swallowed.Add(relic.Pointer);
                     return false;
                 }
                 if (_justFound.TryGetValue(__instance.Pointer, out var found) && Time.unscaledTime - found < FoundPause)
+                {
+                    if (method == "PickUpUpgrade" && asRelic != null)
+                    {
+                        _swallowed.Add(asRelic.Pointer);
+                        APClientMod.Log.Msg($"[AP] hand-over of {Describe(asRelic)} refused in the find pause (will give it on the next grab)");
+                    }
                     return false; // the press that found it doesn't also take it
+                }
+                if (asRelic != null && _justFound.ContainsKey(asRelic.Pointer))
+                    APClientMod.Log.Msg($"[AP] grab on found relic {Describe(asRelic)}: {method}, ghost {IsGhost(asRelic)}, grabbable {asRelic.isGrabbable}, pickedUp {asRelic._pickedUp}, owed {_swallowed.Contains(asRelic.Pointer)}");
+                if (asRelic != null && _swallowed.Contains(asRelic.Pointer) && !IsGhost(asRelic) && method != "PickUpUpgrade")
+                {
+                    _swallowed.Remove(asRelic.Pointer);
+                    APClientMod.Log.Msg($"[AP] giving {Describe(asRelic)} (its hand-over was refused when it was found)");
+                    _ourPickUp = true;
+                    try { asRelic.PickUpUpgrade(asRelic.transform.position); }
+                    catch (Exception e) { APClientMod.Log.Warning("[AP] giving the relic failed: " + e.Message); }
+                    finally { _ourPickUp = false; }
+                    return false;
+                }
                 if (!IsGhost(__instance)) return true;
                 Refused(__instance, __originalMethod.Name);
                 return false;
             }
             catch { return true; }
+        }
+
+        /// <summary>Log only: what a choose-one pedestal does when a relic on it is grabbed.</summary>
+        static void PedestalLog(MethodBase __originalMethod, object[] __args)
+        {
+            try
+            {
+                var what = __args != null && __args.Length > 0 && __args[0] is Il2CppSystem.Object o ? Describe(o) : "?";
+                APClientMod.Log.Msg($"[AP] choose-one pedestal: {__originalMethod.DeclaringType?.Name}.{__originalMethod.Name}({what})");
+            }
+            catch { }
         }
 
         /// <summary>Prefix on the shop counter: a ghost is refused (no coins taken). A logo relic is sold as

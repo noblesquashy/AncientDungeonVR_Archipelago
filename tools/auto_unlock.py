@@ -1,5 +1,5 @@
 """Offline test helper: plays the AP server's part for floor unlocks during a test session
-(offline test mode: no Server set in MelonPreferences.cfg).
+(offline test mode: server "offline" in the game's Archipelago menu).
 
     py tools/auto_unlock.py                    # hold back nothing
     py tools/auto_unlock.py WHISPERING_ROOMS   # never unlock these floors (DUNGEON_FLOOR names)

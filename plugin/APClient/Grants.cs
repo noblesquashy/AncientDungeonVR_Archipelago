@@ -22,8 +22,11 @@ namespace ADVRArchipelago
     ///   Augment Crystal        the crystal currency is kept at: received + 2 for the repaired anvil
     ///                          (vanilla gift) - prices of bought slots. Picking a crystal up is the check;
     ///                          its currency comes from the item.
+    ///   Augment Unlock         Anvil.cs (a bought coin augment can be attached once its item arrived)
+    ///   20 Coin Donation       +20 coins in the donation glasses, at home base or inside a run
     ///   one-shots              10 Coins, Heal, Damage Trap (half a heart, never lethal),
-    ///                          Slow Trap (slower for 30 s, user 2026-12-27): once each, inside a run, in arrival order.
+    ///                          Slow Trap (slower for 30 s, also through a floor change; ends at home base; user
+    ///                          2026-12-27): once each, inside a run, in arrival order.
     ///   insight, insight upgrades  Insight.cs (balance kept at the home base; upgrades active once received)
     /// First-pass relics are always in the relic pool (HasUnlockedItem), so every relic check can turn up.
     /// </summary>
@@ -67,6 +70,10 @@ namespace ADVRArchipelago
                 if (mi.Name == "ApplyWeaponCombo")
                     try { harmony.Patch(mi, prefix: Get(nameof(ApplyComboPre))); ok++; }
                     catch (Exception e) { APClientMod.Log.Warning("[AP] grants: can't patch Inventory.ApplyWeaponCombo: " + e.Message); }
+            foreach (var mi in AccessTools.GetDeclaredMethods(typeof(Inventory)))
+                if (mi.Name is "EndRun" or "ConfirmEndRun" or "CancelEndRun" && mi.GetParameters().Length == 0)
+                    try { harmony.Patch(mi, prefix: Get(nameof(GiveUpPre))); ok++; }
+                    catch (Exception e) { APClientMod.Log.Warning($"[AP] grants: can't patch Inventory.{mi.Name}: " + e.Message); }
             APClientMod.Log.Msg($"[AP] grant hooks installed on {ok} methods");
         }
 
@@ -85,7 +92,7 @@ namespace ADVRArchipelago
         }
 
         /// <summary>An AP weapon whose part items haven't all arrived (in the dungeon; arena and Soul Delves vanilla).</summary>
-        static bool WeaponLocked(WeaponComboInterpreter.WeaponComboDiskRepresentation combo, out int have, out int need)
+        public static bool WeaponLocked(WeaponComboInterpreter.WeaponComboDiskRepresentation combo, out int have, out int need)
         {
             have = need = 0;
             if (!APClientMod.Active || Checks.InSideMode() || combo == null) return false;
@@ -177,36 +184,76 @@ namespace ADVRArchipelago
             var local = GameHandler.INSTANCE?.playerLiving;
             if (!APClientMod.Active || p == null || local == null || p.Pointer != local.Pointer || Checks.InSideMode()) return;
             if (_dyingFromDeathLink) { _dyingFromDeathLink = false; return; }
-            if (!DeathLinkOn) return;
-            var floor = Floors.Label(Checks.PlayerFloor());
-            APConnection.SendDeathLink($"{APConnection.SlotName} died in {floor}.");
-            APClientMod.Log.Msg("[AP] DeathLink sent");
-        }
-
-        public static bool DeathLinkOn
-        {
-            get
+            if (!DeathLinkOn || Quitting) return;
+            if (Time.unscaledTime - _gaveUpAt < GiveUpWindow && !SlotFlag("death_link_give_up", true))
             {
-                try
-                {
-                    var sd = APConnection.SlotData;
-                    return sd.ValueKind == JsonValueKind.Object && sd.TryGetProperty("death_link", out var d)
-                           && (d.ValueKind == JsonValueKind.True || (d.ValueKind == JsonValueKind.Number && d.GetInt32() != 0));
-                }
-                catch { return false; }
+                APClientMod.Log.Msg("[AP] DeathLink not sent: the run was given up (Give Up Counts is off)");
+                return;
+            }
+            var floor = Floors.Label(Checks.PlayerFloor());
+            if (APConnection.SendDeathLink($"{APConnection.SlotName} died in {floor}."))
+            {
+                APClientMod.Log.Msg("[AP] DeathLink sent");
+                Messages.Show("DeathLink: your death was sent to the other players.");
+            }
+            else
+            {
+                APClientMod.Log.Msg($"[AP] DeathLink not sent: not connected ({APConnection.State})");
+                Messages.Show("DeathLink: not sent, not connected to Archipelago.");
             }
         }
 
-        /// <summary>Another player died with DeathLink on: so do we, if inside a run.</summary>
+        /// <summary>Set when the game closes: a death then is never a DeathLink.</summary>
+        public static bool Quitting;
+        static float _gaveUpAt = -100f;
+        const float GiveUpWindow = 15f; // the death that follows End Run comes within this many seconds
+
+        /// <summary>Prefix on Inventory.EndRun and ConfirmEndRun (End Run, "give up"): the death that follows is a
+        /// give-up. Test 2026-12-27: a hook on ConfirmEndRun alone never fired (no confirmation panel that time?),
+        /// so EndRun marks it too and CancelEndRun clears the mark.</summary>
+        static void GiveUpPre(MethodBase __originalMethod)
+        {
+            if (__originalMethod.Name == "CancelEndRun")
+            {
+                _gaveUpAt = -100f;
+                APClientMod.Log.Msg("[AP] End Run cancelled");
+                return;
+            }
+            _gaveUpAt = Time.unscaledTime;
+            APClientMod.Log.Msg($"[AP] run given up (Inventory.{__originalMethod.Name})");
+        }
+
+        /// <summary>A yes/no slot_data option; missing (older seeds) means fallback.</summary>
+        static bool SlotFlag(string key, bool fallback)
+        {
+            try
+            {
+                var sd = APConnection.SlotData;
+                if (sd.ValueKind != JsonValueKind.Object || !sd.TryGetProperty(key, out var v)) return fallback;
+                return v.ValueKind == JsonValueKind.True || (v.ValueKind == JsonValueKind.Number && v.GetInt32() != 0);
+            }
+            catch { return fallback; }
+        }
+
+        public static bool DeathLinkOn => SlotFlag("death_link", false);
+
+        /// <summary>Another player died with DeathLink on: so do we, if inside a run. Outside a run (home base,
+        /// Horde, Soul Delve) only the message shows (user, 2026-12-27).</summary>
         public static void OnDeathLink(JsonElement data)
         {
-            if (!APClientMod.Active || !DeathLinkOn || Checks.InSideMode()) return;
-            var player = GameHandler.INSTANCE?.playerLiving;
-            if (player == null || !InRun()) return;
+            if (!APClientMod.Active || !DeathLinkOn) return;
             string source = data.TryGetProperty("source", out var s) ? s.GetString() : "someone";
             if (source == APConnection.SlotName) return;
             string cause = data.TryGetProperty("cause", out var c) && c.ValueKind == JsonValueKind.String ? c.GetString() : null;
-            Messages.Show(cause ?? $"DeathLink: {source} died.");
+            string text = cause ?? $"DeathLink: {source} died.";
+            var player = GameHandler.INSTANCE?.playerLiving;
+            if (player == null || !InRun() || Checks.InSideMode())
+            {
+                Messages.Show(text + " (Not in a run: you live.)");
+                APClientMod.Log.Msg($"[AP] DeathLink from {source} outside a run (message only): {cause}");
+                return;
+            }
+            Messages.Show(text);
             APClientMod.Log.Msg($"[AP] DeathLink from {source}: {cause}");
             _dyingFromDeathLink = true;
             try { player.RemoveHealth((short)(player.Health + player.EtherealHealth + 2)); }
@@ -232,13 +279,19 @@ namespace ADVRArchipelago
             if (floor == DUNGEON_FLOOR.HOME_BASE)
             {
                 KeepCrystalBalance(player);
-                CoinDonations(player);
+                CoinDonations(player, true);
+                SkipTutorialRoom();
                 if (_slowUntil > 0) ClearSlow();
                 return;
             }
             if (!InRun()) return;
+            CoinDonations(player, false);
             Hearts(player);
-            if (_slowUntil > 0 && Time.unscaledTime > _slowUntil) ClearSlow();
+            if (_slowUntil > 0)
+            {
+                if (Time.unscaledTime > _slowUntil) ClearSlow();
+                else try { player.MoveSpeed.ChangeMultiplier(SlowKey, SlowFactor); } catch { } // keeps it through a floor change
+            }
             if (Time.unscaledTime >= _nextOneShot) ApplyOneShot(player);
         }
 
@@ -305,9 +358,11 @@ namespace ADVRArchipelago
         /// "grand_library_coins"), which the player also fills by donating run coins, so the amount can't be
         /// recomputed like crystals. How many coins items added so far lives in the same save
         /// ("ap_donation_coins_granted", like "ap_binding"): both are written together, so no item is added twice or
-        /// lost. Home base only, where the game isn't holding a run's count of its own.
+        /// lost. Also inside a run (user, 2026-12-27: the in-run glass showed the old amount): the property reads
+        /// and writes the save itself (ES3, same settings as SaveInt; the glass adds each donated coin the same
+        /// way), so the game holds no run copy that could overwrite it.
         /// </summary>
-        static void CoinDonations(PlayerLiving player)
+        static void CoinDonations(PlayerLiving player, bool homeBase)
         {
             try
             {
@@ -322,9 +377,39 @@ namespace ADVRArchipelago
                 GameHandler.SaveInt(DonationKey, target);
                 APClientMod.Log.Msg($"[AP] coin donations: {before} -> {before + add} (+{add} from items, {target} in all)");
                 Messages.Show($"+{add} coins in the donation glasses");
-                try { GameHandler.INSTANCE?.RefreshHomeBaseUIs(); } catch { }
+                if (homeBase) RefreshHomeBaseDisplays();
             }
             catch (Exception e) { APClientMod.Log.Warning("[AP] coin donations: " + e.Message); }
+        }
+
+        /// <summary>
+        /// Skip Tutorial Rooms (YAML, apworld 0.4.0): a run starts in the tutorial room until the save says
+        /// "completed_tutorial_room", which the game sets on leaving that room (PlayerLiving.CheckCompletedTutorialRoom,
+        /// then PlayerController.RefreshNetworkHelperVariables). Done the same way before the first run.
+        /// </summary>
+        static void SkipTutorialRoom()
+        {
+            try
+            {
+                if (Session.SlotInt("skip_tutorial_rooms", 0) == 0 || GameHandler.LoadBool("completed_tutorial_room", false)) return;
+                GameHandler.SaveBool("completed_tutorial_room", true);
+                GameHandler.INSTANCE?.playerController?.RefreshNetworkHelperVariables();
+                APClientMod.Log.Msg("[AP] tutorial rooms skipped (Skip Tutorial Rooms is on)");
+            }
+            catch (Exception e) { APClientMod.Log.Warning("[AP] tutorial skip: " + e.Message); }
+        }
+
+        /// <summary>Home base numbers drawn once by the game: RefreshHomeBaseUIs alone left the anvil's coin count
+        /// at the old amount (test 2026-12-27: 28 shown after +80), so the anvil's own UpdateCurrencyAmounts too.</summary>
+        static void RefreshHomeBaseDisplays()
+        {
+            try { GameHandler.INSTANCE?.RefreshHomeBaseUIs(); } catch { }
+            try
+            {
+                foreach (var shop in UnityEngine.Object.FindObjectsByType<ProgressShopBeastBlood>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (shop != null) shop.UpdateCurrencyAmounts();
+            }
+            catch (Exception e) { APClientMod.Log.Warning("[AP] anvil display refresh: " + e.Message); }
         }
 
         /// <summary>crystals = received + 2 (repaired anvil, vanilla gift) - prices of bought slots.</summary>
@@ -334,8 +419,7 @@ namespace ADVRArchipelago
             {
                 var gh = GameHandler.INSTANCE;
                 int received = Session.Count(GameData.AugmentCrystal);
-                var anvil = gh.achievementInterpreter?.GetAchievementById("the_blacksmiths_anvil");
-                int gift = anvil != null && anvil.Unlocked ? 2 : 0;
+                int gift = Checks.QuestDone("the_blacksmiths_anvil") ? 2 : 0;
                 int spent = 0;
                 var combos = gh.weaponComboInterpreter?.weaponCombosOnDisk;
                 if (combos != null)
@@ -350,6 +434,7 @@ namespace ADVRArchipelago
                     APClientMod.Log.Msg($"[AP] crystals: save {saved}, player {player.AugmentCrystals} -> {target} (received {received} + anvil {gift} - spent {spent})");
                     GameHandler.SaveInt("augment_crystals", target);
                     player.AugmentCrystals = target;
+                    RefreshHomeBaseDisplays();
                 }
             }
             catch (Exception e) { APClientMod.Log.Warning("[AP] crystal balance: " + e.Message); }
@@ -373,13 +458,17 @@ namespace ADVRArchipelago
                         Messages.Show("Received: a heart of healing");
                         break;
                     case GameData.DamageTrap:
-                        if (player.Health > 1) player.RemoveHealth(1);
-                        Messages.Show("Trap! Half a heart lost.");
+                        if (player.Health > 1)
+                        {
+                            player.RemoveHealth(1);
+                            Messages.ShowTrap("Trap! Half a heart lost.");
+                        }
+                        else Messages.ShowTrap("Trap! It would take your last half heart, so it spares you.");
                         break;
                     case GameData.SlowTrap:
                         player.MoveSpeed.ChangeMultiplier(SlowKey, SlowFactor);
                         _slowUntil = Time.unscaledTime + SlowSeconds;
-                        Messages.Show($"Trap! Slowed for {SlowSeconds:0} seconds.");
+                        Messages.ShowTrap($"Trap! Slowed for {SlowSeconds:0} seconds.");
                         break;
                     default:
                         APClientMod.Log.Warning($"[AP] no effect for one-shot item \"{item.Name}\"");
@@ -396,6 +485,7 @@ namespace ADVRArchipelago
 
         static void ClearSlow()
         {
+            if (_slowUntil > 0) APClientMod.Log.Msg("[AP] slow trap ended");
             _slowUntil = -1f;
             try { GameHandler.INSTANCE?.playerLiving?.MoveSpeed?.ClearMultiplier(SlowKey); } catch { }
         }

@@ -38,6 +38,9 @@ namespace ADVRArchipelago
         public static readonly Dictionary<int, string> PlayerGames = new();
         /// <summary>Every location of our slot in this seed (missing + checked, from Connected).</summary>
         public static readonly HashSet<long> SlotLocations = new();
+
+        /// <summary>The seed's check count once connected (options leave some out), else every known location.</summary>
+        public static int CheckTotal => SlotLocations.Count > 0 ? SlotLocations.Count : GameData.Locations.Count;
         public static List<string> Tags { get; private set; } = new();
 
         /// <summary>"seed|slot": what a save gets bound to. Null until Connected.</summary>
@@ -53,6 +56,9 @@ namespace ADVRArchipelago
         /// <summary>Server messages worth showing in the headset: items we sent, hints about us, countdowns.</summary>
         public static event Action<string> OnShow;
         public static event Action<JsonElement> OnDeathLink;
+        /// <summary>A working connection dropped (not a Stop); the loop is already trying again. Main thread.</summary>
+        public static event Action OnLost;
+        static bool _wasConnected; // main thread only (Pump, Stop)
 
         public struct NetworkItem { public long Item; public long Location; public int Player; public int Flags; }
 
@@ -74,6 +80,7 @@ namespace ADVRArchipelago
         public static void Start(string server, string slotName, string password)
         {
             Stop();
+            LastError = null;
             _server = server.Trim();
             SlotName = slotName.Trim();
             _password = string.IsNullOrEmpty(password) ? null : password;
@@ -87,6 +94,7 @@ namespace ADVRArchipelago
             try { _cts?.Cancel(); } catch { }
             _cts = null;
             State = Status.Off;
+            _wasConnected = false;
         }
 
         static async Task Loop(CancellationToken token)
@@ -218,9 +226,11 @@ namespace ADVRArchipelago
             Send(new() { ["cmd"] = "StatusUpdate", ["status"] = 30 });
         }
 
-        public static void SendDeathLink(string cause)
+        /// <summary>False if not connected (the death isn't kept for later: a late death would surprise
+        /// the others).</summary>
+        public static bool SendDeathLink(string cause)
         {
-            if (State != Status.Connected) return;
+            if (State != Status.Connected) return false;
             Send(new()
             {
                 ["cmd"] = "Bounce",
@@ -232,6 +242,7 @@ namespace ADVRArchipelago
                     ["cause"] = cause,
                 },
             });
+            return true;
         }
 
         public static void SetTags(List<string> tags)
@@ -251,6 +262,16 @@ namespace ADVRArchipelago
                 try { Handle(p); }
                 catch (Exception e) { APClientMod.Log.Error("[AP] net: handling packet failed: " + e); }
             }
+            // The socket task sets Connecting when a connection drops; tell the game once per drop.
+            var state = State;
+            if (state == Status.Connected) _wasConnected = true;
+            else if (_wasConnected)
+            {
+                _wasConnected = false;
+                Log("connection lost: " + (LastError ?? "closed"));
+                try { OnLost?.Invoke(); }
+                catch (Exception e) { APClientMod.Log.Error("[AP] net: OnLost failed: " + e); }
+            }
         }
 
         static void Handle(JsonElement p)
@@ -265,7 +286,7 @@ namespace ADVRArchipelago
                     State = Status.Refused;
                     LastError = "refused: " + (p.TryGetProperty("errors", out var errs) ? errs.ToString() : "?");
                     Log(LastError);
-                    OnShow?.Invoke("Archipelago refused the connection: " + LastError + ". Check Server, Slot and Password in MelonPreferences.cfg.");
+                    OnShow?.Invoke("Archipelago refused the connection: " + LastError + ". Check the server, slot name and password.");
                     break;
                 case "ReceivedItems":
                 {

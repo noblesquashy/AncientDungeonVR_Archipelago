@@ -1,13 +1,15 @@
 # Ancient Dungeon VR × Archipelago
 
 A mod that turns **Ancient Dungeon VR** (ADVR) into an [Archipelago](https://archipelago.gg) randomizer
-game, single-player or multiworld. Work in progress: the first full build (apworld + client) exists and
-is waiting for its first live test (see `notes/roadmap.md`).
+game, single-player or multiworld. Work in progress: three live tests played so far; the current build is
+in `notes/roadmap.md`.
 
 The client is a **MelonLoader C# plugin** that runs inside the game and talks to the Archipelago server:
 it sends location checks, grants received items, seals floors and connectors until their unlock item
 arrives, and only ever acts on a save slot bound to the seed (other saves stay vanilla; slots are backed
-up, never deleted).
+up, never deleted). Players connect in the game's main menu: starting a save asks whether it is an
+Archipelago save, then for the room's address, slot name and password. How to play:
+`apworld/ancient_dungeon_vr/docs/setup_en.md`.
 
 ## Folders
 | Path | What's there |
@@ -28,7 +30,11 @@ up, never deleted).
 | `py tools/build_apworld.py --ap <AP source>` | Test the apworld, write `yaml/`, package `dist/ancient_dungeon_vr.apworld`. |
 | `py tools/ap_send.py "<item>"` | Offline test mode: send an item (`--list`, `--status`, `--reset`). |
 | `py tools/auto_unlock.py [FLOOR ...]` | During a test, unlock each floor 10 s after the game refuses entry. |
+| `py tools/ap_send.py --server <host:port> --slot <name> --admin <pw> "<item>"` | Live test: send an item through the local server. |
+| `py tools/deathlink.py watch\|send` | Live test: show DeathLinks the server passes on, or send one. |
 | `py tools/save_watch.py` | Log every change to the save files during a session. |
+| `py tools/logic_review.py --ap <AP source> --out <dir>` | Logic tables for the shared sheet's Logic tabs. |
+| `tools/scene_dump.py` | Research: print the game's menu objects (setup in `notes/advr-modding.md`). |
 | `py tools/catalog_gamedata.py` | Regenerate the game catalogue after a game update. |
 
 Paths default to this PC's install; set `ADVR_GAME_DIR` for another game folder. Setup from

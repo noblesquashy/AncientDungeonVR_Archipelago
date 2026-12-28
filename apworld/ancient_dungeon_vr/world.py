@@ -7,7 +7,7 @@ from . import items, locations, regions, rules, web_world
 from . import options as advr_options  # renamed: World already has an "options" attribute
 
 # Bumped together with archipelago.json's world_version; the client warns on a mismatch.
-WORLD_VERSION = "0.3.0"
+WORLD_VERSION = "0.4.0"
 
 
 class AncientDungeonVRWorld(World):
@@ -84,7 +84,8 @@ class AncientDungeonVRWorld(World):
         return {
             **self.options.as_dict(
                 "easy_quests", "difficult_quests", "heart_containers", "rare_check_progression",
-                "insight_injections", "coin_donations", "trap_chance", "death_link",
+                "insight_injections", "coin_donations", "augment_crystal_injections", "trap_chance", "death_link",
+                "death_link_give_up", "skip_tutorial_rooms",
             ),
             "entry_insight_scale": items.ENTRY_INSIGHT_SCALE,  # the plugin pays entries this many times over
             "world_version": WORLD_VERSION,

@@ -35,6 +35,10 @@ WEAPON_PARTS: dict[str, tuple[str, int]] = {
 # Insight upgrade id -> item name ("Insight Upgrade: Hidden Passages").
 UPGRADE_ITEMS: dict[str, str] = {e["key"]: e["name"] for e in ITEMS if e["category"] == "insight_upgrade"}
 
+# Coin augment id -> its unlock item ("Augment Unlock: Honed Edge"): buying the augment is its check, attaching
+# it to a slot needs this item (user, 2026-12-27).
+AUGMENT_ITEMS: dict[str, str] = {e["key"]: e["name"] for e in ITEMS if e["category"] == "augment"}
+
 # Insight only comes from items (user, 2026-12-26). Bestiary and POI entries pay ENTRY_INSIGHT_SCALE times the
 # game's own amount (user, 2026-12-27: 948 in all, more than the whole board's 673), "10/25 Insight" their
 # number. A bestiary amount the game files don't give is counted as 1 (the least any entry pays).
@@ -55,6 +59,7 @@ ITEM_NAME_GROUPS: dict[str, set[str]] = {
     "Food": set(FOOD_ITEMS),
     "Weapon Parts": {name for name, _ in WEAPON_PARTS.values()},
     "Insight Upgrades": set(UPGRADE_ITEMS.values()),
+    "Augment Unlocks": set(AUGMENT_ITEMS.values()),
     "Bestiary Entries": {e["name"] for e in ITEMS if e["category"] == "bestiary_entry"},
     "POI Entries": {e["name"] for e in ITEMS if e["category"] == "poi_entry"},
     "Insight": set(INSIGHT_ITEMS) - {INSIGHT_25},
@@ -107,6 +112,7 @@ def create_all_items(world: AncientDungeonVRWorld) -> None:
 
     pool += [world.create_item(INSIGHT_10) for _ in range(world.options.insight_injections.value)]
     pool += [world.create_item(COIN_DONATION) for _ in range(world.options.coin_donations.value)]
+    pool += [world.create_item(AUGMENT_CRYSTAL) for _ in range(world.options.augment_crystal_injections.value)]
 
     unfilled = len(world.multiworld.get_unfilled_locations(world.player))
     if len(pool) > unfilled:

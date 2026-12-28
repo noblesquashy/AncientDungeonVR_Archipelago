@@ -86,7 +86,7 @@ class TestWeaponLogic(AncientDungeonVRTestBase):
         self.assertTrue(self.can_reach_location("Talk: Blacksmith - Crossbow"))
 
     def test_slots_need_crystals(self) -> None:
-        # Sword and Crossbow slots: 10 crystals buy all 8 of them (12, 2 free), the plugin keeps them reserved
+        # Sword and Crossbow slots: 10 crystals buy all 8 of them (12, 2 free)
         crystals = self.get_items_by_name("Augment Crystal")
         self.collect(crystals[:9])
         self.assertFalse(self.can_reach_location("Augment Slot: Sword & Knife 4"))
@@ -96,6 +96,23 @@ class TestWeaponLogic(AncientDungeonVRTestBase):
         self.assertFalse(self.can_reach_location("Augment Slot: Crossbow & Dagger 1"))
         self.collect_by_name("Crossbow & Dagger Part")
         self.assertTrue(self.can_reach_location("Augment Slot: Crossbow & Dagger 1"))
+
+    def test_viscous_coating_is_one_check_in_any_shop(self) -> None:
+        # One purchase counts in every shop that sells it (third live test), so it is one check and one item.
+        names = [loc.name for loc in self.multiworld.get_locations(self.player) if "Viscous Coating" in loc.name]
+        self.assertEqual(names, ["Augment: Viscous Coating"])
+        self.assertFalse(self.can_reach_location("Augment: Viscous Coating"))
+        self.collect(self.get_items_by_name("Augment Crystal")[:10])
+        self.assertTrue(self.can_reach_location("Augment: Viscous Coating"))  # through the Sword shop
+
+    def test_every_coin_augment_has_an_unlock_item(self) -> None:
+        from ..items import AUGMENT_ITEMS
+        mine = [i.name for i in self.multiworld.itempool if i.player == self.player]
+        augments = [loc for loc in self.multiworld.get_locations(self.player) if loc.name.startswith("Augment: ")]
+        self.assertEqual(len(augments), 7)
+        self.assertEqual(len(AUGMENT_ITEMS), 7)
+        for name in AUGMENT_ITEMS.values():
+            self.assertEqual(mine.count(name), 1, name)
 
     def test_tome_and_flail_slots_hold_filler(self) -> None:
         from BaseClasses import LocationProgressType
@@ -235,9 +252,13 @@ class TestInsightUpgrades(AncientDungeonVRTestBase):
         self.assertEqual(INSIGHT_ITEMS["Bestiary Entry: Overgrown Slime"], 4)
 
     def test_yaml_counts_of_insight_and_coin_donations(self) -> None:
+        from ..game_data import LOCATIONS
         mine = [i.name for i in self.multiworld.itempool if i.player == self.player]
         self.assertEqual(mine.count("10 Insight"), self.world.options.insight_injections.value)
         self.assertEqual(mine.count("20 Coin Donation"), self.world.options.coin_donations.value)
+        crystal_checks = sum(1 for e in LOCATIONS if e["category"] == "crystal")
+        self.assertEqual(mine.count("Augment Crystal"),
+                         crystal_checks + self.world.options.augment_crystal_injections.value)
         self.assertNotIn("25 Insight", mine)
 
     def test_cleared_out_needs_restock_and_four_places(self) -> None:

@@ -10,8 +10,9 @@ namespace ADVRArchipelago
     /// <summary>
     /// AP messages, drawn with the game's own message popup (GameHandler.ShowMessageInWorld, the
     /// WorldMessagePopup prefab), so font, colours and background stay the game's. User feedback
-    /// 2026-12-25: keep the game's look, no other fonts; sit MessageAngle (25) degrees above the
-    /// horizontal instead of at the game's usual spot; one message at a time.
+    /// 2026-12-25: keep the game's look, no other fonts; sit MessageAngle (20; 25 until 2026-12-27) degrees
+    /// above the horizontal instead of at the game's usual spot; one message at a time. Traps stay up twice as
+    /// long (user, 2026-12-27).
     ///
     /// How: Tick shows queued messages one by one. The InitPopup prefix marks the popups we opened.
     /// The game re-places its popup every frame (0.3.0: it slid back to the usual spot), and turning
@@ -29,7 +30,7 @@ namespace ADVRArchipelago
         const float YawSnapDegrees = 70f;  // head turned further than this: jump instead of drifting
 
         static MelonPreferences_Entry<float> _angle;
-        static readonly Queue<string> _pending = new();
+        static readonly Queue<(string text, float factor)> _pending = new();
         static float _nextShow;
 
         internal static bool OurCall;      // true while we are inside ShowMessageInWorld
@@ -44,17 +45,20 @@ namespace ADVRArchipelago
         /// <summary>Creates the MessageAngle setting.</summary>
         public static void Init(MelonPreferences_Category cat)
         {
-            _angle = cat.CreateEntry("MessageAngle", 25f, description: "Degrees above horizontal for AP messages (the game's own popup, raised).");
+            _angle = cat.CreateEntry("MessageAngle", 20f, description: "Degrees above horizontal for AP messages (the game's own popup, raised).");
         }
 
-        static float Angle => _angle?.Value ?? 25f;
+        static float Angle => _angle?.Value ?? 20f;
 
-        /// <summary>Queues a message (and logs it); shown one at a time.</summary>
-        public static void Show(string text)
+        /// <summary>Queues a message (and logs it); shown one at a time, for factor times the usual time.</summary>
+        public static void Show(string text, float factor = 1f)
         {
             APClientMod.Log.Msg("[AP] MSG " + text);
-            if (_pending.Count < 50) _pending.Enqueue(text);
+            if (_pending.Count < 50) _pending.Enqueue((text, factor));
         }
+
+        /// <summary>A trap's message: twice the usual time on screen.</summary>
+        public static void ShowTrap(string text) => Show(text, 2f);
 
         /// <summary>Every frame: opens the next queued message once the previous one is done.</summary>
         public static void Tick()
@@ -64,8 +68,8 @@ namespace ADVRArchipelago
             var game = GameHandler.INSTANCE;
             if (game == null || Camera.main == null) return;
 
-            var text = _pending.Dequeue();
-            float secs = _pending.Count >= 2 ? ShortSeconds : ShowSeconds;
+            var (text, factor) = _pending.Dequeue();
+            float secs = (_pending.Count >= 2 ? ShortSeconds : ShowSeconds) * factor;
             OurCall = true;
             _initSeen = false;
             try { game.ShowMessageInWorld(text, secs); }

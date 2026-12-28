@@ -11,10 +11,12 @@ namespace ADVRArchipelago
     /// Keeps saves safe (user, 2026-12-26: "Nothing ever gets deleted progress wise").
     ///
     /// - AP only acts on a save that belongs to the seed: the game's own save value "ap_binding" holds
-    ///   "&lt;seed&gt;|&lt;slot&gt;" (or "offline"). A fresh save (no run started yet) gets bound on load,
-    ///   once the seed is known. Any other save (vanilla progress, or another seed's) stays fully vanilla:
-    ///   no barriers, no locks, no checks, no writes. The game writes its own file as usual; the plugin
-    ///   never calls a save-writing or save-deleting method itself.
+    ///   "&lt;seed&gt;|&lt;slot&gt;" (or "offline"). The player decides on the main menu (SlotGate, ApMenu): a
+    ///   fresh save becomes an Archipelago save only when they answer yes and connect; a bound save is only
+    ///   active once they connected to its room again this time. Until then (and for any other save: vanilla
+    ///   progress, another seed's, or a "no") the save stays fully vanilla: no barriers, no locks, no checks,
+    ///   no writes. The game writes its own file as usual; the plugin never calls a save-writing or
+    ///   save-deleting method itself.
     /// - Backups: the save slot's folder (all versions, with the game's .bac files) plus
     ///   save_metadata.json are copied to UserData\ADVRArchipelago\save_backups\ when a save is bound,
     ///   the first time each launch that a bound save loads, and before the game deletes a slot
@@ -24,8 +26,33 @@ namespace ADVRArchipelago
     {
         public const string BindingKey = "ap_binding";
 
-        public enum Verdict { NoSave, Bound, WaitingForSeed, VanillaSave, OtherSeed }
+        public enum Verdict { NoSave, Bound, WaitingForSeed, VanillaSave, OtherSeed, NotChosen, Declined }
         public static Verdict Current { get; private set; } = Verdict.NoSave;
+
+        /// <summary>What the player chose for a save slot on the main menu, this launch.</summary>
+        public enum Choice { Undecided, Vanilla, Archipelago }
+        static int _choiceSlot = -1;
+        static Choice _choice = Choice.Undecided;
+
+        public static void Choose(int slot, Choice choice)
+        {
+            _choiceSlot = slot;
+            _choice = choice;
+            APClientMod.Log.Msg($"[AP] save slot {slot}: {choice}");
+        }
+
+        public static Choice ChoiceFor(int slot) => slot == _choiceSlot ? _choice : Choice.Undecided;
+
+        /// <summary>The loaded save's "ap_binding" ("" for none).</summary>
+        public static string LoadedBinding()
+        {
+            try { return GameHandler.LoadString(BindingKey, ""); } catch { return ""; }
+        }
+
+        public static int LoadedSlot()
+        {
+            try { return SaveGameHandler.GetLastUsedSlotIndex(); } catch { return -1; }
+        }
         public static int SlotIndex { get; private set; } = -1;
         public static string SaveBinding { get; private set; }
 
@@ -69,6 +96,17 @@ namespace ADVRArchipelago
 
             var wanted = APClientMod.WantedBinding; // null while the seed is unknown (not connected yet)
 
+            switch (ChoiceFor(slot))
+            {
+                case Choice.Undecided:
+                    // Main menu: nothing is active until the player answered and connected (SlotGate).
+                    SetVerdict(string.IsNullOrEmpty(bound) && !IsFreshSave() ? Verdict.VanillaSave : Verdict.NotChosen, why);
+                    return;
+                case Choice.Vanilla:
+                    SetVerdict(string.IsNullOrEmpty(bound) ? Verdict.Declined : Verdict.NotChosen, why);
+                    return;
+            }
+
             if (!string.IsNullOrEmpty(bound))
             {
                 if (wanted != null && wanted != bound)
@@ -84,7 +122,7 @@ namespace ADVRArchipelago
                     return;
                 }
                 BackupOncePerLaunch(slot, "load");
-                Session.OpenFor(bound, APClientMod.SlotNamePref, APClientMod.ServerPref);
+                Session.OpenFor(bound, APClientMod.OfflineMode ? null : APClientMod.SlotNamePref, APClientMod.OfflineMode ? null : APClientMod.ServerPref);
                 SetVerdict(Verdict.Bound, why);
                 return;
             }
@@ -104,7 +142,7 @@ namespace ADVRArchipelago
             Backup(slot, "bind");
             GameHandler.SaveString(BindingKey, wanted);
             SaveBinding = wanted;
-            Session.OpenFor(wanted, APClientMod.SlotNamePref, APClientMod.ServerPref);
+            Session.OpenFor(wanted, APClientMod.OfflineMode ? null : APClientMod.SlotNamePref, APClientMod.OfflineMode ? null : APClientMod.ServerPref);
             _backedUpThisLaunch[Math.Clamp(slot, 0, 7)] = true;
             APClientMod.Log.Msg($"[AP] save slot {slot} bound to {wanted}");
             Messages.Show("This save now belongs to this Archipelago seed.");
@@ -125,18 +163,19 @@ namespace ADVRArchipelago
         public static string Explain() => Current switch
         {
             Verdict.WaitingForSeed => "Archipelago: waiting for the server before using this save.",
+            Verdict.Declined => "Playing this save without Archipelago.",
             Verdict.VanillaSave => "Archipelago is off for this save: it has progress from normal play. Use an empty save slot.",
             Verdict.OtherSeed => "Archipelago is off for this save: it belongs to another seed.",
             _ => null,
         };
 
         /// <summary>No run started yet: "Good Luck!" completes on entering the dungeon the first time.</summary>
-        static bool IsFreshSave()
+        public static bool IsFreshSave()
         {
             try
             {
-                var good = GameHandler.INSTANCE.achievementInterpreter.GetAchievementById("good_luck");
-                if (good != null && good.Unlocked) return false;
+                if (GameHandler.INSTANCE.achievementInterpreter == null) throw new Exception("quests not loaded");
+                if (Checks.QuestDone("good_luck")) return false; // completed, claimed or not
                 if (GameHandler.LoadInt("story_crossbow_pickup_count", 0) > 0) return false;
                 return true;
             }

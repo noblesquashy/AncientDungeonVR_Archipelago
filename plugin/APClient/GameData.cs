@@ -113,6 +113,14 @@ namespace ADVRArchipelago
         public static ItemEntry Item(string category, string key)
             => key != null && _itemByKey.TryGetValue(category + "|" + key, out var i) ? i : null;
 
+        /// <summary>The check for buying a coin augment: "shop:id", or "any:id" for one several shops sell (the game
+        /// counts one purchase for all of them, so it is one check; apworld 0.4.0).</summary>
+        public static LocationEntry AugmentLocation(string npcId, string id)
+            => Location("augment", $"{npcId}:{id}") ?? Location("augment", "any:" + id);
+
+        /// <summary>A coin augment's unlock item ("Augment Unlock: Honed Edge"), or null if it isn't in AP.</summary>
+        public static ItemEntry AugmentItem(string augmentId) => Item("augment", augmentId);
+
         /// <summary>The unlock item of a relic (its gamedata/items folder name), or null if the relic isn't in AP.</summary>
         public static ItemEntry RelicItem(string relicId) => Item("relic", relicId);
 

@@ -1,4 +1,4 @@
-"""Sends items to the game during a test: offline (no Server set in MelonPreferences.cfg) or live.
+"""Sends items to the game during a test: offline (server "offline" in the game's Archipelago menu) or live.
 
     py tools/ap_send.py "Infested Dungeon Floor"      # send an item (appends to the offline inbox)
     py tools/ap_send.py "Potato" "10 Coins" "Heart Container"

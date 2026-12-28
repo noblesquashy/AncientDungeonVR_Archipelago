@@ -60,6 +60,21 @@ This maps cleanly onto both readings from `open-questions.md`:
 **Recommendation:** build the client as fully remote-items (never locally-implement item placement) from the start — it's already the simplest option per the World API doc ("you have to implement remote items anyway"), and it's what makes same-slot coop work for free. Local items would only be relevant if we later wanted fully-offline single-slot solo play without an AP server, which isn't a stated goal. Worth a quick confirmation with the user before locking this in, but no architecture blocker remains.
 
 DeathLink (optional, standard AP feature): a `Bounce` packet variant broadcast to all clients tagged `DeathLink` when one player dies, so their deaths can trigger deaths elsewhere. Thematically fits ADVR's existing `onPlayerDeath`/`onPartyDeath` callbacks well — worth considering as a fun opt-in later, not required for MVP.
+Our DeathLink (2026-12-27): sent on the player's death in a run ("<slot> died in <floor>.", the player is told);
+received in a run kills the player, outside a run (home base, Horde, Soul Delve) only shows the message.
+Give Up counts unless the YAML option `death_link_give_up` is off; closing the game never sends one.
+A death while disconnected isn't sent or kept for later (a late death would surprise the others); the
+player is told "not sent, not connected" (0.6.0). Deaths of others during a disconnect are missed (the
+server doesn't replay bounces).
+
+**Disconnects (plugin 0.6.0):** play goes on; the save stays bound and plays from the seed's record. Checks
+are recorded there and all re-sent on every reconnect; the server re-sends the whole item list and only
+unseen items are given; the goal is re-sent. Retries after 5 s, 10 s, then every 20 s, wss then ws (15 s
+timeout each); .NET 6's keep-alive only sends, so a silent network loss shows when the socket errors
+(about a minute). The player sees "connection lost" (once per drop, `APConnection.OnLost` from `Pump`) and
+"Reconnected to Archipelago". A refused reconnect stops retrying and says so. Not handled: a room that
+comes back at another address (archipelago.gg rooms can restart on a new port): the connect window shows
+only on the first Start/Continue per launch, so the player has to restart the game to enter it.
 
 ## First build (apworld 0.1.0, plugin 0.4.0, 2026-12-26)
 Built after the user's go-ahead; tested by generation and against a local server, **not yet in game**.
@@ -89,8 +104,8 @@ Rules worth knowing: quest chains follow `achievement.predecessors`; relic Volat
 Savant's chain (`RELIC_AFTER_QUEST`, its unlock); food and the 26 tier-3 relics
 become progression only when quests need them; weapon-part pickups need floors only (parts spawn by
 the save's pickup counts), using a weapon needs all its part items; Sword/Crossbow augment slots and
-augments need the weapon + 10 Augment Crystals (all 8 slots cost 12, anvil gives 2; the plugin's
-`Slots.cs` refuses a Tome/Flail slot that would leave less than the unbought Sword/Crossbow slots cost);
+augments need the weapon + 10 Augment Crystals (all 8 slots cost 12, anvil gives 2; the plugin never
+refuses a purchase, user 2026-12-27, so crystals spent on Tome/Flail slots first can delay them);
 Tome/Flail ones hold filler and keep the 22-crystal rule. "10 Insight" is defined but kept out of the pool (no setter found).
 Tests: `apworld/ancient_dungeon_vr/test` (48 tests) plus AP's general tests, all green; 200+ solo
 seeds and 5-player mixes generate.
@@ -103,11 +118,44 @@ template and presets to `yaml/` with AP's own generator, and packages `dist/anci
 `System.Text.Json`, wss then ws, permessage-deflate, reconnects with backoff; Archipelago.MultiClient.Net
 was rejected because its Newtonsoft dependency clashes with the game's). Connect with items_handling 7,
 data package cached by checksum, `Sync` on an index gap, LocationChecks resent in full on every
-connect, StatusUpdate 30 for the goal, DeathLink by Bounce. Settings in `UserData\MelonPreferences.cfg`
-[ADVRArchipelago]: Enabled, Server (empty = offline test mode with `tools/ap_send.py`), Slot, Password.
-Files: `GameData` (tables), `Session` (per-seed state), `SaveGuard`, `Checks` (hooks + scans),
-`Grants` (item effects), `ItemLocks` + `Logos` (locked relics and food), `Gates` + `Floors`
-(barriers), `SoulDelves`, `Messages`, `Scout`/`Probe` (test logging).
+connect, StatusUpdate 30 for the goal, DeathLink by Bounce. Since plugin 0.6.0 the player connects in the
+game's main menu ("Save slot menu" below); `UserData\MelonPreferences.cfg` [ADVRArchipelago] keeps
+Enabled and the last used Server, Slot and Password (the menu's prefill). Server "offline" = offline test
+mode with `tools/ap_send.py`.
+Files: `GameData` (tables), `Session` (per-seed state), `SaveGuard`, `SlotGate` + `ApMenu` (save slot
+menu), `Checks` (hooks + scans), `Grants` (item effects), `Anvil` (anvil locks, anvil talk), `ItemLocks` +
+`Logos` (locked relics and food), `Gates` + `Floors` (barriers), `SoulDelves`, `Messages`,
+`Scout`/`Probe` (test logging).
+
+**Save slot menu (plugin 0.6.0, user 2026-12-27; not played yet).** "With the mod installed, you can start
+a save slot and are asked if this is an Archipelago save slot and confirm. After that, you have to enter
+the appropriate Archipelago dependencies to enter the save slot. After that, whenever you load that save
+slot, it will ask for those dependencies again. All of this should be built with in game assets and match
+smoothly with the menu layout of the game."
+- Where: picking a slot in the game's save slot window only reloads the game into it; the save is entered
+  with Start (`UIMainMenu.CloseMainMenu`) or Continue (`ContinueLastRun`). `SlotGate` stops those the first
+  time per session (`UIMainMenu._enteredOnceThisSession` false; later in-game calls such as the run
+  preparation's pass through). Fresh save (no binding, no progress): the question. Bound save: the connect
+  window. Vanilla progress: straight in, vanilla. The choice is per slot per launch
+  (`SaveGuard.Choose`); until the player connected, nothing is active (verdict NotChosen), also behind the
+  window.
+- Question: a copy of the delete confirmation (`ConfirmSaveSlotDeletion`), over the menu's buttons like
+  the game's own dialogs: "Is Save Slot N an Archipelago save slot?" Yes, Archipelago / No / Back. No =
+  vanilla this time (asked again next time while the save is still fresh).
+- Connect window: in place of the main menu panel (`MainMenuPart` hidden), the delete confirmation's grey
+  panel emptied, the save slot window's title style, fields Server / Slot name / Password (the multiplayer
+  room code box's look on a copied keyboard key, pressed to type into it), the multiplayer join window's
+  keyboard (`bgKeyboard`: QWERTY + Del) with a digit row, Shift (letter case), `. : - _ /` and Space added
+  from copies of its own keys, a status line, Back and Connect (the confirmation's green buttons).
+  Prefill: a bound save's stored server and slot name (`Session.Peek`), else the last used; the password
+  when the server is the last used one. Connect: `APClientMod.Connect` (saves them as last used); a bound
+  save opens only on the same seed and slot ("belongs to another seed or slot" otherwise); refused and
+  unreachable servers show on the status line (it keeps retrying until Back).
+- Built when opened and destroyed when closed, in `MainMenuCanvas` (it has the VR pointer raycaster).
+  Copies lose their `LocalizationKey` (would overwrite our text), the delete script and layout groups;
+  every copied button gets a fresh onClick (the old persistent calls point at the game's windows). If a
+  piece isn't found, the save starts with the last used settings, as before 0.6.
+- Not built: an offline "play anyway" when the server is down (a bound save then can't be entered).
 
 **Save safety (user: "Nothing ever gets deleted progress wise").** AP acts only on a save bound to the
 seed: the game's own save value `ap_binding` = "seed|slot" (or "offline"). A fresh save (no `good_luck`
@@ -117,8 +165,9 @@ barriers, locks, checks or writes). Per-seed state lives outside the save in
 Backups of the whole `Slot_N` folder + `save_metadata.json` go to `UserData\ADVRArchipelago\save_backups`
 on binding, on the first load of a bound save each launch, and before any `ResetSaveSlot` (the menu's
 delete). Nothing is ever pruned. The only save writes: `ap_binding`, the crystal balance
-(`augment_crystals`), and coin donations from items (`grand_library_coins` + `ap_donation_coins_granted`,
-the coins added so far, written together at home base so no item is added twice or lost).
+(`augment_crystals`), coin donations from items (`grand_library_coins` + `ap_donation_coins_granted`,
+the coins added so far, written together so no item is added twice or lost) and, with Skip Tutorial Rooms,
+`completed_tutorial_room`.
 
 **Insight (user, 2026-12-26):** doing things in game never pays insight; only received items do:
 "Bestiary Entry: X" (101, the creature's own amount from the game's enemy registry: 1 each, bosses 5;
@@ -134,16 +183,38 @@ Board checks within 2 purchases (Hidden Passages; Devilish Deals, Exotic Delicac
 Orbs Galore: 58 insight) hold anything (user, 2026-12-26): their rule is 58 counted insight. Counted =
 the "10 Insight" items, then the entries that pay most, until 58, made progression_skip_balancing
 (`items.count_early_board_insight`); `world.collect` adds their value to the state count `_insight`. The
-plugin refuses a deeper purchase that would leave less insight than the unbought early ones cost, so they
-stay affordable in any buying order. Deeper board checks are EXCLUDED and never hold our insight items
+plugin never refuses a purchase (user, 2026-12-27: "do not restrict the player from buying what they
+want"; 0.5.1 kept insight and crystals back), so spending elsewhere first can delay these checks. Deeper board checks are EXCLUDED and never hold our insight items
 (finite currency). Generation fails if the pool's insight is below 673 (a data mistake).
 **What checks show (user, 2026-12-27):** in the dungeon only whose item ("Bob's item" / "Your item", name
 and description of a logo relic, shop or not); at home base the name says whose item and the description
 names it: insight board upgrades, and coin augments until bought (then their own text, since the augment
 is still what the player equips). No progression/useful/trap wording. `Scouts.cs` (scouts relic, board
 and augment locations).
+**Coin augments (user, 2026-12-27; built in apworld 0.4.0 / plugin 0.6.0):** the 9 coin augments in the
+blacksmiths' shops (Sword & Knife: Honed Edge; Crossbow & Dagger: Tethered Bolt, Bodkin Blade; Flail & Bomb:
+Condensed Links, Spliced Links; Tome & Wand: Mana Surge; Viscous Coating in the Sword, Crossbow and Flail
+shops) stay checks when bought, and each has its own item "Augment Unlock: X" (useful, `ITEM_BLOCK`
+augment 600-606): a bought augment can't be attached to a slot until it arrives
+(`Anvil.cs`: the augment button refuses, and `WeaponComboDiskRepresentation.EquipAugment` refuses the
+attach that follows a purchase; seeds from 0.4.0 on). Viscous Coating is one check "Augment: Viscous
+Coating" (key `any:viscous_coating`, id 7779008 kept; 7779001/7779005 retired) and one item: the game keeps
+one progress id for it in all three shops, so buying it once counts everywhere (test 2026-12-27). Its rule:
+slots of any of the three weapons. So 7 items for 7 checks; 435 checks. Until 0.5.x the purchase also
+unlocked the augment (a live test showed it attachable right after buying).
+**Weapons at the anvil (user, 2026-12-27; plugin 0.6.0):** a weapon whose part items haven't all arrived
+can't be picked from the rack (`ProgressShopBeastBlood.Pick`), and its slots and augments can't be bought
+or attached (`OpenSlotBuyForCrystals`, the augment button, `BuyAugment`): the anvil itself follows the
+vanilla pickups and the Blacksmith's talk (third test: crossbow slots buyable with 0/3 part items).
+**Augment Crystal Injections (YAML `augment_crystal_injections`, 0-10, default 0):** extra "Augment
+Crystal" items on top of one per crystal check.
+**Skip Tutorial Rooms (YAML `skip_tutorial_rooms`, default off):** a fresh save's runs start in the
+tutorial room until the save says `completed_tutorial_room` (the game sets it on leaving that room); the
+plugin sets it at home base before the first run, the way the game does (then
+`PlayerController.RefreshNetworkHelperVariables`).
 **Coin donations (user, 2026-12-27):** "20 Coin Donation" (YAML `coin_donations`, 0-10, default 5): 20
-coins in the home base donation glasses, added at home base (`Grants.CoinDonations`). Random filler is only
+coins in the donation glasses, added at home base and, since 0.6.0, inside a run (`Grants.CoinDonations`;
+`PlayerLiving.GrandLibraryCoins` reads and writes the save itself, so the game holds no run copy). Random filler is only
 10 Coins and Heal (plus traps: Damage Trap half a heart, Slow Trap 30 s).
 Upgrades that gate checks (all progression): A Point of Interest (every POI, POI creatures, Grand
 Cartographer, Second Sight), Hidden Passages (secret-room quests; with Devilish Deals the SPECIAL-pool
@@ -157,7 +228,8 @@ all part items arrived (no save writes): the `IsUnlocked` postfix alone didn't h
 so the prep screen's weapon button refuses and shows "(locked: n/N parts)", and a locked combo is swapped
 for Sword & Knife in `GetSelectedWeaponCombo`/`GetPlayerWeaponCombo`/`Inventory.ApplyWeaponCombo`; Heart Containers set each new run
 to 1 + N hearts (+1 at once if one arrives mid-run); crystals: balance at home base = received + 2
-(anvil gift) - bought slot prices; one-shots (coins, heal, traps) inside a run, one every 1.5 s. AP
+(anvil gift, counted since 0.6.0: the quest's `Unlocked` stays false at CompletedButNotClaimed, so 0.5.x
+never added it) - bought slot prices; one-shots (coins, heal, traps) inside a run, one every 1.5 s. AP
 relics are forced into the relic pool (`HasUnlockedItem` postfix). Arena and Soul Delves are outside
 AP: no checks, locks, grants or DeathLink there.
 

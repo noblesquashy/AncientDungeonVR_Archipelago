@@ -53,3 +53,21 @@ class TestFewHearts(AncientDungeonVRTestBase):
         self.assertFalse(self.can_reach_region("The Cradle"))
         self.collect_by_name("Heart Container")
         self.assertTrue(self.can_reach_region("The Cradle"))
+
+
+class TestCrystalInjections(AncientDungeonVRTestBase):
+    options = {"augment_crystal_injections": 10}
+
+    def test_extra_crystals_in_pool(self) -> None:
+        from ..game_data import LOCATIONS
+        mine = [i.name for i in self.multiworld.itempool if i.player == self.player]
+        crystal_checks = sum(1 for e in LOCATIONS if e["category"] == "crystal")
+        self.assertEqual(mine.count("Augment Crystal"), crystal_checks + 10)
+        self.assertTrue(self.world.fill_slot_data()["augment_crystal_injections"] == 10)
+
+
+class TestSkipTutorialRooms(AncientDungeonVRTestBase):
+    options = {"skip_tutorial_rooms": True}
+
+    def test_in_slot_data(self) -> None:
+        self.assertEqual(self.world.fill_slot_data()["skip_tutorial_rooms"], 1)

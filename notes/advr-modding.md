@@ -81,6 +81,56 @@ A mod is a folder (name = mod name) containing:
 - VS Code + **ADVR Modding Tools** extension (`erthugames.advr-modding-tools`, free, requires VS Code ≥1.60). Auto-installs `sumneko.lua` as a dependency. Gives real-time linting, mod-structure validation, inline errors in the Problems panel, and a command palette action "Create New ADVR Mod" that scaffolds the folder + `mod.modinfo` for you. Also has a "Sort Translation CSVs" command for `language/english.csv`.
 - `dnSpy` no longer works (IL2CPP build). The extension changelog notes "Script class is no longer exposed [to Lua] due to security reasons," so expect the devs to progressively lock down what C# internals are reachable from mods.
 
+## Reading the game's scene and code (2026-12-27)
+Three tools, each answering a different question. Outputs go to a scratch folder, never the repo.
+- **Signatures:** `tools/dump_api.ps1` (types, properties, methods of the MelonLoader proxies).
+- **Method bodies:** Cpp2IL ships with MelonLoader:
+  `<game>\MelonLoader\Dependencies\Il2CppAssemblyGenerator\Cpp2IL\Cpp2IL.exe --game-path "<game>" --output-as isil --output-to <scratch>\isil`
+  (10 s, 550 MB). `isil\IsilDump\ADVR\<Class>.txt` has every method as ISIL with resolved calls and
+  string literals (`Call HomeBaseStoryHandler.GetStoryData`, `Move rdx, "anvilunlock"`), enough to follow
+  the logic. Field offsets show as `[rbx+444]`; match them by where they're set.
+- **Scene layout (menus, keyboards, button wiring):** UnityPy + TypeTreeGeneratorAPI in a scratch venv,
+  with Cpp2IL stub assemblies made with `--use-processor attributeanalyzer,attributeinjector --output-as
+  dummydll` (without the processors components don't read); then `tools/scene_dump.py --stubs <dir>
+  NAME@DEPTH` prints objects, RectTransforms, texts, button click calls and colours.
+
+## Main menu (scene level0, read 2026-12-27)
+- `UI/UIMainMenu/Scaler/MainMenuCanvas` (Canvas, CanvasScaler, XR TrackedDeviceGraphicRaycaster): `MainMenuPart`
+  (100x100; grey bg 75x65.6; Start = `CloseMainMenu`, Multiplayer, Settings, Credits, Quit),
+  `SaveSlotWindow` (75x31.3 at y -16.8 over the buttons; three `btnSaveSlot_0` with
+  `UIMainMenu_ButtonSaveSlot.OnClick(slot)`, red delete buttons), `ConfirmSaveSlotDeletion` (75x29.8,
+  grey 0.25 panel, InfoText 59x8.5 size 1.9, Cancel green (0.30,0.42,0.35) and Confirm red buttons 6.3 tall,
+  text size 3).
+- `Scaler/MultiPlayerCanvas` (has the `UIMultiplayerConnectDialog` on the canvas itself: don't copy the
+  canvas) → `WindowCreateJoinLobby/LayoutVert`: title size 4, `inputAndChangeRegion/inputRoomCode`
+  (TMP_InputField, box 60x3.8 colour (0.20,0.19,0.17)), `bgKeyboard` (59.95x19.3; keys `KBtn_<letter>` 5x5
+  at 5.6 pitch in three rows y -4.33/-9.8/-15.4, `KBtn_Del` 7.87 wide; each calls
+  `AddKeyToInput("<letter>")`; letters only), `connectAndCancel` buttons 29x5.5.
+- Picking a slot: `UIMainMenu_ButtonSaveSlot.OnClick` saves, `SetLastUsedSlotIndex`, `ForceReloadGame`:
+  the game reloads into that slot; the home base is loaded behind the menu. Entering it: `CloseMainMenu`
+  (also called in game by the run preparation and the end-of-run triggers) or `ContinueLastRun(arena)`;
+  both set `_enteredOnceThisSession`.
+- Texts with a `LocalizationKey` component get their text from the language file on enable.
+
+## Game logic read from the ISIL (2026-12-27)
+- **Quest state:** `CompletionStatus` (Locked, UnlockedNotSeenOnBoard, UnlockedSeenOnBoard,
+  CompletedButNotClaimed, CompletedAndClaimed; the save's `achievement_completion_status` holds 0-4).
+  `Unlocked` is not "completed": the repaired anvil's quest read false at CompletedButNotClaimed.
+- **NPC talks:** `HomeBaseStoryHandler.SetCurrentEvents` (home base build, run end via `RefreshEvents`)
+  queues each NPC's due events from save flags, never clearing; `NpcStoryData.EnqueueEvent` makes the first
+  the current one; the speech bubble Lua reads `CurrentEvent` and calls `StoryEventEnded` on its last page,
+  which moves to the next queued event (and reopens the bubble with it). `RepairAnvilForCoins` (needs 90
+  `GrandLibraryCoins`; Unlock the anvil quest, -90 coins, `SaveAllValuesToFile`) queues "anvilunlock", whose
+  Lua has no end handler: it stayed current, replaying, until the save was reloaded (plugin 0.6.0 ends it).
+  `SpeechbubbleNew.TriggerPressed` advances a page (only if `canContinue`) and then calls the Lua
+  `onDialogFinished(pageId)`.
+- **Donation coins:** `PlayerLiving.GrandLibraryCoins` get/set are `ES3.Load/Save("grand_library_coins")`
+  with GameHandler's settings (same as `GameHandler.SaveInt`); the glass adds each donated coin the same way
+  and shows `DisplayedCoins` = that value. No run copy.
+- **Tutorial room:** `GameHandler.ShouldSpawnTutorialRoom` is true while any player's
+  `CompletedTutorialRoom` is false; `PlayerLiving.CheckCompletedTutorialRoom` sets save bool
+  `completed_tutorial_room` on leaving the "start" room, then `RefreshNetworkHelperVariables`.
+
 ## Minimal relic example (from the old Item Modding Tutorial: OUTDATED syntax, see the game's `gamedata/items/*` for the current `ADVR.`-prefixed form)
 ```lua
 function onLoad()

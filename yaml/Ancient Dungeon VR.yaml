@@ -34,7 +34,7 @@ game: Ancient Dungeon VR
 requires:
   version: 0.6.7 # Version of Archipelago required for this yaml to work as expected.
   game:
-    Ancient Dungeon VR: 0.3.0 # Version of the world required for this yaml to work as expected.
+    Ancient Dungeon VR: 0.4.0 # Version of the world required for this yaml to work as expected.
 
 Ancient Dungeon VR:
   ################
@@ -132,6 +132,19 @@ Ancient Dungeon VR:
     random-high: 0 # random value weighted towards higher values
     random-range-0-10: 0 # random value between 0 and 10
 
+  augment_crystal_injections:
+    # How many extra "Augment Crystal" items are shuffled in (0 for none), on top of one for each crystal check.
+    # Crystals buy the Blacksmith's augment slots.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 10
+    0: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-10: 0 # random value between 0 and 10
+
   trap_chance:
     # Percentage chance that each filler item (coins or a heal) is replaced by a trap instead:
     # a Damage Trap (loses half a heart, never lethal) or a Slow Trap (slower movement for 30 seconds).
@@ -145,6 +158,15 @@ Ancient Dungeon VR:
     random-high: 0 # random value weighted towards higher values
     random-range-0-100: 0 # random value between 0 and 100
 
+  ########
+  # Game #
+  ########
+  skip_tutorial_rooms:
+    # A new save's first runs start in the game's tutorial rooms, which are always the same. Turn this on to start
+    # those runs in a normal starting room instead.
+    'false': 50
+    'true': 0
+
   ###############
   # Multiplayer #
   ###############
@@ -152,6 +174,13 @@ Ancient Dungeon VR:
     # When you die, everyone who enabled death link dies. Of course, the reverse is true too.
     'false': 50
     'true': 0
+
+  death_link_give_up:
+    # With Death Link on: giving up a run (End Run in the inventory) counts as a death and is sent to everyone
+    # with Death Link. Turn this off to give up without killing anyone. Closing the game during a run never
+    # sends a death.
+    'false': 0
+    'true': 50
 
   ###########################
   # Item & Location Options #

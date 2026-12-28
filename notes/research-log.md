@@ -524,3 +524,82 @@ the rules it doubted and the user answered:
   (7 rows and 2 items gone, 44 rule/holds cells, 6 regions, new 20-seed samples; the Guide's counts match
   a local recount: 438 rows, goal mean sphere 5.6, 0 filler-only checks with progression).
   `data/beast_win_reviewed.csv` refreshed to match (tables unchanged, 437 checks).
+
+## 2026-12-27 (evening): third live test (plugin 0.5.1 → 0.5.2, apworld 0.3.0 → 0.3.1)
+Two seeds on the local server, save slot 3 (`Slot_2`), files in
+`<game>\UserData\ADVRArchipelago\test_server_2026-12-27\`: seed 69990047568167113118 (apworld 0.3.0,
+trap_chance 20, DeathLink; an unplayed seed without DeathLink in `unused_seed_no_deathlink\`) and
+`seed2\` 78166249777933726650 (apworld 0.3.1, the same plus Give Up Counts off). Saves backed up in
+`save_backups\manual_2026-12-27_*`. Items and deaths sent with `tools/ap_send.py --server` and the new
+`tools/deathlink.py` (send / watch; watch logs to `UserData\ADVRArchipelago\deathlink_watch.log`).
+- **Worked:** binding message; traps (Slow 30 s, Damage half a heart; a second Slow restarts the 30 s,
+  doesn't stack); ×4 entry insight; coin donations (home base); shop price signs and the board's "Your
+  item" text; coin augment text; logo relics (first grab only checks, second takes); relic and food items
+  unlocking the ghost at once (Hummingbird Feather, Apple); weapon lock at run start ("(locked: 0/3
+  parts)"; user: not the prettiest, fine); POIs only after "A Point of Interest" (none in seed 2's runs);
+  insight counts (all from items); Blacksmith talks mostly fine.
+- **DeathLink:** received in a run (message, death, no echo); ignored at home base; real death and Give
+  Up both sent. User then (all built in 0.5.2 and played on seed 2): home base shows the message, "(Not in
+  a run: you live.)"; the player is told their death was sent; Give Up can be turned off (apworld 0.3.1
+  `death_link_give_up`, default on) and was not sent with it off (`Inventory.EndRun`/`ConfirmEndRun`
+  hooks; the first try with a `[HarmonyPatch]` attribute on a nested class never fired); closing the game
+  mid-run never sends one.
+- **User changes, built in 0.5.2:** trap messages twice as long (8 s); all AP messages 5° lower
+  (MessageAngle 20); no purchase is ever refused (insight early-board reserve and the Tome/Flail slot
+  reserve removed; checks and rules unchanged; `Slots.cs` deleted); the anvil's coin count redraws when
+  donation coins or crystals change (`ProgressShopBeastBlood.UpdateCurrencyAmounts`); the check counter
+  uses the seed's own total (413); Slow Trap end logged.
+- **Bugs found:** an owned logo relic on a choose-one pedestal (`PodestChooseOne`) couldn't be taken
+  after its check (Sharpened Eagle Talon; the other relic withered): 0.5.2 gives it on the next grab and
+  logs the pedestal's calls, not played yet. Viscous Coating is one progress id for all three blacksmith
+  shops: buying it for Sword & Knife sent only that check, but the save scan on the next start sent the
+  Crossbow and Flail ones too → merge into one check (roadmap). The Blacksmith's anvil repair talk played
+  three times (`open-questions.md`).
+- **User decisions:** coin augments get unlock items (7, with Viscous Coating merged); a weapon's slots
+  and augments at the anvil stay locked until its part items arrive (the crossbow showed up there after
+  the 3rd part pickup); Augment Crystal injections option; donation coins should show in a run too; first
+  run: only the tutorial rooms repeat (relics and layout differ between fresh saves, from the logs), a
+  "skip the tutorial start" option maybe later. All in `roadmap.md` → Next.
+- End of session: server and watcher stopped, game in VANILLA mode, apworld 0.3.1 in
+  `E:\Archipelago\custom_worlds`, plugin 0.5.2 in `Mods\`.
+
+## 2026-12-27 (night): apworld 0.4.0, plugin 0.6.0: the third test's build list and the save slot menu
+The user asked for the whole build list except a nicer-looking weapon lock ("let's make everything work
+first"), plus the save slot menu built from the game's own menu pieces. Built and deployed; none of it has
+run in the game yet. Test list: `open-questions.md` → "Still to see in the game".
+- **New research tools** (`advr-modding.md` → "Reading the game's scene and code"): Cpp2IL's ISIL output
+  (method bodies with resolved calls and strings; MelonLoader ships Cpp2IL) and UnityPy reading scene
+  `level0` with type trees from Cpp2IL stubs (`tools/scene_dump.py`). Together they answered questions
+  that had needed live logging so far.
+- **Anvil talk repeats: a game bug.** "anvilunlock"'s speech bubble Lua has no `onDialogFinished`
+  handler, so `StoryEventEnded` never runs and the talk stays the Blacksmith's current event until a
+  reload (the third test: three plays, then the user reloaded). 0.6.0 ends it after its last page
+  (`SpeechbubbleNew.TriggerPressed`, page `anvilunlock_end`), which also lets a queued talk follow.
+- **The anvil's 2 free crystals were never counted** (0.4.0-0.5.2): the quest check used `Unlocked`, which
+  reads false at CompletedButNotClaimed (the log's crystal line said `anvil 0`). Now `Checks.QuestDone`
+  (Unlocked or status >= CompletedButNotClaimed), used by the quest scan too.
+- **Donation coins:** `PlayerLiving.GrandLibraryCoins` is the save value itself (ES3 load/save each get/set,
+  GameHandler's settings), no run copy, so coins can be added inside a run directly (0.6.0).
+- **Tutorial room:** `GameHandler.ShouldSpawnTutorialRoom` reads each player's `CompletedTutorialRoom`, the
+  save bool `completed_tutorial_room` (set on leaving the start room). Option `skip_tutorial_rooms` sets it.
+- **Main menu layout** (`advr-modding.md` → "Main menu"): positions, sizes, colours and button calls of the
+  save slot window, the delete confirmation and the multiplayer join window's keyboard. Start =
+  `CloseMainMenu`, Continue = `ContinueLastRun`; both set `_enteredOnceThisSession`; picking a slot only
+  reloads the game into it.
+- **apworld 0.4.0** (80 tests; a seed generates with the installed AP 0.6.7): 7 "Augment Unlock: X" items
+  (ids 7780600-606); "Augment: Viscous Coating" one location (id 7779008; 7779001 and 7779005 retired; 435
+  checks); options `augment_crystal_injections` (0-10, default 0) and `skip_tutorial_rooms` (default off).
+- **Plugin 0.6.0:** `SlotGate` + `ApMenu` (the save slot menu: question, connect window, connects in the
+  game; MelonPreferences only keeps the last used settings; server "offline" for test mode), `Anvil`
+  (weapon pick, slot and augment purchases refused while the weapon's part items are missing; a bought
+  augment refused attaching until its unlock item, seeds 0.4.0+; the anvil talk end), donation coins in
+  runs, the crystal gift fix, Skip Tutorial Rooms. `SaveGuard`: per-slot choice each launch, verdicts
+  NotChosen and Declined.
+- Not built (user): a nicer weapon lock look. Also left for later: an offline "play anyway" button when a
+  bound save's server is down.
+- **Disconnects** (user asked what happens): checked the code; play goes on, checks and items catch up on
+  reconnect. Two gaps fixed (user: yes): a "connection lost" message (none before), and a death while
+  disconnected said "sent" though nothing was sent; now "not sent, not connected". Left: a room back on
+  another address needs a game restart (`archipelago.md` → "Disconnects").
+- End of session: game in VANILLA mode, apworld 0.4.0 in `E:\Archipelago\custom_worlds`, plugin 0.6.0 in
+  `Mods\`. Nothing committed (the user decides).

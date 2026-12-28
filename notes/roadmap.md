@@ -4,14 +4,17 @@ Where the project is and what's next. History is in `research-log.md`; unanswere
 `open-questions.md`; design in `archipelago.md`.
 
 ## Where we are (2026-12-27)
-- **Two live tests played** on apworld 0.1.0 + plugin 0.4.x (`research-log.md` 2026-12-26 late and
-  2026-12-27): nearly everything works, including the insight board, reconnect, POIs, floors and relics.
-- **Built, not played:** apworld **0.3.0** (437 checks; the logic review answers: golden food and
-  Untouchable Trek filler only, beast-blood augment quests removed, hearts 1/2 containers for floor 4 /
-  The Cradle, Sword/Crossbow slots in logic at 10 crystals, Tome/Flail slots filler) and plugin **0.5.1**
-  (weapon lock fix, logo pause, check text, coin donations, 30 s Slow Trap, slot reserve), deployed to
-  `Mods\`. Design and file map: `archipelago.md` → "First build"; decisions: `research-log.md` 2026-12-27.
-- Verified without the game: 70 apworld tests, AP's general tests, 20 seeds fill.
+- **Three live tests played** (`research-log.md` 2026-12-26 late, 2026-12-27, 2026-12-27 evening): the
+  third, on apworld 0.3.0/0.3.1 + plugin 0.5.1/0.5.2, passed traps, DeathLink (incl. Give Up off), text,
+  donations, logo relics, weapon lock and POIs; it found the choose-one pedestal and Viscous Coating bugs.
+- **Current (built 2026-12-27 night, not played yet):** apworld **0.4.0** (435 checks: Viscous Coating
+  merged; 7 Augment Unlock items; options `augment_crystal_injections`, `skip_tutorial_rooms`) and plugin
+  **0.6.0** (the save slot menu: Archipelago question and connect window on Start/Continue; anvil weapon
+  and augment locks; donation coins inside runs; the anvil talk ends; the anvil's 2 free crystals now
+  counted), deployed (Mods, custom_worlds). 0.5.2/0.3.1 was the third test's build. Design and file map:
+  `archipelago.md` → "First build" and "Save slot menu".
+- Verified without the game: 80 apworld tests, a 0.4.0 seed generates with the installed AP 0.6.7, plugin
+  builds. Nothing of 0.6.0 has run in the game yet: the menu was built blind from the scene data.
 - Between sessions the game is in vanilla mode (`game_mode.py ap` before a test, `vanilla` after; the
   user plays vanilla).
 - Test setup: Windows 11, game at `E:\SteamLibrary\steamapps\common\Ancient Dungeon VR` (ea0.1.11.2).
@@ -20,15 +23,19 @@ Where the project is and what's next. History is in `research-log.md`; unanswere
   scratchpad, `...\Temp\claude\s\681003605126\scratchpad\apsrc`; make a lasting one when it's gone).
 
 ## Next
-1. **Third live test** of plugin 0.5.1 on one new apworld 0.3.0 seed and an empty save slot (copy
-   `dist\ancient_dungeon_vr.apworld` to `E:\Archipelago\custom_worlds` first, replacing 0.1.0;
-   trap_chance ~20). List: `open-questions.md` → "Third live test" (traps via `tools/ap_send.py --server`,
-   weapon lock, logo pause, text, ×4 insight, coin donations, slot reserve). Optionally DeathLink.
-   Afterwards: `game_mode.py vanilla`.
-2. Fix what the test finds; then commit and tag (when the user asks; no tags exist yet).
-3. **Make it playable by others:** save setup UI and the GitHub README (below).
-4. **First real multiworld with the group**, then the same-slot co-op test.
-5. **Full coverage and polish**, then distribution: release readme with the AP logo credit
+1. **Fourth live test: the 0.6.0 build** (built 2026-12-27 night from the third test's list; the user
+   asked for all of it except a nicer weapon lock). Test list: `open-questions.md` → "Still to see in the
+   game". In order of risk: the save slot menu (first time in the game: look, pointer, keys, connecting,
+   wrong seed, No, Back, Continue), the anvil locks (weapon, augment attach), donation coins inside a run,
+   the anvil talk ending once, the 2 free crystals, Skip Tutorial Rooms, Viscous Coating as one check.
+   Then fix what the test finds; commit and tag when the user asks.
+   - Not built (user: "we aren't trying to be perfect right now"): a nicer look for the weapon lock at run
+     start; an offline "play anyway" button in the connect window when the server is down; a way to enter a
+     new room address mid-session (a room back on another port needs a game restart; `archipelago.md` →
+     "Disconnects").
+2. **Make it playable by others:** the GitHub README (below); the save setup UI is built (0.6.0).
+3. **First real multiworld with the group**, then the same-slot co-op test.
+4. **Full coverage and polish**, then distribution: release readme with the AP logo credit
    (`archipelago.md` → "Archipelago logo art"), Thunderstore package with a MelonLoader dependency,
    the apworld on GitHub releases.
 
@@ -56,6 +63,13 @@ here; tick it off when it's in the sheet. **All of the list below went in on 202
   (normal); Invincibility Tome in a few Infested/Library rooms (luck); Deranged Adventurer is the
   Gatehouse's second boss (normal). In first pass → No for Healing Tome (Arena only) and Aberrant Glow
   Slime (in no floor file), user 2026-12-27. Note on Volatile Heart (needs The Savant; no longer uncertain).
+- [ ] **Logic Guide B19:** drop the slot reserve line; the plugin no longer refuses any purchase, insight
+  board or augment slot (user, 2026-12-27; plugin 0.5.2). The checks and their rules stay as they are.
+- [ ] **Logic Items / Locations (built in apworld 0.4.0; regenerate with `tools/logic_review.py`):** the 7
+  "Augment Unlock: X" items (useful; attaching the bought augment needs it, the purchase check doesn't);
+  "Augment: Viscous Coating" one location for all three shops (two rows go; its rule: slots of any of
+  the three weapons); Augment Crystal Injections and Skip Tutorial Rooms options (Guide's option list).
+- [ ] **Beast Win tab:** Viscous Coating rows: one check for all three shops (apworld 0.4.0).
 - [ ] Add here whatever the next answers change.
 
 ## To evaluate later (user, 2026-12-27)
@@ -65,10 +79,10 @@ Not scheduled yet; the last two are nice-to-haves far down the road.
   show apworld 0.3.0 (refreshed 2026-12-27; `py tools/logic_review.py` for the next refresh).
   Reference for an in-game view: the HK mod that shows logic (probably RandoMapMod; confirm which).
 - **DeathLink tests:** sending a death on Give Up and on a real death in game, and receiving deaths from
-  others. Related: the "quitting a run counts as a death" sub-option (`open-questions.md`).
-- **Save setup UI:** on a fresh save, ask whether it's an Archipelago save or a normal save; every time
-  an AP save is entered, ask for hostname, port and password (optional). Replaces editing
-  MelonPreferences.cfg and the `game_mode.py` switch (`open-questions.md` → "For release").
+  others. Played 2026-12-27; the Give Up option is built (`open-questions.md`).
+- **Save setup UI: built in plugin 0.6.0** (user, 2026-12-27: "built with in-game assets and match
+  smoothly with the menu layout"); `archipelago.md` → "Save slot menu". `game_mode.py` stays for
+  switching MelonLoader itself off.
 - **In-game logic tracker:** shows what is still possible to get with the items received so far.
 - **Documentation:** first the GitHub README (install, YAML, hosting, playing, AP logo credit), later a
   full mod usage guide. A 1-click installer is a nice-to-have far down the road.
@@ -89,3 +103,5 @@ Not scheduled yet; the last two are nice-to-haves far down the road.
   path, hooks for POIs, weapon parts, anvil repair, augment slots and arrowed conversations.
 - 2026-12-26: Beast Win tab reviewed by the group; final build decisions; first full build: apworld
   0.1.0, YAML templates, plugin 0.4.0 with the real AP client and save binding.
+- 2026-12-26/27: three live tests (apworld 0.1.0 → 0.3.1, plugin 0.4.0 → 0.5.2).
+- 2026-12-27 night: apworld 0.4.0 + plugin 0.6.0: the third test's build list and the save slot menu.

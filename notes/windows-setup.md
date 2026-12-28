@@ -47,19 +47,24 @@ once with MelonLoader so `MelonLoader\Il2CppAssemblies\` exists. On another PC:
 AP only acts on a save bound to the seed; use a **new, empty save slot** for each seed (`archipelago.md`
 → "First build" → Save safety). Every other save plays as vanilla even in AP mode.
 1. Close the game, `py tools/game_mode.py ap`, build the plugin.
-2. Choose the server in `<game>\UserData\MelonPreferences.cfg`, `[ADVRArchipelago]`:
-   - **Real server:** `Server = "localhost:38281"` (or the room's address), `Slot` = the YAML's name,
-     `Password` if any. Generate and host with the AP install, apworld in `custom_worlds\`.
-   - **Offline test mode:** `Server = ""`. Items come from `py tools/ap_send.py "<item>"` (names:
+2. Connect in the game (plugin 0.6.0+): pick the slot, press Start; a fresh save asks "Is Save Slot N an
+   Archipelago save slot?", then the connect window asks for server, slot name and password (prefilled
+   with the last used ones; a bound save asks every time it is started).
+   - **Real server:** Server `localhost:38281` (or the room's address), Slot name = the YAML's name,
+     Password if any. Generate and host with the AP install, apworld in `custom_worlds\`.
+   - **Offline test mode:** Server `offline`. Items come from `py tools/ap_send.py "<item>"` (names:
      `--list`); `py tools/auto_unlock.py [FLOOR ...]` sends each floor's unlock 10 s after the game
      refuses entry. `--reset` moves the offline state aside (then use another empty slot).
-3. Optional: `py tools/save_watch.py` logs every save change.
+3. Optional: `py tools/save_watch.py` logs every save change. DeathLink seeds: `py tools/deathlink.py watch`
+   shows every death the server passes on; `py tools/deathlink.py send` kills the player as another
+   player's death would (live server only).
 4. Play. The in-game console is turned on in Settings → Advanced → Ingame Console and opened with
    Trigger + Grip on both controllers (`player invincible true`, `applyupgrade <relic>` inside a run).
 5. Afterwards read `<game>\MelonLoader\Latest.log` (`[AP]` lines), the seed's
    `UserData\ADVRArchipelago\seeds\<seed>\journal.txt` and `scout\`. Then stop the helpers and
    `py tools/game_mode.py vanilla`.
 
-Plugin settings (`[ADVRArchipelago]` in MelonPreferences.cfg): `Enabled`, `Server`, `Slot`, `Password`,
-`MessageAngle` (25), `Scout` (record discoveries), `Probe` (log the methods in `Probe.cs` Targets; off
+Plugin settings (`[ADVRArchipelago]` in MelonPreferences.cfg): `Enabled`; `Server`, `Slot`, `Password` (the
+last used in the game's menu, its prefill; no longer read at startup since 0.6.0);
+`MessageAngle` (20), `Scout` (record discoveries), `Probe` (log the methods in `Probe.cs` Targets; off
 by default). Old entries from 0.3.x (`GhostTest`, `GhostRelicPercent`, `LogoRelicPercent`) do nothing now.

@@ -27,8 +27,8 @@ def _depth(key: str) -> int:
 BOARD_DEPTH: dict[str, int] = {e["name"]: _depth(k) for k, e in _BOARD.items()}
 EARLY_BOARD_DEPTH = 2
 EARLY_BOARD: list[str] = [n for n, d in BOARD_DEPTH.items() if d <= EARLY_BOARD_DEPTH]
-# The plugin refuses a deeper purchase that would leave less insight than the unbought early ones cost, so no
-# buying order can leave an early check unaffordable: together they need this much insight.
+# Together they need this much insight. The plugin never refuses a purchase (user, 2026-12-27), so spending
+# insight deeper first can delay them; accepted.
 EARLY_BOARD_INSIGHT = sum(_BOARD[LOCATION_DATA[n]["key"]]["price"] for n in EARLY_BOARD)
 
 GOAL_LOCATION = "Defeat The Beast"

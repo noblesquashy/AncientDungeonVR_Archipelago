@@ -25,9 +25,9 @@ namespace ADVRArchipelago
     ///   the Acolyte's upgrades, except inside the board's own UI ("raw" mode), which sees real purchases: an
     ///   upgrade shows bought once bought, the next one in its chain opens after buying the one before, and an
     ///   upgrade whose item came first can still be bought (that's its check).
-    /// - The first two purchases (Hidden Passages and its four children) can hold anything, and the logic only
-    ///   counts enough insight for those five (locations.py EARLY_BOARD). So a deeper purchase is refused while it
-    ///   would leave less insight than the unbought early ones cost: they can never become unaffordable.
+    /// - No purchase is refused for the sake of logic (user, 2026-12-27): the player buys what they want. The
+    ///   logic still only counts enough insight for the first two purchases (locations.py EARLY_BOARD), so
+    ///   spending elsewhere first can delay those checks; accepted. (0.5.1 kept insight for them.)
     /// - The board shows what each purchase sends instead of the upgrade's own text (user, 2026-12-26): the
     ///   board's locations are scouted on connecting (Scouts.cs, no hints made), and GetLocalizedName/Desc of the
     ///   Acolyte's upgrades return the item and whose it is. The price stays.
@@ -95,9 +95,8 @@ namespace ADVRArchipelago
 
         static void RawOn() => _raw++;
 
-        // ---------- the board's first two purchases ----------
+        // ---------- the board's upgrades ----------
 
-        const int EarlyDepth = 2; // locations.py EARLY_BOARD_DEPTH
         static Dictionary<string, LocationEntry> _board;
 
         static Dictionary<string, LocationEntry> Board()
@@ -109,30 +108,10 @@ namespace ADVRArchipelago
             return _board;
         }
 
-        static int Depth(string id)
-        {
-            int d = 0;
-            for (var key = id; key != null && Board().TryGetValue(key, out var l) && d < 50; key = l.After) d++;
-            return d;
-        }
-
-        public static bool IsEarly(string id) => Board().ContainsKey(id) && Depth(id) <= EarlyDepth;
-
-        /// <summary>Insight the early upgrades not bought yet still cost.</summary>
-        static int EarlyReserve()
-        {
-            var gh = GameHandler.INSTANCE;
-            if (gh?.progressHandler?.progressesOnDisk == null) return 0;
-            int reserve = 0;
-            foreach (var pr in gh.progressHandler.progressesOnDisk)
-                if (pr != null && pr.npcId == Npc && IsEarly(pr.id) && !Purchased(pr)) reserve += pr.price;
-            return reserve;
-        }
-
         static ProgressHandler.ProgressDiskRepresentation _buying; // allowed by BuyPre, finished by BuyPost
 
         /// <summary>Runs before the board's Buy (raw mode on until its postfix). Pays from the AP balance: false
-        /// refuses the purchase (too little insight, or insight kept for the early upgrades).</summary>
+        /// refuses the purchase (too little insight).</summary>
         static bool BuyPre(ProgressShopInsight __instance)
         {
             _raw++;
@@ -148,13 +127,6 @@ namespace ADVRArchipelago
                 if (balance < pr.price)
                 {
                     Messages.Show($"Not enough insight: {balance} of {pr.price}");
-                    return false;
-                }
-                int reserve = IsEarly(pr.id) ? 0 : EarlyReserve();
-                if (balance - pr.price < reserve)
-                {
-                    Messages.Show($"Keep {reserve} insight for the first five upgrades on the board, or buy them first");
-                    APClientMod.Log.Msg($"[AP] insight: refused {pr.id} ({pr.price}), balance {balance}, early ones need {reserve}");
                     return false;
                 }
                 _buying = pr;
@@ -257,7 +229,7 @@ namespace ADVRArchipelago
             item = default;
             if (!APClientMod.Active || pr == null || Checks.InSideMode()) return false;
             if (pr.npcId == Npc) return Board().TryGetValue(pr.id, out var loc) && Scouts.TryGet(loc, out item);
-            var aug = GameData.Location("augment", $"{pr.npcId}:{pr.id}");
+            var aug = GameData.AugmentLocation(pr.npcId, pr.id);
             return aug != null && !Session.IsChecked(aug) && Scouts.TryGet(aug, out item);
         }
 

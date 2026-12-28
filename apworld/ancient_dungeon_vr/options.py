@@ -73,6 +73,28 @@ class CoinDonations(Range):
     default = 5
 
 
+class AugmentCrystalInjections(Range):
+    """
+    How many extra "Augment Crystal" items are shuffled in (0 for none), on top of one for each crystal check.
+    Crystals buy the Blacksmith's augment slots.
+    """
+
+    display_name = "Augment Crystal Injections"
+    range_start = 0
+    range_end = 10
+    default = 0
+
+
+class SkipTutorialRooms(Toggle):
+    """
+    A new save's first runs start in the game's tutorial rooms, which are always the same. Turn this on to start
+    those runs in a normal starting room instead.
+    """
+
+    display_name = "Skip Tutorial Rooms"
+    default = 0
+
+
 class TrapChance(Range):
     """
     Percentage chance that each filler item (coins or a heal) is replaced by a trap instead:
@@ -85,6 +107,17 @@ class TrapChance(Range):
     default = 0
 
 
+class DeathLinkGiveUp(Toggle):
+    """
+    With Death Link on: giving up a run (End Run in the inventory) counts as a death and is sent to everyone
+    with Death Link. Turn this off to give up without killing anyone. Closing the game during a run never
+    sends a death.
+    """
+
+    display_name = "Death Link: Give Up Counts"
+    default = 1
+
+
 @dataclass
 class AncientDungeonVROptions(PerGameCommonOptions):
     easy_quests: EasyQuests
@@ -93,14 +126,18 @@ class AncientDungeonVROptions(PerGameCommonOptions):
     rare_check_progression: RareCheckProgression
     insight_injections: InsightInjections
     coin_donations: CoinDonations
+    augment_crystal_injections: AugmentCrystalInjections
     trap_chance: TrapChance
     death_link: DeathLink
+    death_link_give_up: DeathLinkGiveUp
+    skip_tutorial_rooms: SkipTutorialRooms
 
 
 option_groups = [
     OptionGroup("Checks", [EasyQuests, DifficultQuests, RareCheckProgression]),
-    OptionGroup("Items", [HeartContainers, InsightInjections, CoinDonations, TrapChance]),
-    OptionGroup("Multiplayer", [DeathLink]),
+    OptionGroup("Items", [HeartContainers, InsightInjections, CoinDonations, AugmentCrystalInjections, TrapChance]),
+    OptionGroup("Game", [SkipTutorialRooms]),
+    OptionGroup("Multiplayer", [DeathLink, DeathLinkGiveUp]),
 ]
 
 option_presets = {

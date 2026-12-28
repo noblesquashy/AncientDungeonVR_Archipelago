@@ -103,8 +103,8 @@ FILLER_ONLY = {
     ("quest", "fine_dining"): "needs a golden dragonfruit (very rare)",
     ("quest", "itsy_bitsy"): "needs Dentist's Delight (a golden food) done first",
 }
-# Augment slots: crystals go to the Sword and Crossbow slots first (the plugin refuses a Tome or Flail slot that
-# would leave too few crystals for them), so only those can hold anything important (user, 2026-12-27).
+# Augment slots: only the Sword and Crossbow slots can hold anything important (user, 2026-12-27); the plugin
+# never refuses a purchase, so crystals spent on Tome/Flail slots first can delay them.
 FILLER_ONLY_WEAPONS = {"magicwand": "Tome & Wand slots come after the Sword and Crossbow slots",
                        "flailbomb": "Flail & Bomb slots come after the Sword and Crossbow slots"}
 # "Buy at least 5 different augments" for one weapon: only 1-3 augments per weapon cost coins, the rest beast
@@ -121,7 +121,13 @@ RETIRED_LOCATION_IDS = {
     7773017: "Quest: Eldritch Mage", 7773028: "Quest: Holy Champion", 7773034: "Quest: Merciless Killer",
     7773042: "Quest: Savage Soldier", 7773032: "Quest: Seer-ious Work",  # apworld 0.2.0
     7774019: "Bestiary: Aberrant Glow Slime", 7774037: "Bestiary: Healing Tome",  # apworld 0.2.0
+    7779001: "Augment: Crossbow & Dagger - Viscous Coating",
+    7779005: "Augment: Flail & Bomb - Viscous Coating",  # apworld 0.3.x, merged into one in 0.4.0
 }
+# Augments sold in several shops share one progress id, and the game counts one purchase for all of them
+# (third live test 2026-12-27: buying Viscous Coating for Sword & Knife marked it bought in the Crossbow and
+# Flail shops too). One location for all, keyed "any:<id>", keeping the id of the shop named here.
+SHARED_AUGMENTS = {"viscous_coating": "blacksmith_swordknife_primary"}
 RETIRED_ITEM_IDS = {
     7781019: "Bestiary Entry: Aberrant Glow Slime", 7781037: "Bestiary Entry: Healing Tome",  # apworld 0.2.0
 }
@@ -155,9 +161,11 @@ FOODS = ["APPLE", "POTATO", "STEAK", "DRAGONFRUIT", "YAM", "BEET", "PLUM", "PEAR
 # Location id blocks (offset from LOCATION_BASE). Floors/bosses keep the plugin 0.1-0.3 scheme.
 LOC_BLOCK = {"floor": 0, "boss": 0, "relic": 2000, "quest": 3000, "bestiary": 4000, "poi": 5000, "talk": 6000,
              "crystal": 7000, "weapon_part": 8000, "augment_slot": 8500, "augment": 9000, "insight_upgrade": 9500}
+# Coin augment unlock items (user, 2026-12-27): buying one is its check, attaching it needs its item.
 # Item id blocks (offset from ITEM_BASE). 101 (Key) and 1, 11-13 are retired: never reuse them.
 ITEM_BLOCK = {"filler": 100, "trap": 110, "floor": 200, "heart": 300, "crystal": 301, "weapon_part": 310,
-              "food": 400, "insight_upgrade": 500, "bestiary_entry": 1000, "poi_entry": 1500, "relic": 10000}
+              "food": 400, "insight_upgrade": 500, "augment": 600, "bestiary_entry": 1000, "poi_entry": 1500,
+              "relic": 10000}
 
 
 def title_words(s: str) -> str:
@@ -340,7 +348,18 @@ def main() -> None:
         elif cat == "Augments":
             shop, aug = rid.split(":")
             w = shop.split("_")[1]
-            add_loc("augment", rid, f"Augment: {WEAPON_LABEL[w]} - {name.split(':', 1)[1].strip()}", HOME,
+            aug_name = name.split(":", 1)[1].strip()
+            if aug in SHARED_AUGMENTS:
+                shops = sorted({x["ID"].split(":")[0].split("_")[1] for x in yes
+                                if x["Category"] == "Augments" and x["ID"].endswith(":" + aug)})
+                if shop != SHARED_AUGMENTS[aug]:
+                    continue
+                fixed = loc_ids.existing.pop(("augment", rid), None)  # first build after the merge: keep its id
+                if fixed is not None:
+                    loc_ids.used.discard(fixed)
+                add_loc("augment", f"any:{aug}", f"Augment: {aug_name}", HOME, fixed=fixed, shops=shops)
+                continue
+            add_loc("augment", rid, f"Augment: {WEAPON_LABEL[w]} - {aug_name}", HOME,
                     filler_only=FILLER_ONLY_WEAPONS.get(w))  # an augment sits in a slot of its weapon
         elif cat == "Weapon parts":
             m = re.match(r"(\w+)_parts$", rid)
@@ -405,6 +424,11 @@ def main() -> None:
     # in the game files): null until read in game (the plugin logs them to scout\bestiary_insight.json).
     for u in upgrades:
         add_item("insight_upgrade", u["Upgrade ID"], f"Insight Upgrade: {u['Name']}", "useful")
+    # One unlock item per coin augment (user, 2026-12-27): the augment can be attached once it arrives.
+    for e in locations:
+        if e["category"] == "augment":
+            aug = e["key"].split(":")[1]
+            add_item("augment", aug, "Augment Unlock: " + e["name"].split(" - ")[-1].split(": ", 1)[-1], "useful")
     for e in locations:
         if e["category"] == "bestiary":
             add_item("bestiary_entry", e["key"], "Bestiary Entry: " + e["name"].split(": ", 1)[1], "filler",

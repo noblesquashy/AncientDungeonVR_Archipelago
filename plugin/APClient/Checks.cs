@@ -48,7 +48,7 @@ namespace ADVRArchipelago
             // counts there or in a Soul Delve: both are out of the first pass (user, 2026-12-26).
             if (InSideMode()) { APClientMod.Log.Msg($"[AP] check \"{loc.Name}\" ignored: arena or Soul Delve"); return; }
             if (!Session.Check(loc)) return;
-            APClientMod.Log.Msg($"[AP] CHECK {loc.Id} \"{loc.Name}\" ({Session.CheckedCount}/{GameData.Locations.Count})");
+            APClientMod.Log.Msg($"[AP] CHECK {loc.Id} \"{loc.Name}\" ({Session.CheckedCount}/{APConnection.CheckTotal})");
             Messages.Show($"Check: {loc.Name}");
             APConnection.SendChecks(new[] { loc.Id });
         }
@@ -235,9 +235,23 @@ namespace ADVRArchipelago
                 var key = $"{__instance.npcId}:{__instance.id}";
                 APClientMod.Log.Msg($"[AP] progress bought: {key}");
                 if (__instance.npcId == "acolyte") Send("insight_upgrade", __instance.id); // the insight board
-                else Send("augment", key);
+                else Send(GameData.AugmentLocation(__instance.npcId, __instance.id));
             }
             catch (Exception e) { APClientMod.Log.Error("[AP] augment hook: " + e); }
+        }
+
+        /// <summary>A quest is done: completed, claimed or not. Unlocked alone isn't it: the repaired anvil's quest
+        /// read Unlocked = false with status CompletedButNotClaimed (third live test 2026-12-27), so its 2 free
+        /// crystals were never counted.</summary>
+        public static bool QuestDone(string id)
+        {
+            try
+            {
+                var a = GameHandler.INSTANCE?.achievementInterpreter?.GetAchievementById(id);
+                if (a == null) return false;
+                return a.Unlocked || a.CompletionStatus >= AchievementInterpreter.AchievementDiskRepresentation.CompletionStatusEnum.CompletedButNotClaimed;
+            }
+            catch { return false; }
         }
 
         /// <summary>Save key of a weapon's part count -> weapon combo id.</summary>
@@ -297,8 +311,7 @@ namespace ADVRArchipelago
                     switch (loc.Category)
                     {
                         case "quest":
-                            var a = gh.achievementInterpreter?.GetAchievementById(loc.Key);
-                            if (a != null && a.Unlocked) Send(loc);
+                            if (QuestDone(loc.Key)) Send(loc);
                             break;
                         case "bestiary":
                             if (Bestiary.GetKillCount(loc.Key) > 0) Send(loc);
@@ -315,12 +328,7 @@ namespace ADVRArchipelago
                 }
                 catch { }
             }
-            try
-            {
-                var anvil = gh.achievementInterpreter?.GetAchievementById("the_blacksmiths_anvil");
-                if (anvil != null && anvil.Unlocked) Send("talk", "blacksmith:anvilunlock");
-            }
-            catch { }
+            if (QuestDone("the_blacksmiths_anvil")) Send("talk", "blacksmith:anvilunlock");
             foreach (var (combo, key) in PartKeys)
             {
                 int count = 0;
@@ -335,7 +343,7 @@ namespace ADVRArchipelago
                     {
                         if (pr == null) continue;
                         if (pr.npcId == "acolyte") { if (Insight.Purchased(pr)) Send("insight_upgrade", pr.id); }
-                        else if (pr.IsBought()) Send("augment", $"{pr.npcId}:{pr.id}");
+                        else if (pr.IsBought()) Send(GameData.AugmentLocation(pr.npcId, pr.id));
                     }
             }
             catch { }

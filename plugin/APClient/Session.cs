@@ -59,6 +59,25 @@ namespace ADVRArchipelago
             return fallback;
         }
 
+        /// <summary>A text from the seed's slot data, as SlotInt.</summary>
+        public static string SlotString(string name)
+        {
+            try
+            {
+                var sd = APConnection.SlotData;
+                if (sd.ValueKind != JsonValueKind.Object && !string.IsNullOrEmpty(_s?.SlotDataJson))
+                    sd = JsonDocument.Parse(_s.SlotDataJson).RootElement;
+                if (sd.ValueKind == JsonValueKind.Object && sd.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String)
+                    return v.GetString();
+            }
+            catch { }
+            return null;
+        }
+
+        /// <summary>The seed was made with at least this apworld version (older seeds lack newer items).</summary>
+        public static bool WorldAtLeast(string version)
+            => Version.TryParse(SlotString("world_version") ?? "", out var have) && have >= new Version(version);
+
         /// <summary>Keeps the seed's slot data with the session (for play while the server is away).</summary>
         public static void KeepSlotData(JsonElement sd)
         {
@@ -83,6 +102,17 @@ namespace ADVRArchipelago
         }
 
         public static bool Exists(string binding) => File.Exists(Path.Combine(FolderFor(binding), "state.json"));
+
+        /// <summary>A binding's stored state without opening it (the connect window's prefill), or null.</summary>
+        public static State Peek(string binding)
+        {
+            try
+            {
+                var path = Path.Combine(FolderFor(binding), "state.json");
+                return File.Exists(path) ? JsonSerializer.Deserialize<State>(File.ReadAllText(path)) : null;
+            }
+            catch { return null; }
+        }
 
         /// <summary>Opens (or creates) the state for a binding. Never deletes an existing one.</summary>
         public static void OpenFor(string binding, string slotName, string server)

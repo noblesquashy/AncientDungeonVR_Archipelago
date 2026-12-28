@@ -29,9 +29,8 @@ if TYPE_CHECKING:
 
 # Augment slots cost 1, 1, 2, 2 crystals per weapon; repairing the anvil gives 2 for free. Only the Sword and
 # Crossbow slots can hold anything important (user, 2026-12-27): their 8 slots cost 12, so with 10 crystals
-# received all of them are affordable in any buying order. The plugin refuses a Tome or Flail slot that would
-# leave fewer crystals than the unbought Sword and Crossbow slots cost (Slots.cs), so crystals spent there
-# can't put a slot that is in logic out of reach.
+# received all of them are affordable if no crystals go to Tome or Flail slots first. The plugin never refuses
+# a purchase (user, 2026-12-27: the player buys what they want, even if a check in logic gets harder to reach).
 IMPORTANT_SLOT_WEAPONS = ["swordknife", "crossbowdagger"]
 CRYSTALS_FOR_IMPORTANT_SLOTS = 10
 # Tome and Flail slots hold filler only; their rule asks for every slot to be affordable (24 - 2 free).
@@ -301,9 +300,11 @@ def set_all_rules(world: AncientDungeonVRWorld) -> None:
                 put(location, talk[key])
         elif category == "weapon_part":
             put(location, part_access[key.split(":")[0]])
-        elif category in ("augment_slot", "augment"):
-            combo = key.split(":")[0] if category == "augment_slot" else key.split("_")[1]
-            put(location, slots(combo))
+        elif category == "augment_slot":
+            put(location, slots(key.split(":")[0]))
+        elif category == "augment":
+            # A shared augment (Viscous Coating) can be bought in any of its shops; buying one needs a slot.
+            put(location, any_of(slots(c) for c in data["shops"]) if "shops" in data else slots(key.split("_")[1]))
         elif category == "poi":
             put(location, item(POI_UPGRADE))
         elif category == "bestiary":

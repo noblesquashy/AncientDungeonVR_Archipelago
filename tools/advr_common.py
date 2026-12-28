@@ -10,7 +10,7 @@ GAMEDATA = GAME / "Ancient_Dungeon_Data" / "StreamingAssets" / "gamedata"
 MELON_LOG = GAME / "MelonLoader" / "Latest.log"
 
 # The plugin's folder: per-seed state (seeds\), save backups, scout logs, settings live in
-# UserData\MelonPreferences.cfg. Offline test mode (no Server set) uses seeds\offline\.
+# UserData\MelonPreferences.cfg. Offline test mode (server "offline" in the game's Archipelago menu) uses seeds\offline\.
 AP_DIR = GAME / "UserData" / "ADVRArchipelago"
 SCOUT_DIR = AP_DIR / "scout"
 OFFLINE_DIR = AP_DIR / "seeds" / "offline"

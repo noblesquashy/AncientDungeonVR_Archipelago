@@ -13,20 +13,22 @@ using UnityEngine;
 namespace ADVRArchipelago
 {
     /// <summary>
-    /// ADVR Archipelago client. Settings in &lt;game&gt;\UserData\MelonPreferences.cfg, section
-    /// [ADVRArchipelago]: Server ("host:port"; empty = offline test inbox), Slot, Password, Enabled.
+    /// ADVR Archipelago client. The player connects from the main menu when starting a save (SlotGate,
+    /// ApMenu); MelonPreferences.cfg, section [ADVRArchipelago], keeps Enabled and the last used Server, Slot
+    /// and Password (prefilled in the menu). Server "offline" = offline test mode (file inbox, tools/ap_send.py).
     /// Log lines start with "[AP]" in MelonLoader\Latest.log.
     ///
     /// AP is only active on a save bound to the seed (SaveGuard); every other save plays as vanilla.
     /// </summary>
     public class APClientMod : MelonMod
     {
-        public const string Version = "0.5.1";
+        public const string Version = "0.6.0";
         /// <summary>The apworld version this build was made with (archipelago.json world_version).</summary>
-        public const string WorldVersion = "0.3.0";
+        public const string WorldVersion = "0.4.0";
         // Seeds from these apworld versions play too (0.1.0: entries pay the game's amount, no home coins item;
-        // 0.2.0: four beast-blood augment quests that this table no longer has, so they send nothing).
-        static readonly string[] OlderWorldVersions = { "0.1.0", "0.2.0" };
+        // 0.2.0: four beast-blood augment quests that this table no longer has, so they send nothing;
+        // 0.3.x: no augment unlock items, so augments aren't locked; two Viscous Coating checks of three never sent).
+        static readonly string[] OlderWorldVersions = { "0.1.0", "0.2.0", "0.3.0", "0.3.1" };
 
         internal static MelonLogger.Instance Log;
         static MelonPreferences_Entry<bool> _enabledPref;
@@ -39,7 +41,12 @@ namespace ADVRArchipelago
 
         public static string ServerPref => (_serverPref?.Value ?? "").Trim();
         public static string SlotNamePref => (_slotPref?.Value ?? "").Trim();
-        public static bool OfflineMode => ServerPref.Length == 0;
+        public static string PasswordPref => _passwordPref?.Value ?? "";
+        /// <summary>Offline test mode, chosen in the connect window (server "offline"; also an empty Server in
+        /// the fallback without the menu).</summary>
+        public static bool OfflineMode { get; private set; }
+
+        static APClientMod _instance;
 
         /// <summary>What a fresh save gets bound to: "offline" in offline mode, else "seed|slot" once connected.</summary>
         public static string WantedBinding => OfflineMode ? Session.OfflineBinding : APConnection.Binding;
@@ -56,14 +63,15 @@ namespace ADVRArchipelago
 
         public override void OnInitializeMelon()
         {
+            _instance = this;
             Log = LoggerInstance;
             var cat = MelonPreferences.CreateCategory("ADVRArchipelago");
             _enabledPref = cat.CreateEntry("Enabled", true, description: "Archipelago mode. false = vanilla game (also: py tools/game_mode.py vanilla).");
-            _serverPref = cat.CreateEntry("Server", "", description: "Archipelago server, e.g. archipelago.gg:38281. Empty = offline test mode (file inbox).");
-            _slotPref = cat.CreateEntry("Slot", "", description: "Your slot name (the name in your YAML).");
-            _passwordPref = cat.CreateEntry("Password", "", description: "Room password, if the room has one.");
+            _serverPref = cat.CreateEntry("Server", "", description: "Last server used in the game's Archipelago menu (prefilled there), e.g. archipelago.gg:38281. \"offline\" = offline test mode (file inbox).");
+            _slotPref = cat.CreateEntry("Slot", "", description: "Last slot name used (the name in your YAML).");
+            _passwordPref = cat.CreateEntry("Password", "", description: "Last room password used, if the room has one.");
             Messages.Init(cat);
-            Log.Msg($"[AP] ADVR Archipelago {Version} loaded, enabled={Enabled}, {(OfflineMode ? "offline test mode" : $"server {ServerPref}, slot \"{SlotNamePref}\"")}");
+            Log.Msg($"[AP] ADVR Archipelago {Version} loaded, enabled={Enabled}, last used: server \"{ServerPref}\", slot \"{SlotNamePref}\"");
             Log.Msg($"[AP] {GameData.Locations.Count} locations, {GameData.Items.Count} item kinds");
 
             SaveGuard.Init(HarmonyInstance); // backups before deletes, whatever the mode
@@ -73,6 +81,8 @@ namespace ADVRArchipelago
             ItemLocks.Init(HarmonyInstance);
             Checks.Init(HarmonyInstance);
             Grants.Init(HarmonyInstance);
+            Anvil.Init(HarmonyInstance);
+            SlotGate.Init(HarmonyInstance);
             Insight.Init(HarmonyInstance);
             Scouts.Init();
             SoulDelves.Init(HarmonyInstance);
@@ -83,12 +93,45 @@ namespace ADVRArchipelago
             APConnection.OnPrint += text => { Log.Msg("[AP] server: " + text); };
             APConnection.OnShow += text => Messages.Show(text);
             APConnection.OnDeathLink += Grants.OnDeathLink;
-            if (!OfflineMode)
-            {
-                if (SlotNamePref.Length == 0) Log.Warning("[AP] no Slot set in MelonPreferences.cfg; the server will refuse the connection");
-                APConnection.Start(ServerPref, SlotNamePref, _passwordPref.Value);
-            }
+            APConnection.OnLost += OnConnectionLost;
+            // No connection yet: the player connects from the main menu when starting a save (SlotGate).
         }
+
+        /// <summary>Connects with what the player entered (or stops, for offline test mode) and keeps it as the
+        /// last used settings.</summary>
+        public static void Connect(string server, string slotName, string password)
+        {
+            server = (server ?? "").Trim();
+            slotName = (slotName ?? "").Trim();
+            OfflineMode = server.Equals(Session.OfflineBinding, StringComparison.OrdinalIgnoreCase);
+            try
+            {
+                _serverPref.Value = server;
+                _slotPref.Value = slotName;
+                _passwordPref.Value = password ?? "";
+                MelonPreferences.Save();
+            }
+            catch (Exception e) { Log.Warning("[AP] can't save the connection settings: " + e.Message); }
+            if (OfflineMode)
+            {
+                APConnection.Stop();
+                Log.Msg("[AP] offline test mode");
+                return;
+            }
+            Log.Msg($"[AP] connecting to {server} as \"{slotName}\"");
+            _reconnecting = false;
+            APConnection.Start(server, slotName, password);
+        }
+
+        /// <summary>Without the menu (it failed to build): the last used settings, as before 0.6.</summary>
+        public static void ConnectWithLastUsed()
+        {
+            if (ServerPref.Length == 0) { OfflineMode = true; APConnection.Stop(); return; }
+            Connect(ServerPref, SlotNamePref, PasswordPref);
+        }
+
+        /// <summary>The player chose for the loaded slot on the main menu: decide again.</summary>
+        public static void SaveChosen() => _instance?.OnSaveReady("slot chosen");
 
         public override void OnUpdate()
         {
@@ -96,6 +139,7 @@ namespace ADVRArchipelago
             Insight.FrameReset();
             Messages.Tick();
             APConnection.Pump();
+            ApMenu.Tick();
             if (Time.unscaledTime < _nextSlowTick) return;
             _nextSlowTick = Time.unscaledTime + 0.5f;
 
@@ -145,6 +189,7 @@ namespace ADVRArchipelago
 
         public override void OnApplicationQuit()
         {
+            Grants.Quitting = true; // a death while the game shuts down is never sent (user, 2026-12-27)
             Scout.WriteCounts("game closing");
             Session.Save();
             APConnection.Stop();
@@ -192,7 +237,7 @@ namespace ADVRArchipelago
             var binding = Session.Binding;
             SaveGuard.Evaluate(why);
             if (Active && (!wasActive || binding != Session.Binding)) OnSessionOpened();
-            if (why == "home base") ShowStatus();
+            if (why == "home base" || (why == "slot chosen" && Active)) ShowStatus();
         }
 
         /// <summary>A save just became active: catch up with the server and the save itself.</summary>
@@ -229,10 +274,22 @@ namespace ADVRArchipelago
             var net = Session.Offline ? "offline test mode"
                 : APConnection.State == APConnection.Status.Connected ? "connected"
                 : APConnection.State == APConnection.Status.Refused ? "connection refused (check settings)" : "connecting...";
-            Messages.Show($"Archipelago: {net}. Floors {Session.UnlockCount}/{Floors.All.Count - 1}, checks {Session.CheckedCount}/{GameData.Locations.Count}");
+            Messages.Show($"Archipelago: {net}. Floors {Session.UnlockCount}/{Floors.All.Count - 1}, checks {Session.CheckedCount}/{APConnection.CheckTotal}");
         }
 
         // ---------- connection events ----------
+
+        static bool _reconnecting;
+
+        /// <summary>The connection dropped while playing. Nothing stops: checks stay in the seed's record and
+        /// all go out on reconnect, received items are caught up then (APConnection retries 5 s, 10 s, then
+        /// every 20 s).</summary>
+        static void OnConnectionLost()
+        {
+            _reconnecting = true;
+            if (Active && !OfflineMode)
+                Messages.Show("Archipelago: connection lost. Reconnecting... Your checks are kept and sent once it's back.");
+        }
 
         void OnConnected()
         {
@@ -252,7 +309,8 @@ namespace ADVRArchipelago
                 if (Active) OnSessionOpened();
                 else if (wasActive) Log.Msg("[AP] connected to another seed than this save's; AP is off for it");
             }
-            Messages.Show("Connected to Archipelago.");
+            Messages.Show(_reconnecting ? "Reconnected to Archipelago: checks sent, items caught up." : "Connected to Archipelago.");
+            _reconnecting = false;
         }
 
         void OnServerItems(int index, List<APConnection.NetworkItem> items)
