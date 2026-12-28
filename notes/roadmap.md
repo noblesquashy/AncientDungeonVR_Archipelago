@@ -42,41 +42,25 @@ Where the project is and what's next. History is in `research-log.md`; unanswere
 ## Shared sheet: pending updates
 The user wants the shared "ADVR Archipelago" sheet kept in step with the build, but updated in batches
 when they say so (2026-12-27: "not take the resources to update the sheet yet"). Collect every change
-here; tick it off when it's in the sheet. **All of the list below went in on 2026-12-27** (apworld 0.3.0;
+here; tick it off when it's in the sheet. **Last batch: 2026-12-27 night** (apworld 0.4.0;
 `research-log.md`); clear the ticked items when the next batch starts.
-- [x] **Beast Win tab:** In first pass → No for Merciless Killer, Eldritch Mage, Holy Champion, Savage
-  Soldier (need beast blood, i.e. Beast wins; user 2026-12-27) and for the Hunter talks Entangled Thicket,
-  Maggot Caves, Whispering Rooms (no talk hook; out since the first live test 2026-12-26). Then refresh
-  the snapshot `data/beast_win_reviewed.csv` (`REMOVED` and the hunter skip in `tools/build_ap_tables.py`
-  then just repeat the sheet).
-- [x] **Quests tab:** note "filler only" with the reason on Untouchable Trek (needs The Anosmic first),
-  Dentist's Delight and Fine Dining (golden food, very rare), Itsy Bitsy (needs Dentist's Delight); note
-  the four augment quests as removed.
-- [x] **Six Logic tabs:** regenerate from apworld 0.3.0 (`tools/logic_review.py`, keep any Review marks;
-  none yet). What changed since the tabs were made (0.2.0): 437 checks (5 quests and 2 bestiary entries gone); new "Filler
-  only: <reason>" kinds (golden food, Difficult quest first, Tome/Flail slots and augments); Clarence and
-  Arcane Rift luck-based, Mimic anything; Heart Containers 0 for floor 3, 1 for Mines/Luminous, 2 for The
-  Cradle; Sword/Crossbow slots and augments `Augment Crystal>=10`, Tome/Flail `>=22`; the Guide's counts
-  and a line on the slot reserve. Sphere samples all change.
-- [x] **Beast Win tab:** In first pass → No for Seer-ious Work (Soul Delves, user 2026-12-27). Notes
-  for bestiary rows: The Medium in The Séance (normal); Noxious Sprig in The Bog, Noxious Sewers
-  (normal); Invincibility Tome in a few Infested/Library rooms (luck); Deranged Adventurer is the
-  Gatehouse's second boss (normal). In first pass → No for Healing Tome (Arena only) and Aberrant Glow
-  Slime (in no floor file), user 2026-12-27. Note on Volatile Heart (needs The Savant; no longer uncertain).
-- [ ] **Logic Guide B19:** drop the slot reserve line; the plugin no longer refuses any purchase, insight
-  board or augment slot (user, 2026-12-27; plugin 0.5.2). The checks and their rules stay as they are.
-- [ ] **Logic Items / Locations (built in apworld 0.4.0; regenerate with `tools/logic_review.py`):** the 7
-  "Augment Unlock: X" items (useful; attaching the bought augment needs it, the purchase check doesn't);
-  "Augment: Viscous Coating" one location for all three shops (two rows go; its rule: slots of any of
-  the three weapons); Augment Crystal Injections and Skip Tutorial Rooms options (Guide's option list).
-- [ ] **Beast Win tab:** Viscous Coating rows: one check for all three shops (apworld 0.4.0).
+- [x] **Logic Guide:** the slot reserve sentence in "Can hold" dropped (the plugin refuses no purchase);
+  notes that Augment Crystal Injections and Skip Tutorial Rooms change no rule, and that Augment Unlock
+  items are in no rule; data sources say apworld 0.4.0.
+- [x] **Logic tabs from apworld 0.4.0** (`tools/logic_review.py`, commit 1acd590, seeds 1000-1019): 7
+  "Augment Unlock" items inserted on Logic Items (row 61), filler copies 10 Coins 18 / Heal 22; Viscous
+  Coating merged on Logic Locations and Logic Samples (two rows deleted, one renamed); changed sample rows
+  rewritten. The Guide's formulas match a local recount: 436 rows, 52 rule texts, goal mean sphere 5.7
+  (3-11), deepest 12, health checks 0. No Review marks existed.
+- [x] **Beast Win tab:** notes on the three Viscous Coating rows (one check since 0.4.0); the snapshot
+  `data/beast_win_reviewed.csv` has the same notes (tables unchanged).
 - [ ] Add here whatever the next answers change.
 
 ## To evaluate later (user, 2026-12-27)
 Not scheduled yet; the last two are nice-to-haves far down the road.
 - **Full logic review: done 2026-12-27.** The user glanced over the six Logic tabs and answered Claude's
   list of doubtful rules instead (`research-log.md` 2026-12-27); apworld 0.3.0 has the answers. The tabs
-  show apworld 0.3.0 (refreshed 2026-12-27; `py tools/logic_review.py` for the next refresh).
+  show apworld 0.4.0 (refreshed 2026-12-27 night; `py tools/logic_review.py` for the next refresh).
   Reference for an in-game view: the HK mod that shows logic (probably RandoMapMod; confirm which).
 - **DeathLink tests:** sending a death on Give Up and on a real death in game, and receiving deaths from
   others. Played 2026-12-27; the Give Up option is built (`open-questions.md`).

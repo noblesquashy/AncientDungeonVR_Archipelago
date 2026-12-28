@@ -29,7 +29,17 @@ GAME = "Ancient Dungeon VR"
 ITEM_KINDS = {"floor": "Floor unlocks", "heart": "Heart Container", "crystal": "Augment Crystal",
               "weapon_part": "Weapon parts", "food": "Food", "relic": "Relics", "filler": "Filler",
               "insight_upgrade": "Insight upgrades", "bestiary_entry": "Bestiary entries",
-              "poi_entry": "POI entries", "trap": "Traps"}
+              "poi_entry": "POI entries", "trap": "Traps", "augment": "Augment unlocks"}
+
+
+def class_label(cls) -> str:
+    """An ItemClassification as the sheet shows it: "filler", "progression (skip balancing)" and so on (str() of
+    the flag gives a bare number on Python 3.11+)."""
+    v = int(cls)
+    base = "progression" if v & 1 else "useful" if v & 2 else "trap" if v & 4 else "filler"
+    extra = [name for bit, name in ((2, "useful"), (4, "trap"), (8, "skip balancing"), (16, "deprioritized"))
+             if v & bit and name != base]
+    return base + (f" ({', '.join(extra)})" if extra else "")
 
 
 def make_world(options: dict, seed: int):
@@ -169,10 +179,9 @@ def main() -> None:
     for e in advr_items.ITEMS:
         copies = pool.get(e["name"], [])
         if copies:
-            kinds = sorted({str(c.classification).replace("ItemClassification.", "") for c in copies})
-            cls = ", ".join(kinds)
+            cls = ", ".join(sorted({class_label(c.classification) for c in copies}))
         else:
-            cls = str(advr_items.classification_for(default.worlds[1], e["name"])).replace("ItemClassification.", "")
+            cls = class_label(advr_items.classification_for(default.worlds[1], e["name"]))
         item_rows.append([e["name"], e["id"], ITEM_KINDS[e["category"]], cls, len(copies),
                           advr_items.INSIGHT_ITEMS.get(e["name"], 0)])
 

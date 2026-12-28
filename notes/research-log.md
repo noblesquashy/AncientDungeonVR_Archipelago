@@ -601,5 +601,10 @@ run in the game yet. Test list: `open-questions.md` → "Still to see in the gam
   reconnect. Two gaps fixed (user: yes): a "connection lost" message (none before), and a death while
   disconnected said "sent" though nothing was sent; now "not sent, not connected". Left: a room back on
   another address needs a game restart (`archipelago.md` → "Disconnects").
+- **Shared sheet updated** (user asked): Logic tabs from apworld 0.4.0 (Items: 7 Augment Unlock rows
+  inserted; Locations and Samples: two Viscous Coating rows deleted, one renamed, changed sample rows
+  rewritten), Guide text (slot reserve sentence out, notes on the new options and unlock items), Beast Win
+  notes on Viscous Coating; the Guide's formulas match a local recount. `tools/logic_review.py`: the
+  "augment" item kind, and readable classification labels (str() of the flag printed a number).
 - End of session: game in VANILLA mode, apworld 0.4.0 in `E:\Archipelago\custom_worlds`, plugin 0.6.0 in
-  `Mods\`. Nothing committed (the user decides).
+  `Mods\`. Committed and pushed (user asked).
