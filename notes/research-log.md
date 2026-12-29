@@ -791,3 +791,10 @@ Checked: YAML from the app's format generates with AP 0.6.7 (name with an apostr
 set); the self-test ran every install step on a dummy folder (fresh install, vanilla, reinstall while
 vanilla stays vanilla, AP mode, remove); both tabs drawn and looked at. Not checked: a real PC without
 MelonLoader (first start of a fresh install), SmartScreen on another PC.
+- **Repo made player-first (user: the GitHub link should be easy to follow):** the player guide is now the
+  repo `README.md` (download section pointing at the latest release; the zip copies it); the developer
+  README moved to `DEVELOPMENT.md`; `release/README.md` removed. build_release also writes
+  `dist/release/assets/` for the GitHub release: `ADVR-Archipelago-Setup-<v>.exe`, `ADVRArchipelago.dll`,
+  the apworld, `Ancient-Dungeon-VR-default.yaml` (YAML maker format, all defaults, `name: Player{number}`;
+  generated two players with AP 0.6.7) and the zip. Found: the GitHub repo is private (the API answers 404
+  without a login) and the GitHub CLI isn't installed, so the release isn't up yet.

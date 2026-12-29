@@ -32,7 +32,7 @@ Where the project is and what's next. History is in `research-log.md`; unanswere
    archipelago.gg/uploads; menu slot 2 = ADVR1, slot 3 = ADVR2 (both deleted first; they are backed up).
 2. **Make it playable by others: built 2026-12-28, not tried by another player yet.** `py tools/build_release.py`
    makes `dist/release/ADVR-Archipelago-<version>.zip`: the setup app (`installer/`: install MelonLoader 0.7.5
-   and the plugin, vanilla/AP switch, YAML maker), the player guide (`release/README.md`), the plugin for a
+   and the plugin, vanilla/AP switch, YAML maker), the player guide (the repo `README.md`; developer info moved to `DEVELOPMENT.md`), the plugin for a
    manual install, the apworld + template for the host. The user generates and hosts; players send YAMLs.
    Still to see: a player PC without MelonLoader going through the setup app and first start.
 3. **First real multiworld with the group**, then the same-slot co-op test (needs step 1).
