@@ -48,6 +48,10 @@ scratch: `notes/windows-setup.md`.
 the apworld must be built first with `tools/build_apworld.py`) and writes `dist/release/`: the zip
 (setup app, guide, plugin for a manual install, host files, licences) and `assets/`, the files uploaded to
 the GitHub release one by one (setup app, plugin, apworld, default YAML, zip).
+Then write the release notes (`release/notes/v<version>.md`) and run
+`py tools/publish_release.py release/notes/v<version>.md`: it creates tag `v<version>` and the release, and
+uploads the assets, with git's saved GitHub login. Never mark a release pre-release: the README links to
+`releases/latest`.
 
 ## Credits
 - Archipelago icon (used unmodified for not-yet-found relics): © 2022 Krista Corkos and Christopher

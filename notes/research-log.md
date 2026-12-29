@@ -798,3 +798,9 @@ MelonLoader (first start of a fresh install), SmartScreen on another PC.
   the apworld, `Ancient-Dungeon-VR-default.yaml` (YAML maker format, all defaults, `name: Player{number}`;
   generated two players with AP 0.6.7) and the zip. Found: the GitHub repo is private (the API answers 404
   without a login) and the GitHub CLI isn't installed, so the release isn't up yet.
+- **Published (user: "push to public and publish"):** the user kept the commit history as is (their Gmail
+  shows in old commits; offered a rewrite to 32824757+noblesquashy@users.noreply.github.com, declined). Repo
+  made public through the API; release v0.7.1 with the 5 assets; checked without a login (README page,
+  releases/latest, the setup download all answer 200). Uploads to uploads.github.com failed with "Bearer"
+  (404) and worked with "token" auth; `tools/publish_release.py` does it that way. Release notes kept in
+  `release/notes/v0.7.1.md`.

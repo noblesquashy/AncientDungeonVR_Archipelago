@@ -34,7 +34,10 @@ Where the project is and what's next. History is in `research-log.md`; unanswere
    makes `dist/release/ADVR-Archipelago-<version>.zip`: the setup app (`installer/`: install MelonLoader 0.7.5
    and the plugin, vanilla/AP switch, YAML maker), the player guide (the repo `README.md`; developer info moved to `DEVELOPMENT.md`), the plugin for a
    manual install, the apworld + template for the host. The user generates and hosts; players send YAMLs.
-   Still to see: a player PC without MelonLoader going through the setup app and first start.
+   **Published 2026-12-28:** the repo is public and release v0.7.1 is up
+   (https://github.com/noblesquashy/AncientDungeonVR_Archipelago/releases/tag/v0.7.1); next releases:
+   `DEVELOPMENT.md` → Making a release. Still to see: a player PC without MelonLoader going through the setup
+   app and first start.
 3. **First real multiworld with the group**, then the same-slot co-op test (needs step 1).
 4. **Full coverage and polish**, then distribution: release readme with the AP logo credit
    (`archipelago.md` → "Archipelago logo art"), Thunderstore package with a MelonLoader dependency,
