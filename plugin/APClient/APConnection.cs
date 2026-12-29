@@ -47,6 +47,8 @@ namespace ADVRArchipelago
         public static string Binding => State == Status.Connected ? $"{SeedName}|{Slot}" : null;
 
         public static event Action OnConnected;
+        /// <summary>A Connected packet arrived, before anything of it is passed on: drop what the last slot said.</summary>
+        public static event Action OnNewSlot;
         public static event Action<int, List<NetworkItem>> OnItems;
         /// <summary>Answer to ScoutLocations: the item at each scouted location.</summary>
         public static event Action<List<NetworkItem>> OnLocationInfo;
@@ -55,6 +57,8 @@ namespace ADVRArchipelago
         public static event Action<string> OnPrint;
         /// <summary>Server messages worth showing in the headset: items we sent, hints about us, countdowns.</summary>
         public static event Action<string> OnShow;
+        /// <summary>Problems the player must see (the server refused the connection). Main thread.</summary>
+        public static event Action<string> OnAlert;
         public static event Action<JsonElement> OnDeathLink;
         /// <summary>A working connection dropped (not a Stop); the loop is already trying again. Main thread.</summary>
         public static event Action OnLost;
@@ -81,12 +85,23 @@ namespace ADVRArchipelago
         {
             Stop();
             LastError = null;
+            while (_incoming.TryDequeue(out _)) { } // unhandled packets of the last connection (main thread, like Pump)
             _server = server.Trim();
             SlotName = slotName.Trim();
             _password = string.IsNullOrEmpty(password) ? null : password;
             _cts = new CancellationTokenSource();
             var token = _cts.Token;
+            // Connecting at once: Stop just set Off, and the connect window reads Off as "stopped" if it looks
+            // before the loop's first line runs (fourth live test: stuck on "Connecting..." though connected).
+            State = Status.Connecting;
             Task.Run(() => Loop(token));
+        }
+
+        /// <summary>A loop's socket closed or failed: back to Connecting (Refused stays). A stopped loop's
+        /// late writes are dropped so they can't overwrite the next connection's state.</summary>
+        static void Dropped(CancellationToken token)
+        {
+            if (!token.IsCancellationRequested && State != Status.Refused) State = Status.Connecting;
         }
 
         public static void Stop()
@@ -102,7 +117,7 @@ namespace ADVRArchipelago
             int delay = 5;
             while (!token.IsCancellationRequested)
             {
-                State = Status.Connecting;
+                Dropped(token);
                 foreach (var uri in Candidates(_server))
                 {
                     if (token.IsCancellationRequested) return;
@@ -134,7 +149,7 @@ namespace ADVRArchipelago
                     }
                 }
                 if (token.IsCancellationRequested) return;
-                State = Status.Connecting;
+                Dropped(token);
                 try { await Task.Delay(TimeSpan.FromSeconds(delay), token); } catch { return; }
                 delay = Math.Min(delay * 2, 20); // a restarted server is found within 20 s (live test: 60 s felt long)
             }
@@ -163,7 +178,7 @@ namespace ADVRArchipelago
                     if (r.MessageType == WebSocketMessageType.Close)
                     {
                         Log($"server closed the connection: {r.CloseStatus} {r.CloseStatusDescription}");
-                        if (State != Status.Refused) State = Status.Connecting;
+                        Dropped(token);
                         return;
                     }
                     ms.Write(buffer, 0, r.Count);
@@ -172,11 +187,12 @@ namespace ADVRArchipelago
                 try
                 {
                     using var doc = JsonDocument.Parse(ms.ToArray());
+                    if (token.IsCancellationRequested) return; // a stopped socket's last packets: not for the next room
                     foreach (var packet in doc.RootElement.EnumerateArray()) _incoming.Enqueue(packet.Clone());
                 }
                 catch (Exception e) { Log("bad packet: " + e.Message); }
             }
-            if (State != Status.Refused) State = Status.Connecting;
+            Dropped(token);
         }
 
         static async Task SendLoop(ClientWebSocket ws, CancellationToken token)
@@ -286,7 +302,7 @@ namespace ADVRArchipelago
                     State = Status.Refused;
                     LastError = "refused: " + (p.TryGetProperty("errors", out var errs) ? errs.ToString() : "?");
                     Log(LastError);
-                    OnShow?.Invoke("Archipelago refused the connection: " + LastError + ". Check the server, slot name and password.");
+                    OnAlert?.Invoke("Archipelago refused the connection: " + LastError + ". Check the server, slot name and password.");
                     break;
                 case "ReceivedItems":
                 {
@@ -359,6 +375,7 @@ namespace ADVRArchipelago
 
         static void OnConnectedPacket(JsonElement p)
         {
+            OnNewSlot?.Invoke();
             Team = p.GetProperty("team").GetInt32();
             Slot = p.GetProperty("slot").GetInt32();
             SlotData = p.TryGetProperty("slot_data", out var sd) ? sd.Clone() : default;

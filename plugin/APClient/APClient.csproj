@@ -12,6 +12,8 @@
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>ADVRArchipelago</AssemblyName>
+    <!-- Keep equal to APClientMod.Version (tools/build_release.py checks): the setup app reads it from the DLL. -->
+    <Version>0.7.1</Version>
     <RootNamespace>ADVRArchipelago</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>

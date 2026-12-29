@@ -608,3 +608,186 @@ run in the game yet. Test list: `open-questions.md` → "Still to see in the gam
   "augment" item kind, and readable classification labels (str() of the flag printed a number).
 - End of session: game in VANILLA mode, apworld 0.4.0 in `E:\Archipelago\custom_worlds`, plugin 0.6.0 in
   `Mods\`. Committed and pushed (user asked).
+
+## 2026-12-28: fourth live test set up (plugin 0.6.0, apworld 0.4.0)
+Seed 57338450526542436052 (apworld 0.4.0: trap_chance 20, augment_crystal_injections 3,
+skip_tutorial_rooms on, DeathLink with Give Up counting), slot "ADVR", local server on port 38281; files in
+`<game>\UserData\ADVRArchipelago\test_server_2026-12-28\` (yaml, zip, spoiler, `admin_password.txt`,
+`server.log`). All three save slots were in use (Slot_0 the user's vanilla save; Slot_1 and Slot_2 the
+first and third tests' saves): both test saves copied to `save_backups\Slot_N_20261228_manual_before-test4`
+first; the test frees a slot with the game's own delete (the plugin backs it up again). Game in AP mode.
+- **Save slot menu, first look (user: "this looks really good"):** question → Yes → connect window;
+  wrong slot name refused (`InvalidSlot`), wrong port "can't reach", right details connected and bound
+  slot 2 (`Slot_1`; the game's delete backed it up first). **Bug:** one connect hung on "Connecting..."
+  though the log said connected (12:22:56). Not the password: a server without a password accepts any.
+  A race: `APConnection.Start` → `Stop` set Off and the loop sets Connecting only once its task runs; the
+  window's `Tick` saw Off first and stopped watching. Plugin **0.6.1** (built, not deployed while the game
+  runs): Start sets Connecting itself, and a stopped loop's late state writes are dropped (`Dropped`).
+  The status message showed twice on binding (two "slot chosen" calls; cosmetic, left).
+- **Played and worked (0.6.0):** Skip Tutorial Rooms (`tutorial rooms skipped`, normal start room);
+  donation coins inside a run (5 sent by admin, each added at once, 0 → 100); the anvil talk ended once
+  (`anvil talk heard: ending it`); the anvil's 2 free crystals (`anvil 2`); Viscous Coating one check
+  (bought at Sword & Knife, id 7779008); attaching it refused without its unlock item. **Disconnect:** server
+  stopped with `/save` + `/exit` (admin): "connection lost" once; 7 checks made offline; death → "DeathLink:
+  not sent, not connected"; server restarted from the seed zip (it finds the .apsave; given the .apsave
+  itself it fails, "Incompatible multidata"): "Reconnected to Archipelago: checks sent, items caught up",
+  each offline check's item arrived once. The home base status said "connecting...." (double dots): now
+  "not connected, retrying" (0.6.1).
+- **To ask:** in a merchant room three logo relics (Beloved Keepsake, Broken Shield, Miner's Mark) were all
+  "bought" within 4 ms (12:38:45), by the backup scan of `BuyItem.IsBought`. One purchase, or a game rule
+  that frees the whole shop?
+- **User notes after the run, built in plugin 0.6.1** (not deployed while the game runs):
+  - Blocked, error and system messages straight ahead like the game's own, "so they don't get ignored as
+    another check": `Messages.Notice` (`archipelago.md` → "Messages"); 24 calls moved, the home base status
+    only when not connected.
+  - **Crossbow "Locked" on the prep screen** after the 3 part items arrived (2 parts picked up; the anvil took
+    it and its upgrades): `RunPreparationUI_ButtonSelectWeapon.ApplyWeaponInfos` runs the combo's Lua
+    `isUnlocked` (`game.LoadBool("story_crossbow")`, set by the pickups) instead of the patched C#
+    `IsUnlocked`; only those two call it (ISIL). Fix: `GameHandler.LoadBool` answers the three story flags from
+    the part items while ApplyWeaponInfos runs. The anvil's crossbow model showed 2 of 3 parts: the pickups,
+    most likely (cosmetic, left).
+  - The anvil refusal of the crossbow wasn't seen (3 part items sent before the 3rd pickup).
+  - Viscous Coating attached once its unlock item arrived (user: worked).
+  - **Merchant:** the user hit the shopkeeper, which makes the whole shop free (vanilla): `Shopkeeper` calls
+    `BuyItem.RpcFreeItem`, which calls `MarkBought` like a purchase (`RpcOnBuyItem`), so all three logo relics
+    were checked at once. User: grab the checks you want, then the relics under them; "not a big deal". 0.6.1:
+    a `RpcFreeItem` prefix marks the item freed; `AfterBuy` and the scan skip freed items, which stay logo
+    relics found by a grab.
+- **Save-safety bug (found in the log, fixed in 0.6.1):** the user deleted slot 3 while slot 2 was active;
+  the game reloaded into the fresh slot 3, but the verdict stayed Bound (nothing re-checked until Start), so
+  for 6 s the plugin wrote donation coins (100), the crystal balance and `completed_tutorial_room` into it.
+  Harmless here (the user then bound slot 3 to the same seed); with "No" a vanilla save would have been
+  changed. Now `Subscribe` (every frame) calls `SaveGuard.OnGameReloaded` on a new GameHandler: an active
+  save is evaluated again at once; deleting a slot forgets its "Archipelago" choice.
+- **Same seed on a fresh save** (user test: slot 3 bound to the seed slot 2 plays): checks and items carry
+  over (per-seed state), but the save starts like a new game: intro talks, insight board locked, quests
+  fresh. User asked how to support it; options in `open-questions.md`.
+- **End of the fourth test (user):** crossbow selectable and usable (0.6.1), 6 hearts at run start, the
+  anvil refused the Tome & Wand with its part items missing, and the menu list after the restart (wrong
+  room, vanilla save, No, offline) all good. Merchant fix played (13:13: freed items, each logo relic checked
+  by its own grab). The choose-one pedestal is off the test list (user). The user chose option A for the
+  same seed on a fresh save (restore on bind, `roadmap.md` → Next), to start when they say.
+- **Follow-ups from the session's fixes (built into 0.6.1, not played):** `APConnection.Start` drops the last
+  connection's unhandled packets and a stopped loop enqueues none (the same stale-state class as the race);
+  the home base status shows once (it came twice per load); `Anvil.Say` uses Notice's repeat filter.
+  `tools/ap_send.py` runs server commands (`/save /exit`), replacing a scratchpad script. Checked and left
+  as they are: the weapon talks and "collect all parts" quests still read the pickup flags (the LoadBool
+  answer is scoped to the prep screen), so `rules.py` needs no change for the crossbow fix.
+- **Weapon part table** (logged by the plugin): crossbow ID, OG, NS, SC, FL, WR; tome FL, WR, ID, NS, SC;
+  flail ID, NS, SC, GM, LD; accessories SC, WR, LD. `rules.py` part_access is stricter (tome without SC,
+  flail needs LD): safe; loosening is a roadmap proposal.
+- **Slot menu insight solved:** the game's slot menu now shows the AP balance (slot 2: 46, slot 3: 154),
+  not the vanilla count.
+- **Sheet** (user asked): Logic Guide B61 got the weapon sentence; no rule changed.
+- **Save & quit mid-run, then Continue** (user, end of session): worked well ("very happy with that").
+  Then the user gave the go-ahead for restore on bind.
+
+## 2026-12-28 (later): restore on bind and co-op catch-up (plugin 0.7.0, not played)
+User chose option A, "both from the start" (a save already playing also catches up), and no question
+before restoring. Save keys found (ISIL + gamedata Lua): talks are save flags set by the speech bubbles'
+end handlers (`HomeBaseStoryHandler.SetCurrentEvents` enqueues a talk while its flag is false;
+story_introduction covers both intros; insightshop also sets `PlayerController.networkHasUnlockedInsightShop`;
+`ApplyEvents` shows the board from story_insightshop); quests are `achievement_completion_status` (a
+dictionary of CompletionStatusEnum: Locked, UnlockedNotSeenOnBoard, UnlockedSeenOnBoard,
+CompletedButNotClaimed, CompletedAndClaimed), and `Unlock()` also sets the Steam achievement; bestiary
+`Bestiary.SetKillCount` + `SaveKillCounts` ("bestiary"); POIs save bool `poi_<id>`; crystals
+`SpecialEventGraph.FoundCrystals` + `SaveFoundCrystals` ("crystal_augments_found"); weapon part pickups
+`story_X_pickup_count`, and `story_X` from GameHandler's table (crossbow 3 → a_contract_breached, tome 4,
+flail 6); augment slots `AugmentSlotInfo.IsSlotBought` (SlotSaveData); progress purchases
+"achievedProgress" via `ProgressDiskRepresentation.OnBuy` (only marvellous_marks has a Lua onBuy).
+Built as `Restore.cs` (`archipelago.md` → "Restore on bind"); `tools/save_watch.py` running for the test.
+- **Restore, first test (0.7.0, slot 3 deleted and rebound):** it wrote 3 augment slots, 1 augment, 29
+  bestiary entries, 2 crystals, 6 quests, 4 talks, 1 weapon part; quests claimable, crossbow augments
+  usable at once (user). Two problems: (1) it waited until both intro talks were heard:
+  `IsStoryEventHappening` is true while a talk is merely queued; (2) the insight board stayed hidden until the
+  next home base load and none of its purchases came back (the restore skipped the board, assuming it follows
+  items; the board shows real purchases), so the user re-bought nodes, spending insight with no checks.
+  Fixed (not played): wait only while a `SpeechbubbleNew.IsOpen`; after writing talk flags clear the NPCs'
+  queues (`NpcStoryData.Clear`) and `RefreshEvents` (SetCurrentEvents only adds); show the board like the
+  talk's Lua (`insightShopUI` scale 1, `networkHasUnlockedInsightShop`); board purchases restored by `OnBuy`.
+- **Restore, catch-up test (still the first 0.7.0 build, game not restarted; slots 1 and 2):** slot 1 got
+  "1 talks" = story_augmentshop (its anvil was repaired on another save); slot 2 then got "1 bestiary
+  entries" = Azure Bloom (Aberrant), the run's one bestiary check. Both right for that build: the run's other
+  checks were 4 relics (nothing restored then) and insight board purchases (the board fix wasn't installed).
+  Added: relic checks write ES3 "encounteredRelics" (what `PickupDiskRepresentation.RegisterItem` adds on a
+  pickup; read by `HasFoundItem`: compendium, relic names). Not played.
+- **Restore retest (0.7.0 with the fixes, menu slot 3 deleted and rejoined; then menu slot 2):** user: all
+  good. Log: the fresh save got 3 augment slots, 1 augment, 30 bestiary, 2 crystals, 14 board purchases,
+  6 quests, 23 relics, 5 talks, 1 weapon part at once, with no intro talks; slot 2 then caught up 1 augment
+  slot, 4 board purchases, 24 relics. Also passed: the 0.6.1 save re-check after a game reload (`-> NoSave`
+  right after the reload, nothing written before the slot check). Findings: (1) the anvil still looked
+  broken and was repaired again for coins (anvilunlock talk, grand_library_coins spent): the anvil draws
+  itself once in `ProgressShopBeastBlood.SetupShop` (AnvilRepaired = the_blacksmiths_anvil status 3 or 4);
+  fixed: SetupShop + RefreshRacks after the restore repairs it (not played). (2) Relics picked up in an AP
+  run aren't added to encounteredRelics by the game (RegisterItem writes it only when `IsVanillaRun`), so
+  the restore adds them back at the home base ("4 relics" on the same save): fine. (3) The fresh save's
+  insight balance: received 224 - spent 343, shown as 0: board purchases made on several saves before the
+  restore existed each spent the whole pool; now the saves share purchases, so it adds up seed-wide.
+
+## 2026-12-28 (night): two-slot seed on archipelago.gg (plugin 0.7.0 + fixes)
+Seed 69420301104437812131 (ADVR1 + ADVR2, `multi_test_2026-12-28\`), uploaded by the user to
+archipelago.gg (room port 56719). **The secure connection works**: `wss://archipelago.gg:56719/` opened at
+once and ADVR1 connected; items ADVR1 found for ADVR2 were announced by the server ("ADVR1 sent X to ADVR2").
+User notes from ADVR1, and what was done (built, not played):
+- "Progress restored: 5 relics" after a run on the seed's only save: the game doesn't add relics picked up
+  in an AP run to encounteredRelics, so the restore wrote them each time. Relics alone are now restored
+  quietly (logged only).
+- One message per check: "Check: X" was followed by the server's "ADVR1 sent Y to ADVR2 (X)" or by
+  "Received Y". Now, connected, the check is silent and the answer is the message; our own item reads
+  "Found Y (X)". Offline or disconnected the check still says "Check: X".
+- Notices (system, errors, DeathLink, locked items) take priority: the AP message queue waits while one is
+  waiting or on screen.
+- Choose-one ("dilemmatic") pedestals without the Dilemmatic Pedestals upgrade: vanilla. The upgrade
+  (`dilemmatic_pedestals.lua`) turns 40% of ordinary pedestals into choose-one ones, but some rooms have
+  fixed `item_podest_choose_one` pedestals (roomdumps: overgrown_dungeon 3, generic_rooms 2, forgotten
+  library, noxious sewers and sunken courtyard 1 each) and some after-boss rooms
+  `item_podest_choose_one_for_every_player`. The log showed the board still unbought (IsBought false).
+- **Bug (fixed in 0.7.1, not played): checks leaked from ADVR1 to ADVR2.** Switching saves in one game
+  launch (ADVR1 on menu slot 3, then a fresh menu slot 2 connected as ADVR2), the fresh ADVR2 session
+  merged `_serverChecked`, still holding ADVR1's 32 checked locations from the earlier connection (same game,
+  same location ids), and sent them to the server as ADVR2's checks: 19 "ADVR2 sent X to ADVR1" messages,
+  13 own items, and the restore wrote ADVR1's progress into the ADVR2 save. The server can't take checks
+  back, so on this seed ADVR2 keeps those 32. Fix: a new Connected packet clears everything the last
+  connection said (`APConnection.OnNewSlot` → `_serverChecked`, `_serverItems`) before it's read.
+  `_serverItems` was already cleared, but only after checked_locations had been handed over.
+- **0.7.1 played (same launch: ADVR2 on menu slot 2, then ADVR1 on menu slot 3), user: all fine.** Log audit:
+  no leak (ADVR1 opened with its own 32 checks and got exactly the 22 items ADVR2 had found for it, among
+  them the 19 from the leak); insight right on both (ADVR2 36 received: bestiary/POI items 4/4/20/4/4;
+  ADVR1 120 = 56 before + 64 new; every board price taken once; nothing paid by checks); crystals right
+  (ADVR2 8 received, ADVR1 5, anvil 0 as neither is repaired); hearts 1 + Heart Containers (ADVR2 3, ADVR1
+  1); one-shots applied once each at run start (2 Slow Traps, 10 Coins, Heal on ADVR2; 1 Slow Trap on ADVR1);
+  floors gate as items say (ADVR1 Floors 1/11 after The Cradle Floor; Infested Dungeon sealed on both).
+  The Golden Slime on ADVR1 was right: only Shiney Slimey spawns them (no fixed spawns in the roomdumps) and
+  ADVR1 had received "Insight Upgrade: Shiney Slimey" from ADVR2 four minutes before. One message per check
+  held ("Found X (check)" / "ADVR1 sent X to ADVR2 (check)"); relic restores were quiet.
+  Seen, not changed: connecting after the other slot played queued 22 "Received X from ADVR2" messages
+  (about a minute of popups); an own one-shot item (trap, heal, coins) found on a check says nothing until
+  it is applied (then one message).
+
+## 2026-12-28 (late): player release: setup app, player guide, release build
+User asked for an in-depth readme to give the group, covering players without MelonLoader and players who
+already have it, a short install app for both, and a friendly YAML maker in that app. The user generates
+the seeds; the session side needs nothing. Built:
+- `installer/`: "ADVR Archipelago Setup.exe", C# WinForms on .NET Framework 4.8 (on every Windows 10/11, so
+  players install nothing), one file (plugin DLL and options embedded), no admin rights. Install tab: finds
+  the game through Steam (registry SteamPath, libraryfolders.vdf, appmanifest_1125240.acf installdir) or
+  Browse; shows MelonLoader / plugin / mode / .NET; Install downloads MelonLoader 0.7.5
+  (`MelonLoader.x64.zip` from LavaGang's GitHub release, SHA-256 pinned: d9907a43...e9fc; the zip holds
+  `winhttp.dll` + `MelonLoader\`), offers to update 0.7.0-0.7.4, requires it below 0.7, keeps vanilla mode
+  if the game was in it, then writes the plugin; Archipelago/Vanilla mode buttons (winhttp.dll rename, as
+  game_mode.py), Remove the plugin, open folder/log; refuses while the game runs. YAML tab: name (16
+  characters max), presets, every option with its options.py description, live preview, Save (UTF-8, no BOM).
+  Hidden dev switches: `--snapshot <dir>` (the form draws both tabs to PNGs) and `--selftest <dummy dir>`.
+  Note: .NET 8.0.17 is what MelonLoader used here (hostfxr); without one, MelonLoader downloads a portable
+  runtime itself.
+- `release/README.md`: the player guide (requirements, download contents, quick start, both install paths
+  with the app and by hand, YAML, joining, restore on a second PC, what changes, messages, modes, backups
+  with the 0-based Slot_N note, troubleshooting, updating/uninstalling, host steps, credits incl. the AP
+  logo licence).
+- `tools/export_options.py` (options.py → installer/options.json via ast) and `tools/build_release.py`
+  (plugin + setup app at the plugin's version, guide, Manual install DLL, host apworld + template,
+  licences, zip). Plugin csproj now has `<Version>` (the DLL said 1.0.0).
+Checked: YAML from the app's format generates with AP 0.6.7 (name with an apostrophe, all options read as
+set); the self-test ran every install step on a dummy folder (fresh install, vanilla, reinstall while
+vanilla stays vanilla, AP mode, remove); both tabs drawn and looked at. Not checked: a real PC without
+MelonLoader (first start of a fresh install), SmartScreen on another PC.

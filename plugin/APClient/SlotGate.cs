@@ -71,7 +71,7 @@ namespace ADVRArchipelago
                 APClientMod.Log.Msg($"[AP] slot gate ({what}): save slot {slot}, {(fresh ? "fresh" : $"bound to {binding}")}");
                 if (ApMenu.Open(menu, slot, fresh ? null : binding)) return false;
                 APClientMod.Log.Warning("[AP] slot gate: the Archipelago windows failed to build; using the last used settings");
-                Messages.Show("Archipelago menu unavailable: connecting with the last used settings.");
+                Messages.Notice("Archipelago menu unavailable: connecting with the last used settings.");
                 APClientMod.ConnectWithLastUsed();
                 SaveGuard.Choose(slot, SaveGuard.Choice.Archipelago);
                 APClientMod.SaveChosen();

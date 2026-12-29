@@ -12,7 +12,10 @@ apworld's (apworld/ancient_dungeon_vr/data/items.json).
 Live test, through a server started with --server_password (needs: py -m pip install websockets):
     py tools/ap_send.py --server localhost:38281 --slot ADVR --admin PASSWORD "Heart Container" "Potato"
 It connects as a text-only client of that slot, logs in as admin and runs the server's /send for each
-item, as if it came from the server.
+item, as if it came from the server. An argument starting with "/" is a server console command instead:
+    py tools/ap_send.py --server localhost:38281 --slot ADVR --admin PASSWORD /save /exit   # stop the server cleanly
+(/exit after /save keeps the server's record; restart it with the seed's .zip, never the .apsave: it finds the
+.apsave itself. From Git Bash set MSYS_NO_PATHCONV=1, or "/save" arrives as a Windows path.)
 """
 import json
 import sys
@@ -97,9 +100,14 @@ async def send_live(server: str, slot: str, admin: str, names: list[str]) -> Non
         await ws.send(json.dumps([{"cmd": "Say", "text": f"!admin login {admin}"}]))
         show(await replies(ws, 1.5))
         for name in names:
-            await ws.send(json.dumps([{"cmd": "Say", "text": f"!admin /send {slot} {name}"}]))
-            print("sent:", name)
-            show(await replies(ws, 1.0))
+            command = name if name.startswith("/") else f"/send {slot} {name}"
+            try:
+                await ws.send(json.dumps([{"cmd": "Say", "text": f"!admin {command}"}]))
+                print("command:" if name.startswith("/") else "sent:", name)
+                show(await replies(ws, 1.0))
+            except websockets.ConnectionClosed:
+                print("  (the server closed the connection)")
+                return
 
 
 def main() -> None:
@@ -115,9 +123,9 @@ def main() -> None:
             opts[args[0]] = args[1]
             args = args[2:]
         if not {"--slot", "--admin"} <= opts.keys() or not args:
-            sys.exit("live mode: --server HOST:PORT --slot NAME --admin PASSWORD ITEM [ITEM ...]")
+            sys.exit("live mode: --server HOST:PORT --slot NAME --admin PASSWORD ITEM|/COMMAND [...]")
         known = {e["name"] for e in items}
-        bad = [n for n in args if n not in known]
+        bad = [n for n in args if n not in known and not n.startswith("/")]
         if bad:
             sys.exit(f"not item names (see --list): {bad}; nothing sent")
         import asyncio

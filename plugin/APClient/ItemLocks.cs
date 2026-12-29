@@ -48,6 +48,11 @@ namespace ADVRArchipelago
         // relic over from its own grab path (test 2026-12-27: Sharpened Eagle Talon, owned, check sent, the other
         // relic withered, then no grab took it, no message), so the next real grab gives it ourselves.
         static readonly HashSet<IntPtr> _swallowed = new();
+        // Shop items made free by the shopkeeper (hit him: Shopkeeper -> BuyItem.RpcFreeItem -> MarkBought, the
+        // same MarkBought as a purchase). Fourth live test: all three logo relics "bought" and checked at once.
+        // User: grab the checks you want, then the relics under them. So a freed logo relic is no purchase:
+        // it stays a logo relic, found by a grab like any other.
+        static readonly HashSet<IntPtr> _freed = new();
         static bool _ourPickUp;
 
         public static void Init(HarmonyLib.Harmony harmony) => Install(harmony);
@@ -93,7 +98,8 @@ namespace ADVRArchipelago
                     if (string.IsNullOrEmpty(id) || relic._pickedUp) continue;
                     seen.Add(relic.Pointer);
                     var look = On ? RelicLook(id) : Look.Normal;
-                    if (look == Look.Logo && counters.TryGetValue(relic.Pointer, out var counter) && counter.IsBought)
+                    if (look == Look.Logo && counters.TryGetValue(relic.Pointer, out var counter) && counter.IsBought
+                        && !_freed.Contains(relic.Pointer))
                     {
                         FindLogoRelic(relic, "bought"); // paid for (backup for the buy hooks below)
                         look = RelicLook(id);
@@ -121,6 +127,7 @@ namespace ADVRArchipelago
             _ghosts.IntersectWith(seen); // forget destroyed items
             foreach (var k in new List<IntPtr>(_justFound.Keys)) if (!seen.Contains(k)) _justFound.Remove(k);
             _swallowed.IntersectWith(seen);
+            _freed.IntersectWith(seen);
             foreach (var k in new List<IntPtr>(_applied.Keys)) if (!seen.Contains(k)) _applied.Remove(k);
             Logos.Forget(seen);
         }
@@ -257,6 +264,10 @@ namespace ADVRArchipelago
                     catch (Exception e) { APClientMod.Log.Warning($"[AP] locks: can't patch BuyItem.{m}: {e.Message}"); }
                 }
             foreach (var mi in AccessTools.GetDeclaredMethods(typeof(BuyItem)))
+                if (mi.Name == "RpcFreeItem" && mi.GetParameters().Length == 0)
+                    try { harmony.Patch(mi, prefix: Get(nameof(FreeItemPre))); ok++; }
+                    catch (Exception e) { APClientMod.Log.Warning($"[AP] locks: can't patch BuyItem.RpcFreeItem: {e.Message}"); }
+            foreach (var mi in AccessTools.GetDeclaredMethods(typeof(BuyItem)))
                 if (mi.Name == "RpcOnBuyItem" || mi.Name == "MarkBought")
                     try { harmony.Patch(mi, postfix: Get(nameof(AfterBuy))); ok++; }
                     catch (Exception e) { APClientMod.Log.Warning($"[AP] locks: can't patch BuyItem.{mi.Name}: {e.Message}"); }
@@ -374,9 +385,23 @@ namespace ADVRArchipelago
             try
             {
                 if (!On || __instance == null || !__instance.IsBought) return;
+                if (__instance.SpawnedItemReference is ItemBase freed && _freed.Contains(freed.Pointer)) return;
                 if (__instance.SpawnedItemReference?.TryCast<ItemUpgrade>() is ItemUpgrade relic && relic.rolledItem != null
                     && !IsGhost(relic) && RelicLook(relic.rolledItem.id) == Look.Logo)
                     FindLogoRelic(relic, "bought");
+            }
+            catch { }
+        }
+
+        /// <summary>Prefix: the shopkeeper frees this counter's item (before its MarkBought runs).</summary>
+        static void FreeItemPre(BuyItem __instance)
+        {
+            try
+            {
+                var item = __instance?.SpawnedItemReference;
+                if (item == null) return;
+                _freed.Add(item.Pointer);
+                APClientMod.Log.Msg($"[AP] shop item freed by the shopkeeper: {(item.TryCast<ItemUpgrade>()?.rolledItem?.id ?? item.name)}");
             }
             catch { }
         }
@@ -395,7 +420,7 @@ namespace ADVRArchipelago
             if (now - last <= LockedMessageGap) return;
             _lastLockedMessage[item.Pointer] = now;
             APClientMod.Log.Msg($"[AP] locked item refused ({where}): {Describe(item)}");
-            Messages.Show($"Locked: {DisplayName(item)}");
+            Messages.Notice($"Locked: {DisplayName(item)}");
         }
 
         /// <summary>Postfix: no grab outline on ghosts.</summary>

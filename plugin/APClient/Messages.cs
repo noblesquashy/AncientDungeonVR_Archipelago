@@ -20,6 +20,14 @@ namespace ADVRArchipelago
     /// Update, sets our popups' position and rotation outright: MessageAngle up, at the distance the
     /// game first chose, following head yaw smoothly, facing the head.
     /// The angle lives in UserData\MelonPreferences.cfg [ADVRArchipelago].
+    ///
+    /// Notices (user, 2026-12-28: blocked, refused, connection, DeathLink messages "appear directly in front
+    /// of the user like messages appear normal in the game", so they don't get ignored as another check): the
+    /// game's own popup left where the game puts it, straight ahead, shown at once beside the raised AP
+    /// messages (each call opens its own popup), one notice at a time, 1.5 times as long; the same notice
+    /// again within 5 s (a locked relic grabbed three times) shows once. Notices go first (user, 2026-12-28:
+    /// system messages, errors, DeathLink and locked items "should take priority"): while one is waiting or on
+    /// screen, the next AP message waits.
     /// </summary>
     public static class Messages
     {
@@ -57,16 +65,43 @@ namespace ADVRArchipelago
             if (_pending.Count < 50) _pending.Enqueue((text, factor));
         }
 
-        /// <summary>A trap's message: twice the usual time on screen.</summary>
-        public static void ShowTrap(string text) => Show(text, 2f);
+        /// <summary>A trap's message: a notice (ahead of any queued AP messages; user, 2026-12-28: traps go first
+        /// like the other important things), twice the usual time on screen. Two traps in a row both show.</summary>
+        public static void ShowTrap(string text) => Notice(text, 2f, dedupe: false);
+
+        static readonly Queue<(string text, float factor)> _notices = new();
+        static float _nextNotice;
+        static string _lastNotice;
+        static float _lastNoticeAt = -100f;
+
+        /// <summary>Something the player must not miss: straight ahead at the game's own spot, ahead of the queued
+        /// AP messages. Main thread.</summary>
+        public static void Notice(string text, float factor = 1.5f, bool dedupe = true)
+        {
+            float now = Time.unscaledTime;
+            if (dedupe && text == _lastNotice && now - _lastNoticeAt < 5f) return;
+            _lastNotice = text;
+            _lastNoticeAt = now;
+            APClientMod.Log.Msg("[AP] MSG (notice) " + text);
+            if (_notices.Count < 20) _notices.Enqueue((text, factor));
+        }
 
         /// <summary>Every frame: opens the next queued message once the previous one is done.</summary>
         public static void Tick()
         {
             float now = Time.unscaledTime;
-            if (_pending.Count == 0 || now < _nextShow) return;
+            if (_notices.Count == 0 && _pending.Count == 0) return;
             var game = GameHandler.INSTANCE;
             if (game == null || Camera.main == null) return;
+            if (_notices.Count > 0 && now >= _nextNotice)
+            {
+                var (note, f) = _notices.Dequeue();
+                float noteSecs = ShowSeconds * f;
+                try { game.ShowMessageInWorld(note, noteSecs); } // not OurCall: the game places it
+                catch (Exception e) { APClientMod.Log.Warning("[AP] ShowMessageInWorld failed: " + e.Message); }
+                _nextNotice = now + noteSecs + GapSeconds;
+            }
+            if (_pending.Count == 0 || now < _nextShow || _notices.Count > 0 || now < _nextNotice) return;
 
             var (text, factor) = _pending.Dequeue();
             float secs = (_pending.Count >= 2 ? ShortSeconds : ShowSeconds) * factor;

@@ -138,7 +138,7 @@ namespace ADVRArchipelago
             {
                 APClientMod.Log.Error("[AP] menu: connect window: " + e);
                 CloseAll();
-                Messages.Show("Archipelago menu unavailable: connecting with the last used settings.");
+                Messages.Notice("Archipelago menu unavailable: connecting with the last used settings.");
                 APClientMod.ConnectWithLastUsed();
                 SlotGate.Connected();
             }

@@ -50,7 +50,7 @@ namespace ADVRArchipelago
         {
             if (Time.unscaledTime - _lastRefuseMsg < 6f) return;
             _lastRefuseMsg = Time.unscaledTime;
-            Messages.Show($"{Floors.Label(to)} is sealed. {NeedsText(new[] { to })}");
+            Messages.Notice($"{Floors.Label(to)} is sealed. {NeedsText(new[] { to })}");
         }
 
         /// <summary>Forget every tracked game object (called at run start).</summary>
@@ -69,7 +69,7 @@ namespace ADVRArchipelago
         {
             if (!Locked(entered.Floor)) return;
             APClientMod.Log.Warning($"[AP] BREACH: entered {entered.Floor} without {entered.UnlockItem}; unlocked=[{Session.UnlocksSummary}]");
-            Messages.Show($"(test) Barrier was bypassed into {entered.Label}");
+            Messages.Notice($"(test) Barrier was bypassed into {entered.Label}");
         }
 
         // ---------- holes: which floor each one leads to ----------
@@ -193,7 +193,7 @@ namespace ADVRArchipelago
                         if (_blockedByUs.Add(ptr))
                         {
                             APClientMod.Log.Msg($"[AP] SEALED way down to {t} (helper {ptr}) on {Checks.CurrentFloor()}");
-                            Messages.Show($"The way down to {label} is sealed. {needs}");
+                            Messages.Notice($"The way down to {label} is sealed. {needs}");
                         }
                         helper.ToggleBlockers(true); // re-asserted every tick: the game re-opens it on its own
                         if (helper.multiplayerText != null) helper.multiplayerText.text = "Archipelago: sealed\n" + needs;

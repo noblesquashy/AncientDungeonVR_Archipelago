@@ -22,7 +22,7 @@ namespace ADVRArchipelago
     /// </summary>
     public class APClientMod : MelonMod
     {
-        public const string Version = "0.6.0";
+        public const string Version = "0.7.1";
         /// <summary>The apworld version this build was made with (archipelago.json world_version).</summary>
         public const string WorldVersion = "0.4.0";
         // Seeds from these apworld versions play too (0.1.0: entries pay the game's amount, no home coins item;
@@ -88,10 +88,15 @@ namespace ADVRArchipelago
             SoulDelves.Init(HarmonyInstance);
 
             APConnection.OnConnected += OnConnected;
+            // Two-slot test 2026-12-28: _serverChecked outlived the connection. ADVR1's 32 checked locations were
+            // merged into ADVR2's fresh session on binding (same game, same location ids) and sent as ADVR2's
+            // checks. Everything the server said belongs to one connection; a new Connected starts clean.
+            APConnection.OnNewSlot += () => { _serverChecked.Clear(); _serverItems.Clear(); };
             APConnection.OnItems += OnServerItems;
             APConnection.OnCheckedByServer += OnServerChecked;
             APConnection.OnPrint += text => { Log.Msg("[AP] server: " + text); };
             APConnection.OnShow += text => Messages.Show(text);
+            APConnection.OnAlert += text => Messages.Notice(text);
             APConnection.OnDeathLink += Grants.OnDeathLink;
             APConnection.OnLost += OnConnectionLost;
             // No connection yet: the player connects from the main menu when starting a save (SlotGate).
@@ -136,6 +141,8 @@ namespace ADVRArchipelago
         public override void OnUpdate()
         {
             if (!Enabled) return;
+            // Every frame, before items are handled: a reload is noticed (and the save re-checked) at once.
+            try { Subscribe(); } catch (Exception e) { Log.Error("[AP] subscribe failed: " + e); }
             Insight.FrameReset();
             Messages.Tick();
             APConnection.Pump();
@@ -145,7 +152,6 @@ namespace ADVRArchipelago
 
             try
             {
-                Subscribe();
                 if (Active && Session.Offline)
                     foreach (var id in Session.PollInbox()) AnnounceItem(id, -1);
 
@@ -161,6 +167,7 @@ namespace ADVRArchipelago
                     _scanPending = false;
                     Checks.Scan();
                 }
+                Restore.Tick(floor, Grants.InRun()); // after the scan: the save's own finds are sent first
                 if (Time.unscaledTime >= _nextPoll)
                 {
                     _nextPoll = Time.unscaledTime + 3f;
@@ -203,6 +210,7 @@ namespace ADVRArchipelago
             var gh = GameHandler.INSTANCE;
             if (gh == null || gh.Pointer == _subscribedTo) return;
             _subscribedTo = gh.Pointer;
+            SaveGuard.OnGameReloaded();
             void Sub(EventManager em, Action a, string name)
             {
                 try { em.AddListener(DelegateSupport.ConvertDelegate<Il2CppSystem.Action>(a), int.MaxValue); }
@@ -238,6 +246,7 @@ namespace ADVRArchipelago
             SaveGuard.Evaluate(why);
             if (Active && (!wasActive || binding != Session.Binding)) OnSessionOpened();
             if (why == "home base" || (why == "slot chosen" && Active)) ShowStatus();
+            if (why == "home base") Restore.Pending = true;
         }
 
         /// <summary>A save just became active: catch up with the server and the save itself.</summary>
@@ -252,6 +261,7 @@ namespace ADVRArchipelago
                 if (Session.GoalSent) APConnection.SendGoal();
             }
             _scanPending = true;
+            Restore.Pending = true;
         }
 
         void OnFloorChanged(DUNGEON_FLOOR floor)
@@ -263,18 +273,27 @@ namespace ADVRArchipelago
                 Messages.Show(info.Kind == FloorKind.Connector ? $"{info.Label} (connector)" : info.Label);
         }
 
+        static string _lastStatus;
+        static float _lastStatusAt = -10f;
+
         void ShowStatus()
         {
             if (!Active)
             {
                 var why = SaveGuard.Explain();
-                if (why != null) Messages.Show(why);
+                if (why != null) Messages.Notice(why);
                 return;
             }
             var net = Session.Offline ? "offline test mode"
                 : APConnection.State == APConnection.Status.Connected ? "connected"
-                : APConnection.State == APConnection.Status.Refused ? "connection refused (check settings)" : "connecting...";
-            Messages.Show($"Archipelago: {net}. Floors {Session.UnlockCount}/{Floors.All.Count - 1}, checks {Session.CheckedCount}/{APConnection.CheckTotal}");
+                : APConnection.State == APConnection.Status.Refused ? "connection refused (check settings)" : "not connected, retrying";
+            var status = $"Archipelago: {net}. Floors {Session.UnlockCount}/{Floors.All.Count - 1}, checks {Session.CheckedCount}/{APConnection.CheckTotal}";
+            // OnSaveReady can run twice for one load ("slot chosen" from the menu and the save guard): show once.
+            if (status == _lastStatus && Time.unscaledTime - _lastStatusAt < 3f) return;
+            _lastStatus = status;
+            _lastStatusAt = Time.unscaledTime;
+            if (Session.Offline || APConnection.State == APConnection.Status.Connected) Messages.Show(status);
+            else Messages.Notice(status); // not connected: in front
         }
 
         // ---------- connection events ----------
@@ -288,7 +307,7 @@ namespace ADVRArchipelago
         {
             _reconnecting = true;
             if (Active && !OfflineMode)
-                Messages.Show("Archipelago: connection lost. Reconnecting... Your checks are kept and sent once it's back.");
+                Messages.Notice("Archipelago: connection lost. Reconnecting... Your checks are kept and sent once it's back.");
         }
 
         void OnConnected()
@@ -299,7 +318,7 @@ namespace ADVRArchipelago
                 && wv.GetString() != WorldVersion && Array.IndexOf(OlderWorldVersions, wv.GetString()) < 0)
             {
                 Log.Warning($"[AP] the seed was made with apworld {wv.GetString()}, this plugin expects {WorldVersion}");
-                Messages.Show($"Warning: seed made with apworld {wv.GetString()}, plugin expects {WorldVersion}.");
+                Messages.Notice($"Warning: seed made with apworld {wv.GetString()}, plugin expects {WorldVersion}.");
             }
             APConnection.SetTags(Grants.DeathLinkOn ? new List<string> { "DeathLink" } : new List<string>());
             if (_saveReady)
@@ -309,7 +328,7 @@ namespace ADVRArchipelago
                 if (Active) OnSessionOpened();
                 else if (wasActive) Log.Msg("[AP] connected to another seed than this save's; AP is off for it");
             }
-            Messages.Show(_reconnecting ? "Reconnected to Archipelago: checks sent, items caught up." : "Connected to Archipelago.");
+            Messages.Notice(_reconnecting ? "Reconnected to Archipelago: checks sent, items caught up." : "Connected to Archipelago.");
             _reconnecting = false;
         }
 
@@ -336,10 +355,10 @@ namespace ADVRArchipelago
             var fresh = Session.OnReceivedItems(0, ids);
             if (fresh == null) return;
             int start = ids.Count - fresh.Count;
-            for (int i = 0; i < fresh.Count; i++) AnnounceItem(fresh[i], _serverItems[start + i].Player);
+            for (int i = 0; i < fresh.Count; i++) AnnounceItem(fresh[i], _serverItems[start + i].Player, _serverItems[start + i].Location);
         }
 
-        static void AnnounceItem(long id, int fromSlot)
+        static void AnnounceItem(long id, int fromSlot, long location = -1)
         {
             var item = GameData.ItemById(id);
             var name = item?.Name ?? $"item {id}";
@@ -348,14 +367,22 @@ namespace ADVRArchipelago
             if (GameData.IsOneShot(item)) return; // shown when applied inside a run
             bool fromOther = fromSlot > 0 && fromSlot != APConnection.Slot;
             int insight = Insight.ValueOf(item);
-            var text = insight > 0 ? $"Received {name} (+{insight} insight)" : $"Received {name}";
-            Messages.Show(fromOther ? $"{text} from {APConnection.PlayerName(fromSlot)}" : text);
+            var bonus = insight > 0 ? $" (+{insight} insight)" : "";
+            if (fromOther) Messages.Show($"Received {name}{bonus} from {APConnection.PlayerName(fromSlot)}");
+            else if (fromSlot == APConnection.Slot && location > 0)
+                // Our own item from our own check: the check's only message (Checks.Send stays quiet when connected).
+                Messages.Show($"Found {name}{bonus} ({APConnection.LocationName(location, fromSlot)})");
+            else Messages.Show($"Received {name}{bonus}");
         }
 
         void OnServerChecked(List<long> ids)
         {
             foreach (var id in ids) _serverChecked.Add(id);
-            if (Active && !Session.Offline && APConnection.Binding == Session.Binding) Session.MergeServerChecked(ids);
+            if (Active && !Session.Offline && APConnection.Binding == Session.Binding)
+            {
+                Session.MergeServerChecked(ids);
+                if (ids.Count > 0) Restore.Pending = true; // a co-op partner's checks: catch the save up at the home base
+            }
         }
     }
 }

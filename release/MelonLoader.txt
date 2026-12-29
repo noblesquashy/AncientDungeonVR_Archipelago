@@ -1,0 +1,4 @@
+MelonLoader (https://github.com/LavaGang/MelonLoader) is a mod loader by LavaGang, licensed under the
+Apache License 2.0. It is not included in this release: the setup app downloads the official
+MelonLoader.x64.zip of version 0.7.5 from MelonLoader's own GitHub release page and checks the file's
+SHA-256 hash (d9907a43f57b8301e5564273e06c143b2acff10df1dfa3722f07ef7ad628e9fc) before unpacking it.

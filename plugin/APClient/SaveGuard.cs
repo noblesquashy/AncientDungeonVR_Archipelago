@@ -43,6 +43,18 @@ namespace ADVRArchipelago
 
         public static Choice ChoiceFor(int slot) => slot == _choiceSlot ? _choice : Choice.Undecided;
 
+        /// <summary>The game made a new GameHandler: it reloaded, maybe into another save slot (picking or deleting a
+        /// slot on the main menu reloads into it). An active save is checked again at once, before this tick's
+        /// handlers run. Fourth live test: slot 3 deleted while slot 2 was active; the reload went into the fresh
+        /// slot 3, nothing re-checked until Start, and for 6 s coins, crystals and the tutorial flag were written
+        /// into it.</summary>
+        public static void OnGameReloaded()
+        {
+            if (Current != Verdict.Bound) return; // nothing active: nothing can be written
+            APClientMod.Log.Msg($"[AP] save guard: the game reloaded (was slot {SlotIndex}, \"{SaveBinding}\")");
+            Evaluate("game reloaded");
+        }
+
         /// <summary>The loaded save's "ap_binding" ("" for none).</summary>
         public static string LoadedBinding()
         {
@@ -145,7 +157,7 @@ namespace ADVRArchipelago
             Session.OpenFor(wanted, APClientMod.OfflineMode ? null : APClientMod.SlotNamePref, APClientMod.OfflineMode ? null : APClientMod.ServerPref);
             _backedUpThisLaunch[Math.Clamp(slot, 0, 7)] = true;
             APClientMod.Log.Msg($"[AP] save slot {slot} bound to {wanted}");
-            Messages.Show("This save now belongs to this Archipelago seed.");
+            Messages.Notice("This save now belongs to this Archipelago seed.");
             SetVerdict(Verdict.Bound, why);
         }
 
@@ -156,7 +168,7 @@ namespace ADVRArchipelago
             Current = v;
             APClientMod.Log.Msg($"[AP] save check ({why}): slot {SlotIndex}, binding \"{SaveBinding}\" -> {v}");
             var text = Explain();
-            if (text != null) Messages.Show(text);
+            if (text != null) Messages.Notice(text);
         }
 
         /// <summary>What to tell the player while AP is off for this save, or null when it's on.</summary>
@@ -238,8 +250,14 @@ namespace ADVRArchipelago
                 if (pSlotIndex == _lastDeleteSlot && Time.unscaledTime - _lastDeleteBackup < 5f) return;
                 _lastDeleteSlot = pSlotIndex;
                 _lastDeleteBackup = Time.unscaledTime;
+                if (pSlotIndex == _choiceSlot && _choice != Choice.Undecided)
+                {
+                    // An emptied slot is asked about again, never bound on an old "yes".
+                    APClientMod.Log.Msg($"[AP] save slot {pSlotIndex}: choice {_choice} forgotten (slot deleted)");
+                    _choice = Choice.Undecided;
+                }
                 var dest = Backup(pSlotIndex, "before-delete");
-                if (dest != null) Messages.Show($"Save slot {pSlotIndex + 1} backed up before deleting.");
+                if (dest != null) Messages.Notice($"Save slot {pSlotIndex + 1} backed up before deleting.");
             }
             catch { }
         }

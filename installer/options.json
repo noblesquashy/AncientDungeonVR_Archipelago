@@ -1,0 +1,137 @@
+{
+  "game": "Ancient Dungeon VR",
+  "world_version": "0.4.0",
+  "minimum_ap_version": "0.6.7",
+  "groups": [
+    {
+      "title": "Checks",
+      "options": [
+        {
+          "key": "easy_quests",
+          "display_name": "Easy Quests",
+          "kind": "toggle",
+          "default": 1,
+          "description": "Adds the Easy quests from the Acolyte's quest board as checks (about 40 of them). Completing a quest sends its check; the quest's vanilla reward still unlocks as normal."
+        },
+        {
+          "key": "difficult_quests",
+          "display_name": "Difficult Quests",
+          "kind": "toggle",
+          "default": 0,
+          "description": "Adds the Difficult quests as checks (about 25). Several are long grinds, such as destroying one thousand pots or collecting 500 relics in total. Food unlocks become required items when this is on."
+        },
+        {
+          "key": "rare_check_progression",
+          "display_name": "Allow Progression in Rare Checks",
+          "kind": "toggle",
+          "default": 0,
+          "description": "Some checks depend on luck: the first find of each relic, augment crystals, aberrant and special enemies, and points of interest that don't always spawn. When this is off, those checks only hold filler and relic unlocks, so nothing you need is ever stuck behind a lucky find. Turn it on for a longer, swingier seed."
+        }
+      ]
+    },
+    {
+      "title": "Items",
+      "options": [
+        {
+          "key": "heart_containers",
+          "display_name": "Heart Containers",
+          "kind": "range",
+          "default": 5,
+          "description": "You start every run with a single heart. This many permanent Heart Containers are shuffled into the item pool; each one adds a heart to every run from then on. Deeper floors expect some of them in logic: one for the fourth floor and two for The Cradle (never more than this setting).",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "key": "insight_injections",
+          "display_name": "Insight Injections",
+          "kind": "range",
+          "default": 5,
+          "description": "How many \"10 Insight\" filler items are shuffled in (0 for none). Insight is only ever paid by items: every Bestiary Entry and POI Entry pays four times the game's amount, which already covers the whole insight board; these are extra.",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "key": "coin_donations",
+          "display_name": "Coin Donations",
+          "kind": "range",
+          "default": 5,
+          "description": "How many \"20 Coin Donation\" filler items are shuffled in (0 for none). Each adds 20 coins to the home base donation glasses, which pay for the Blacksmith's anvil repair (90 coins) and the coin augments.",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "key": "augment_crystal_injections",
+          "display_name": "Augment Crystal Injections",
+          "kind": "range",
+          "default": 0,
+          "description": "How many extra \"Augment Crystal\" items are shuffled in (0 for none), on top of one for each crystal check. Crystals buy the Blacksmith's augment slots.",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "key": "trap_chance",
+          "display_name": "Trap Chance",
+          "kind": "range",
+          "default": 0,
+          "description": "Percentage chance that each filler item (coins or a heal) is replaced by a trap instead: a Damage Trap (loses half a heart, never lethal) or a Slow Trap (slower movement for 30 seconds).",
+          "min": 0,
+          "max": 100
+        }
+      ]
+    },
+    {
+      "title": "Game",
+      "options": [
+        {
+          "key": "skip_tutorial_rooms",
+          "display_name": "Skip Tutorial Rooms",
+          "kind": "toggle",
+          "default": 0,
+          "description": "A new save's first runs start in the game's tutorial rooms, which are always the same. Turn this on to start those runs in a normal starting room instead."
+        }
+      ]
+    },
+    {
+      "title": "Multiplayer",
+      "options": [
+        {
+          "key": "death_link",
+          "display_name": "Death Link",
+          "kind": "toggle",
+          "default": 0,
+          "description": "When you die, everyone who enabled Death Link dies. Of course, the reverse is true too."
+        },
+        {
+          "key": "death_link_give_up",
+          "display_name": "Death Link: Give Up Counts",
+          "kind": "toggle",
+          "default": 1,
+          "description": "With Death Link on: giving up a run (End Run in the inventory) counts as a death and is sent to everyone with Death Link. Turn this off to give up without killing anyone. Closing the game during a run never sends a death."
+        }
+      ]
+    }
+  ],
+  "presets": {
+    "Short": {
+      "easy_quests": 1,
+      "difficult_quests": 0,
+      "heart_containers": 5,
+      "rare_check_progression": 0,
+      "trap_chance": 0
+    },
+    "Everything": {
+      "easy_quests": 1,
+      "difficult_quests": 1,
+      "heart_containers": 5,
+      "rare_check_progression": 1,
+      "trap_chance": 15
+    },
+    "Hard": {
+      "easy_quests": 1,
+      "difficult_quests": 1,
+      "heart_containers": 2,
+      "rare_check_progression": 1,
+      "trap_chance": 30
+    }
+  }
+}

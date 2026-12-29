@@ -49,7 +49,10 @@ namespace ADVRArchipelago
             if (InSideMode()) { APClientMod.Log.Msg($"[AP] check \"{loc.Name}\" ignored: arena or Soul Delve"); return; }
             if (!Session.Check(loc)) return;
             APClientMod.Log.Msg($"[AP] CHECK {loc.Id} \"{loc.Name}\" ({Session.CheckedCount}/{APConnection.CheckTotal})");
-            Messages.Show($"Check: {loc.Name}");
+            // One message per check (user, 2026-12-28): connected, the server's answer says it, "ADVR1 sent X to
+            // ADVR2 (check)" for someone else's item or "Found X (check)" for our own (APClientMod.AnnounceItem).
+            // Offline (test mode or connection lost) nothing answers yet, so the check says it itself.
+            if (Session.Offline || APConnection.State != APConnection.Status.Connected) Messages.Show($"Check: {loc.Name}");
             APConnection.SendChecks(new[] { loc.Id });
         }
 
@@ -61,7 +64,7 @@ namespace ADVRArchipelago
             {
                 Session.GoalSent = true;
                 Session.Journal("GOAL");
-                Messages.Show("GOAL COMPLETE! The Beast is slain.");
+                Messages.Notice("GOAL COMPLETE! The Beast is slain.");
             }
             APConnection.SendGoal();
         }

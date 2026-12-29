@@ -21,8 +21,6 @@ namespace ADVRArchipelago
     {
         const string AnvilTalk = "anvilunlock", AnvilTalkLastPage = "anvilunlock_end";
 
-        static string _lastSaid;
-        static float _lastSaidAt = -10f;
         static string _pageBeforeTrigger;
 
         public static void Init(HarmonyLib.Harmony harmony)
@@ -45,14 +43,8 @@ namespace ADVRArchipelago
             APClientMod.Log.Msg($"[AP] anvil hooks installed on {ok} methods");
         }
 
-        /// <summary>The same refusal from two hooks of one press shows once.</summary>
-        static void Say(string text)
-        {
-            if (text == _lastSaid && Time.unscaledTime - _lastSaidAt < 2f) return;
-            _lastSaid = text;
-            _lastSaidAt = Time.unscaledTime;
-            Messages.Show(text);
-        }
+        /// <summary>A refusal; the same one from two hooks of one press shows once (Notice drops repeats).</summary>
+        static void Say(string text) => Messages.Notice(text);
 
         static bool RefuseWeapon(WeaponComboInterpreter.WeaponComboDiskRepresentation combo, string what)
         {

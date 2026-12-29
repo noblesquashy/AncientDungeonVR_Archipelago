@@ -72,9 +72,13 @@ are recorded there and all re-sent on every reconnect; the server re-sends the w
 unseen items are given; the goal is re-sent. Retries after 5 s, 10 s, then every 20 s, wss then ws (15 s
 timeout each); .NET 6's keep-alive only sends, so a silent network loss shows when the socket errors
 (about a minute). The player sees "connection lost" (once per drop, `APConnection.OnLost` from `Pump`) and
-"Reconnected to Archipelago". A refused reconnect stops retrying and says so. Not handled: a room that
-comes back at another address (archipelago.gg rooms can restart on a new port): the connect window shows
-only on the first Start/Continue per launch, so the player has to restart the game to enter it.
+"Reconnected to Archipelago". A refused reconnect stops retrying and says so. Played 2026-12-28 (server
+stopped and restarted mid-run: offline checks sent, each item once). A save is tied to seed + slot name,
+not the address, so a room back on a new port opens from the menu (user, 2026-12-28: don't require the same
+login details). Not handled: entering the new address mid-session (the connect window shows only on the
+first Start/Continue per launch, so the player restarts the game). Connecting: `APConnection.Start` sets
+Connecting itself and drops the last connection's unhandled packets; a stopped loop's late state writes
+and packets are ignored (0.6.1: the window once missed a connect).
 
 ## First build (apworld 0.1.0, plugin 0.4.0, 2026-12-26)
 Built after the user's go-ahead; tested by generation and against a local server, **not yet in game**.
@@ -126,8 +130,14 @@ Files: `GameData` (tables), `Session` (per-seed state), `SaveGuard`, `SlotGate` 
 menu), `Checks` (hooks + scans), `Grants` (item effects), `Anvil` (anvil locks, anvil talk), `ItemLocks` +
 `Logos` (locked relics and food), `Gates` + `Floors` (barriers), `SoulDelves`, `Messages`,
 `Scout`/`Probe` (test logging).
+**Messages:** the game's own popup. Checks, items, floors opening, traps: `Messages.Show`, one at a time,
+raised MessageAngle (20) degrees. Notices (plugin 0.6.1, user 2026-12-28: "so they don't get ignored as another
+check"): blocked and refused things (locked relics, weapons, augments, sealed ways, not enough insight, Soul
+Delves), connection (lost, reconnected, refused, not connected), DeathLink, save binding and backups, the goal:
+`Messages.Notice`, straight ahead where the game puts its own, shown at once beside the raised queue, 1.5×
+as long, the same text within 5 s once.
 
-**Save slot menu (plugin 0.6.0, user 2026-12-27; not played yet).** "With the mod installed, you can start
+**Save slot menu (plugin 0.6.0, user 2026-12-27; played 2026-12-28, user: "this looks really good").** "With the mod installed, you can start
 a save slot and are asked if this is an Archipelago save slot and confirm. After that, you have to enter
 the appropriate Archipelago dependencies to enter the save slot. After that, whenever you load that save
 slot, it will ask for those dependencies again. All of this should be built with in game assets and match
@@ -167,7 +177,20 @@ on binding, on the first load of a bound save each launch, and before any `Reset
 delete). Nothing is ever pruned. The only save writes: `ap_binding`, the crystal balance
 (`augment_crystals`), coin donations from items (`grand_library_coins` + `ap_donation_coins_granted`,
 the coins added so far, written together so no item is added twice or lost) and, with Skip Tutorial Rooms,
-`completed_tutorial_room`.
+`completed_tutorial_room`. Picking or deleting a slot reloads the game into it: a new GameHandler makes an
+active save be evaluated again at once (`SaveGuard.OnGameReloaded`, checked every frame), and a deleted
+slot's "Archipelago" answer is forgotten (0.6.1; the fourth test found 6 s of writes into a fresh slot
+nobody had chosen yet). Several saves may be bound to one seed; they share its per-seed state (checks,
+items).
+**Restore on bind and co-op catch-up (plugin 0.7.0, user 2026-12-28: option A, both from the start, no
+question; not played yet).** `Restore.cs`: at the home base, outside runs and talks, every check the seed has
+done (its own record plus the server's checked_locations) is written into the save the way the game leaves
+it: talk flags (the speech bubble Lua's end handlers), quests CompletedButNotClaimed with predecessors (the
+player claims rewards; `Unlock()` avoided, it sets Steam achievements), bestiary kill count 1, `poi_<id>`,
+found crystals, weapon part pickup counts and `story_X`, augment slots bought, augments (`OnBuy`),
+`completed_tutorial_room` after Good Luck. Runs when a session opens, on each home base arrival and when the
+server reports checks; adds only; backup once per launch ("restore"). These are the save writes beyond the
+list above. A release on the server marks every location checked, so everything is then written.
 
 **Insight (user, 2026-12-26):** doing things in game never pays insight; only received items do:
 "Bestiary Entry: X" (101, the creature's own amount from the game's enemy registry: 1 each, bosses 5;
@@ -226,7 +249,11 @@ board milestones `prog_X_unlocked` (open later quests) follow the same items.
 **What items do:** floors/connectors open barriers; relics and food stop being ghosts; weapon = usable once
 all part items arrived (no save writes): the `IsUnlocked` postfix alone didn't hold (live test 2026-12-26),
 so the prep screen's weapon button refuses and shows "(locked: n/N parts)", and a locked combo is swapped
-for Sword & Knife in `GetSelectedWeaponCombo`/`GetPlayerWeaponCombo`/`Inventory.ApplyWeaponCombo`; Heart Containers set each new run
+for Sword & Knife in `GetSelectedWeaponCombo`/`GetPlayerWeaponCombo`/`Inventory.ApplyWeaponCombo`. The other way
+(all part items, fewer pickups; plugin 0.6.1): the prep screen's button runs the weapon's Lua `isUnlocked`
+itself, which reads `story_crossbow`/`story_tome`/`story_flail` (set by the pickups), so `GameHandler.LoadBool`
+answers those from the part items while `ApplyWeaponInfos` runs (only there: the "collect all parts" quests
+read the same flags and stay with the pickups). The anvil's weapon model shows the parts picked up. Heart Containers set each new run
 to 1 + N hearts (+1 at once if one arrives mid-run); crystals: balance at home base = received + 2
 (anvil gift, counted since 0.6.0: the quest's `Unlocked` stays false at CompletedButNotClaimed, so 0.5.x
 never added it) - bought slot prices; one-shots (coins, heal, traps) inside a run, one every 1.5 s. AP

@@ -60,12 +60,16 @@ namespace ADVRArchipelago
                         try { harmony.Patch(mi, postfix: comboPost); ok++; }
                         catch (Exception e) { APClientMod.Log.Warning($"[AP] grants: can't patch {t.Name}.{m}: {e.Message}"); }
             foreach (var (m, pre, post) in new (string, string, string)[] { ("OnButtonPress", nameof(SelectWeaponPre), null),
-                                                   ("ApplyWeaponInfos", null, nameof(WeaponInfosPost)),
+                                                   ("ApplyWeaponInfos", nameof(WeaponInfosPre), nameof(WeaponInfosPost)),
                                                    ("RefreshWeaponInfos", null, nameof(WeaponInfosPost)) })
                 foreach (var mi in AccessTools.GetDeclaredMethods(typeof(RunPreparationUI_ButtonSelectWeapon)))
                     if (mi.Name == m)
                         try { harmony.Patch(mi, prefix: pre == null ? null : Get(pre), postfix: post == null ? null : Get(post)); ok++; }
                         catch (Exception e) { APClientMod.Log.Warning($"[AP] grants: can't patch weapon button {m}: {e.Message}"); }
+            foreach (var mi in AccessTools.GetDeclaredMethods(typeof(GameHandler)))
+                if (mi.Name == "LoadBool" && mi.ReturnType == typeof(bool) && mi.GetParameters().Length == 2)
+                    try { harmony.Patch(mi, postfix: Get(nameof(LoadBoolPost))); ok++; }
+                    catch (Exception e) { APClientMod.Log.Warning("[AP] grants: can't patch GameHandler.LoadBool: " + e.Message); }
             foreach (var mi in AccessTools.GetDeclaredMethods(typeof(Inventory)))
                 if (mi.Name == "ApplyWeaponCombo")
                     try { harmony.Patch(mi, prefix: Get(nameof(ApplyComboPre))); ok++; }
@@ -124,15 +128,49 @@ namespace ADVRArchipelago
             {
                 var combo = __instance.weaponCombo;
                 if (!WeaponLocked(combo, out int have, out int need)) return true;
-                Messages.Show($"{combo.GetLocalizedComboName()} is locked until all its parts arrive ({have}/{need})");
+                Messages.Notice($"{combo.GetLocalizedComboName()} is locked until all its parts arrive ({have}/{need})");
                 return false;
             }
             catch { return true; }
         }
 
+        // The prep screen's weapon button runs the weapon's Lua isUnlocked itself (ApplyWeaponInfos), not
+        // WeaponComboDiskRepresentation.IsUnlocked, and the Lua reads the save's story_crossbow / story_tome /
+        // story_flail, set by the dungeon pickups. Fourth live test: all 3 part items received, 2 parts picked up,
+        // the anvil took the crossbow but the prep screen said "Locked". So while ApplyWeaponInfos runs, those
+        // flags answer what the part items say. Only there: the "collect all parts" quests read the same flags
+        // and stay with the pickups (rules.py).
+        static bool _inWeaponInfos;
+        static int _weaponInfosFrame = -1;
+
+        static void WeaponInfosPre()
+        {
+            _inWeaponInfos = true;
+            _weaponInfosFrame = Time.frameCount;
+        }
+
+        static void LoadBoolPost(string name, ref bool __result)
+        {
+            try
+            {
+                if (!_inWeaponInfos || Time.frameCount != _weaponInfosFrame || !APClientMod.Active) return;
+                var combo = name switch
+                {
+                    "story_crossbow" => "crossbowdagger",
+                    "story_tome" => "magicwand",
+                    "story_flail" => "flailbomb",
+                    _ => null,
+                };
+                if (combo == null || GameData.WeaponPartItem(combo) is not ItemEntry part) return;
+                __result = Session.Count(part) >= part.Count;
+            }
+            catch { }
+        }
+
         /// <summary>Prep screen: a locked weapon's button shows how many of its parts arrived.</summary>
         static void WeaponInfosPost(RunPreparationUI_ButtonSelectWeapon __instance)
         {
+            _inWeaponInfos = false;
             try
             {
                 var combo = __instance.weaponCombo;
@@ -153,7 +191,7 @@ namespace ADVRArchipelago
                 if (starter == null) return;
                 var name = repre.GetLocalizedComboName();
                 APClientMod.Log.Msg($"[AP] weapon {repre.id} locked ({have}/{need} parts): {starter.id} instead");
-                Messages.Show($"{name} is locked until all its parts arrive ({have}/{need})");
+                Messages.Notice($"{name} is locked until all its parts arrive ({have}/{need})");
                 repre = starter;
             }
             catch { }
@@ -194,12 +232,12 @@ namespace ADVRArchipelago
             if (APConnection.SendDeathLink($"{APConnection.SlotName} died in {floor}."))
             {
                 APClientMod.Log.Msg("[AP] DeathLink sent");
-                Messages.Show("DeathLink: your death was sent to the other players.");
+                Messages.Notice("DeathLink: your death was sent to the other players.");
             }
             else
             {
                 APClientMod.Log.Msg($"[AP] DeathLink not sent: not connected ({APConnection.State})");
-                Messages.Show("DeathLink: not sent, not connected to Archipelago.");
+                Messages.Notice("DeathLink: not sent, not connected to Archipelago.");
             }
         }
 
@@ -249,11 +287,11 @@ namespace ADVRArchipelago
             var player = GameHandler.INSTANCE?.playerLiving;
             if (player == null || !InRun() || Checks.InSideMode())
             {
-                Messages.Show(text + " (Not in a run: you live.)");
+                Messages.Notice(text + " (Not in a run: you live.)");
                 APClientMod.Log.Msg($"[AP] DeathLink from {source} outside a run (message only): {cause}");
                 return;
             }
-            Messages.Show(text);
+            Messages.Notice(text);
             APClientMod.Log.Msg($"[AP] DeathLink from {source}: {cause}");
             _dyingFromDeathLink = true;
             try { player.RemoveHealth((short)(player.Health + player.EtherealHealth + 2)); }
@@ -262,7 +300,7 @@ namespace ADVRArchipelago
 
         // ---------- every half second ----------
 
-        static bool InRun()
+        internal static bool InRun()
         {
             var game = GameHandler.INSTANCE;
             var gen = game?.currentWorldGenerator;

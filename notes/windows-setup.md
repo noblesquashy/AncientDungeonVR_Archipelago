@@ -51,7 +51,14 @@ AP only acts on a save bound to the seed; use a **new, empty save slot** for eac
    Archipelago save slot?", then the connect window asks for server, slot name and password (prefilled
    with the last used ones; a bound save asks every time it is started).
    - **Real server:** Server `localhost:38281` (or the room's address), Slot name = the YAML's name,
-     Password if any. Generate and host with the AP install, apworld in `custom_worlds\`.
+     Password if any (a server started without one accepts any). A bound save opens on any address that
+     hosts its seed (it is tied to seed + slot name), so a room back on a new port works from the menu.
+     Generate and host with the AP install, apworld in `custom_worlds\`:
+     `E:\Archipelago\ArchipelagoGenerate.exe --player_files_path <yaml dir> --outputpath <dir>`, then
+     `ArchipelagoServer.exe --port 38281 --server_password <admin pw> <the seed .zip>` (restarting: the
+     same .zip; it loads its .apsave itself, and refuses the .apsave given directly). Send items with
+     `py tools/ap_send.py --server localhost:38281 --slot ADVR --admin <pw> "<item>"`; stop the server
+     cleanly with `... --admin <pw> /save /exit` (Git Bash: `MSYS_NO_PATHCONV=1` first).
    - **Offline test mode:** Server `offline`. Items come from `py tools/ap_send.py "<item>"` (names:
      `--list`); `py tools/auto_unlock.py [FLOOR ...]` sends each floor's unlock 10 s after the game
      refuses entry. `--reset` moves the offline state aside (then use another empty slot).
@@ -66,5 +73,5 @@ AP only acts on a save bound to the seed; use a **new, empty save slot** for eac
 
 Plugin settings (`[ADVRArchipelago]` in MelonPreferences.cfg): `Enabled`; `Server`, `Slot`, `Password` (the
 last used in the game's menu, its prefill; no longer read at startup since 0.6.0);
-`MessageAngle` (20), `Scout` (record discoveries), `Probe` (log the methods in `Probe.cs` Targets; off
+`MessageAngle` (20; check and item messages only, notices sit where the game puts its own), `Scout` (record discoveries), `Probe` (log the methods in `Probe.cs` Targets; off
 by default). Old entries from 0.3.x (`GhostTest`, `GhostRelicPercent`, `LogoRelicPercent`) do nothing now.

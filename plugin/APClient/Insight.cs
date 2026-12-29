@@ -126,7 +126,7 @@ namespace ADVRArchipelago
                 if (balance < 0) return true;
                 if (balance < pr.price)
                 {
-                    Messages.Show($"Not enough insight: {balance} of {pr.price}");
+                    Messages.Notice($"Not enough insight: {balance} of {pr.price}");
                     return false;
                 }
                 _buying = pr;

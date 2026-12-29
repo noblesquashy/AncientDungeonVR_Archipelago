@@ -75,7 +75,7 @@ namespace ADVRArchipelago
             if (now)
             {
                 APClientMod.Log.Warning("[AP] a Soul Delve run is active: checks paused until it ends");
-                Messages.Show("Soul Delve run: Archipelago checks are paused. Leave this run to continue.");
+                Messages.Notice("Soul Delve run: Archipelago checks are paused. Leave this run to continue.");
             }
             else APClientMod.Log.Msg("[AP] Soul Delve run ended: checks resume");
         }
@@ -85,7 +85,7 @@ namespace ADVRArchipelago
             APClientMod.Log.Msg($"[AP] soul delves: blocked {what}");
             if (Time.unscaledTime - _lastMessage < MessageGap) return;
             _lastMessage = Time.unscaledTime;
-            Messages.Show(Text);
+            Messages.Notice(Text);
         }
 
         // Every block lets the game through on a save AP doesn't own (SaveGuard): those play as vanilla.
