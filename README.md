@@ -398,7 +398,6 @@ Use the apworld from the same release as the players' setup app, so the world an
 - [MelonLoader](https://github.com/LavaGang/MelonLoader) by LavaGang (Apache License 2.0). It isn't included in
   this release: the setup app downloads the official release and checks it.
 - Ancient Dungeon VR by Erthu. This is an unofficial fan mod, not made or supported by the game's developer.
-- Made by the ADVR Archipelago group.
 
 ## 15. For developers
 
