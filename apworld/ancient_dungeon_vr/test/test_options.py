@@ -71,3 +71,48 @@ class TestSkipTutorialRooms(AncientDungeonVRTestBase):
 
     def test_in_slot_data(self) -> None:
         self.assertEqual(self.world.fill_slot_data()["skip_tutorial_rooms"], 1)
+
+
+class TestStartingCoinDonation(AncientDungeonVRTestBase):
+    options = {"starting_coin_donation": 90}
+
+    def test_in_slot_data(self) -> None:
+        self.assertEqual(self.world.fill_slot_data()["starting_coin_donation"], 90)
+
+
+class TestSafeNumbers(AncientDungeonVRTestBase):
+    """A bad number in a YAML never stops generation (user, 2027-01-01)."""
+
+    def test_range_values(self) -> None:
+        from ..options import HeartContainers, TrapChance
+        cases = {
+            -3: 0, "-1": 0, 99: 5, "12": 5, 2.4: 2, "2.5": 3, "7/2": 4, "1/3": 0, 3: 3, "3": 3,
+            "lots": 5, "": 5, None: 5, "1/0": 5, "nan": 5, "inf": 5, "default": 5, "high": 5, "low": 0,
+            True: 5, False: 0, "random-range--5-99": None, "random-range-2-3": None,
+        }
+        for data, expected in cases.items():
+            with self.subTest(data=data):
+                value = HeartContainers.from_any(data).value
+                if expected is None:
+                    self.assertTrue(0 <= value <= 5)
+                else:
+                    self.assertEqual(value, expected)
+        self.assertEqual(TrapChance.from_any(150).value, 100)
+        self.assertTrue(0 <= TrapChance.from_any("random").value <= 100)
+
+    def test_choice_values(self) -> None:
+        from ..options import StartingCoinDonation
+        cases = {"none": 0, "45": 45, 45: 45, "90": 90, 90.0: 90, -5: 0, 500: 90, 60: 0, "half": 0, "default": 0}
+        for data, expected in cases.items():
+            with self.subTest(data=data):
+                self.assertEqual(StartingCoinDonation.from_any(data).value, expected)
+        self.assertIn(StartingCoinDonation.from_any("random").value, (0, 45, 90))
+
+
+class TestBadYamlNumbers(AncientDungeonVRTestBase):
+    options = {"heart_containers": -2, "trap_chance": "12.7", "coin_donations": "many", "starting_coin_donation": 1000}
+
+    def test_generates_with_fixed_values(self) -> None:
+        data = self.world.fill_slot_data()
+        self.assertEqual((data["heart_containers"], data["trap_chance"], data["coin_donations"],
+                          data["starting_coin_donation"]), (0, 13, 5, 90))

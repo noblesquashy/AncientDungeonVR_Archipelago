@@ -405,15 +405,17 @@ namespace ADVRArchipelago
             try
             {
                 var item = GameData.CoinDonation;
-                if (item == null) return;
-                int target = CoinsPerItem * Session.Count(item);
+                // Starting Coin Donation (YAML, apworld 0.5.0): 0, 45 or 90 coins in the glasses from the start,
+                // counted in the same total, so it is added once per save like the items.
+                int start = Math.Max(0, Session.SlotInt("starting_coin_donation", 0));
+                int target = start + (item == null ? 0 : CoinsPerItem * Session.Count(item));
                 int granted = GameHandler.LoadInt(DonationKey, 0);
                 if (target <= granted) return;
                 int add = target - granted, before = player.GrandLibraryCoins;
                 player.GrandLibraryCoins = before + add;
                 GameHandler.SaveInt("grand_library_coins", before + add);
                 GameHandler.SaveInt(DonationKey, target);
-                APClientMod.Log.Msg($"[AP] coin donations: {before} -> {before + add} (+{add} from items, {target} in all)");
+                APClientMod.Log.Msg($"[AP] coin donations: {before} -> {before + add} (+{add}; {target} in all, {start} of it the starting donation)");
                 Messages.Show($"+{add} coins in the donation glasses");
                 if (homeBase) RefreshHomeBaseDisplays();
             }

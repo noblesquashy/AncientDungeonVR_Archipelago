@@ -29,6 +29,8 @@ namespace ADVRArchipelago
     {
         // ---------- sending ----------
 
+        static readonly HashSet<long> _notInSeed = new(); // logged once each
+
         public static void Send(string category, string key)
         {
             var loc = GameData.Location(category, key);
@@ -47,8 +49,16 @@ namespace ADVRArchipelago
             // Arena (Horde) mode walks through the floors too (currentFloor follows the waves), so nothing
             // counts there or in a Soul Delve: both are out of the first pass (user, 2026-12-26).
             if (InSideMode()) { APClientMod.Log.Msg($"[AP] check \"{loc.Name}\" ignored: arena or Soul Delve"); return; }
+            // The seed's options leave some locations out (Difficult Quests off, ...): those aren't checks. Friends
+            // test 2027-01-01: "Quest: A Contract Breached" counted as 27/411 and was sent for nothing. Until the
+            // server has listed the seed's locations (offline since the game started) everything is kept.
+            if (APConnection.SlotLocations.Count > 0 && !APConnection.SlotLocations.Contains(loc.Id))
+            {
+                if (_notInSeed.Add(loc.Id)) APClientMod.Log.Msg($"[AP] \"{loc.Name}\" isn't in this seed: not a check");
+                return;
+            }
             if (!Session.Check(loc)) return;
-            APClientMod.Log.Msg($"[AP] CHECK {loc.Id} \"{loc.Name}\" ({Session.CheckedCount}/{APConnection.CheckTotal})");
+            APClientMod.Log.Msg($"[AP] CHECK {loc.Id} \"{loc.Name}\" ({Session.CheckedInSeed}/{APConnection.CheckTotal})");
             // One message per check (user, 2026-12-28): connected, the server's answer says it, "ADVR1 sent X to
             // ADVR2 (check)" for someone else's item or "Found X (check)" for our own (APClientMod.AnnounceItem).
             // Offline (test mode or connection lost) nothing answers yet, so the check says it itself.

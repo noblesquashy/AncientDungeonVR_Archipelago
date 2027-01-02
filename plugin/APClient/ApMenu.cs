@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Il2Cpp;
 using Il2CppInterop.Runtime;
 using Il2CppTMPro;
@@ -15,7 +16,7 @@ namespace ADVRArchipelago
     /// (layouts read from the scene with UnityPy, notes/advr-modding.md "Main menu"):
     ///   Question  a copy of the delete confirmation (ConfirmSaveSlotDeletion): "Is this an Archipelago save
     ///             slot?" Yes / No / Back, over the main menu's buttons as the game's own dialogs are.
-    ///   Connect   a panel in the menu's style in place of the main menu: server, slot name and password
+    ///   Connect   a panel in the menu's style in place of the main menu: server, port, slot name and password
     ///             fields (the multiplayer room code box, made pressable like a key), the multiplayer join
     ///             window's keyboard (QWERTY, Del) with digit, symbol, Shift and Space keys copied from its own
     ///             keys, a status line, Back and Connect.
@@ -180,10 +181,14 @@ namespace ADVRArchipelago
 
             _fields.Clear();
             bool sameServer = stored == null || string.Equals(stored.Server ?? "", APClientMod.ServerPref, StringComparison.OrdinalIgnoreCase);
-            AddField("Server", "archipelago.gg:38281", stored?.Server ?? APClientMod.ServerPref, false);
+            // Server and port apart (user, 2027-01-01; the friends test's first try put the port in the server
+            // box). A new save starts with archipelago.gg and an empty port.
+            var (host, port) = SplitAddress(stored?.Server ?? APClientMod.ServerPref);
+            AddField("Server", "archipelago.gg", host.Length > 0 ? host : DefaultHost, false);
+            AddField("Port", "e.g. 38281", port, false);
             AddField("Slot name", "the name in your YAML", stored?.SlotName ?? APClientMod.SlotNamePref, false);
             AddField("Password", "(none)", sameServer ? APClientMod.PasswordPref : "", true);
-            if (_binding == Session.OfflineBinding) _fields[0].Value = Session.OfflineBinding;
+            if (_binding == Session.OfflineBinding) { _fields[FServer].Value = Session.OfflineBinding; _fields[FPort].Value = ""; }
             for (int i = 0; i < _fields.Count; i++)
             {
                 var f = _fields[i];
@@ -208,7 +213,7 @@ namespace ADVRArchipelago
                     f.Text.richText = true;
                 }
                 SetButton(box, null, null, () => { _active = index; RefreshFields(); });
-                y += 5.2f;
+                y += FieldPitch;
             }
             _active = _fields.FindIndex(f => f.Value.Length == 0 && !f.Secret);
             if (_active < 0) _active = _fields.Count - 1;
@@ -240,6 +245,20 @@ namespace ADVRArchipelago
             if (_mainPart != null) _mainPart.SetActive(false);
             _form.SetActive(true);
             APClientMod.Log.Msg($"[AP] menu: connect window open ({PanelWidth}x{y:0.#}, {_letterKeys.Count} letter keys)");
+        }
+
+        const int FServer = 0, FPort = 1, FSlot = 2, FPassword = 3;
+        const string DefaultHost = "archipelago.gg";
+        const float FieldPitch = 4.8f; // four rows (was three at 5.2): the window grows by 3.6
+
+        /// <summary>"host:port" -> (host, port); a missing or non-numeric port -> (the whole text, "").</summary>
+        static (string host, string port) SplitAddress(string address)
+        {
+            address = (address ?? "").Trim();
+            int colon = address.LastIndexOf(':');
+            if (colon > 0 && colon < address.Length - 1 && address.Substring(colon + 1).All(char.IsDigit))
+                return (address.Substring(0, colon), address.Substring(colon + 1));
+            return (address, "");
         }
 
         static void AddField(string label, string placeholder, string value, bool secret)
@@ -353,10 +372,17 @@ namespace ADVRArchipelago
 
         static void OnConnect()
         {
-            string server = _fields[0].Value.Trim(), slotName = _fields[1].Value.Trim(), password = _fields[2].Value;
-            bool offline = server.Equals(Session.OfflineBinding, StringComparison.OrdinalIgnoreCase);
-            if (server.Length == 0) { Status("Enter the server address (host:port).", true); _active = 0; RefreshFields(); return; }
-            if (!offline && slotName.Length == 0) { Status("Enter your slot name (the name in your YAML).", true); _active = 1; RefreshFields(); return; }
+            string host = _fields[FServer].Value.Trim(), port = _fields[FPort].Value.Trim();
+            string slotName = _fields[FSlot].Value.Trim(), password = _fields[FPassword].Value;
+            bool offline = host.Equals(Session.OfflineBinding, StringComparison.OrdinalIgnoreCase);
+            if (host.Length == 0) { Status("Enter the server address, e.g. archipelago.gg.", true); _active = FServer; RefreshFields(); return; }
+            if (!offline && host.All(char.IsDigit))
+            { Status("That looks like a port: type it in the Port box, and the address (e.g. archipelago.gg) in Server.", true); _active = FServer; RefreshFields(); return; }
+            if (port.Length > 0 && (!port.All(char.IsDigit) || !int.TryParse(port, out var portNumber) || portNumber < 1 || portNumber > 65535))
+            { Status("The port is a number from 1 to 65535 (the room page shows it).", true); _active = FPort; RefreshFields(); return; }
+            // An empty port: whatever the server box says (host:port still works), else Archipelago's 38281.
+            string server = offline ? Session.OfflineBinding : port.Length > 0 ? SplitAddress(host).host + ":" + port : host;
+            if (!offline && slotName.Length == 0) { Status("Enter your slot name (the name in your YAML).", true); _active = FSlot; RefreshFields(); return; }
             if (offline)
             {
                 if (_binding != null && _binding != Session.OfflineBinding) { Status("This save belongs to an online seed: enter its server.", true); return; }

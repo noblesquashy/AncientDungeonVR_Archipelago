@@ -804,3 +804,43 @@ MelonLoader (first start of a fresh install), SmartScreen on another PC.
   releases/latest, the setup download all answer 200). Uploads to uploads.github.com failed with "Bearer"
   (404) and worked with "token" auth; `tools/publish_release.py` does it that way. Release notes kept in
   `release/notes/v0.7.1.md`.
+
+## 2027-01-01: first test with friends (seed 91784503276408092634, archipelago.gg, 3 ADVR slots)
+Slots: Aito AD (1), JacoMyTaco (2), squashy_advr (3); plugin 0.7.1, apworld 0.4.0. Aito's logs are in the
+untracked `20270101_TestRun/aito/` (Latest.log, Player.log, the seed's journal/state, scout, backups).
+About an hour of play: 61 checks by hand, 164 items, reached Infested Dungeon 5 times (Floors 3/11), then
+Aito released (16:37:44) and the restore wrote the whole released seed into the save. No mod errors.
+- **Doubled talks (both friends): cause found, not fixed.** Every doubled talk (acolyte:insightshop,
+  blacksmith:weaponpart, blacksmith:crossbow; `StoryEventEnded` twice ~12 s apart) came right after a
+  relics-only restore on the home base return; the one return with nothing to restore (15:51) had none.
+  `Restore.Run` calls `story.RefreshEvents()` whenever it wrote anything, but only clears the NPC queues when
+  `talksChanged`, and SetCurrentEvents only adds, so the talk the game had just queued gets queued again.
+  Fix: call RefreshEvents only when talks/anvil/story flags changed, and always clear the queues first.
+- **Connect: port typed as server.** First try was server "53174": no colon, so it became "53174:38281"
+  and .NET read 53174 as an IPv4 number (0.0.207.182). Backs the split Server/Port fields idea.
+- **Food locked: no message.** `MakeGhost` sets `isGrabbable = false`, so a grab on ghost food never reaches
+  the Block hooks (relics still get "Locked: X" through `ItemUpgrade.OnUseStart`). Needs a trigger/grab
+  attempt hook for ItemFood.
+- **Checks outside the seed are counted and sent.** "Quest: A Contract Breached" (difficult quest, off in
+  this seed) counted as 27/411 and went to the server (which ignored it); after the release the state said
+  412/411. `Checks.Send` should skip ids the server didn't list (missing + checked).
+- Notes: Aito played without DeathLink (slot option 0, right). Player.log only has the game's own world
+  generation warnings.
+
+### Built the same day: plugin 0.8.0, apworld 0.5.0 (not played yet)
+User: add everything from the list except the starting weapon option (backlog); testers' folders
+(`*_TestRun/`) are gitignored.
+- **Plugin:** Restore refreshes NPC talks only when it wrote more than relics, and always clears the queues
+  first; locked food answers a touch or trigger with "Locked: X" (`FoodTouch`); `Checks.Send` skips locations
+  the server didn't list (`Session.CheckedInSeed` for the counts); connect window Server + Port rows
+  (`SplitAddress`, host prefilled archipelago.gg, digits-only server refused with a hint, rows 4.8 apart);
+  Starting Coin Donation added through the donation total (`ap_donation_coins_granted`), so once per save.
+  Accepts 0.4.0 seeds without the version warning.
+- **apworld 0.5.0:** `SafeRange` (all number options): below min → min, above max → max, decimals and
+  fractions rounded half up, unreadable → default, a logged warning each; AP's random/low/high/default/true/false
+  still work, random-range ends are clamped. `SafeChoice` + `StartingCoinDonation` (none/45/90; below → none,
+  above → 90, anything else → default). The anvil repair talk and quest had no coin rule, so no logic change.
+- Checked: 93 tests; Generate.py with a YAML of -4, 2.5, "3/2", 9000, "lots" generated with a warning line
+  each; the release's default YAML with 90 generated. Setup app: `export_options.py` and `build_release.py`
+  know `choice` options; YamlMaker writes the choice's name.
+- AP source checkout for tests now lasting at `E:\apsrc\ap` (tag 0.6.7, `E:\apsrc\venv312`).

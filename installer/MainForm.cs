@@ -415,6 +415,18 @@ namespace ADVRSetup
                 _controls[o.Key] = check;
                 row.Controls.Add(check);
             }
+            else if (o.IsChoice)
+            {
+                var line = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+                line.Controls.Add(new Label { Text = o.Name, AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 6, 8, 0) });
+                var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120, Margin = new Padding(0, 3, 0, 0) };
+                foreach (var c in o.Choices) combo.Items.Add(c.Key == "none" ? "None" : c.Key);
+                combo.SelectedIndexChanged += (_, __) => Changed();
+                _get[o.Key] = () => combo.SelectedIndex >= 0 ? o.Choices[combo.SelectedIndex].Value : o.Default;
+                _set[o.Key] = v => { int i = o.Choices.FindIndex(c => c.Value == v); combo.SelectedIndex = i >= 0 ? i : o.Choices.FindIndex(c => c.Value == o.Default); };
+                line.Controls.Add(combo);
+                row.Controls.Add(line);
+            }
             else
             {
                 var line = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };

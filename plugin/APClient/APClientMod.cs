@@ -22,13 +22,13 @@ namespace ADVRArchipelago
     /// </summary>
     public class APClientMod : MelonMod
     {
-        public const string Version = "0.7.1";
+        public const string Version = "0.8.0";
         /// <summary>The apworld version this build was made with (archipelago.json world_version).</summary>
-        public const string WorldVersion = "0.4.0";
+        public const string WorldVersion = "0.5.0";
         // Seeds from these apworld versions play too (0.1.0: entries pay the game's amount, no home coins item;
         // 0.2.0: four beast-blood augment quests that this table no longer has, so they send nothing;
         // 0.3.x: no augment unlock items, so augments aren't locked; two Viscous Coating checks of three never sent).
-        static readonly string[] OlderWorldVersions = { "0.1.0", "0.2.0", "0.3.0", "0.3.1" };
+        static readonly string[] OlderWorldVersions = { "0.1.0", "0.2.0", "0.3.0", "0.3.1", "0.4.0" };
 
         internal static MelonLogger.Instance Log;
         static MelonPreferences_Entry<bool> _enabledPref;
@@ -287,7 +287,7 @@ namespace ADVRArchipelago
             var net = Session.Offline ? "offline test mode"
                 : APConnection.State == APConnection.Status.Connected ? "connected"
                 : APConnection.State == APConnection.Status.Refused ? "connection refused (check settings)" : "not connected, retrying";
-            var status = $"Archipelago: {net}. Floors {Session.UnlockCount}/{Floors.All.Count - 1}, checks {Session.CheckedCount}/{APConnection.CheckTotal}";
+            var status = $"Archipelago: {net}. Floors {Session.UnlockCount}/{Floors.All.Count - 1}, checks {Session.CheckedInSeed}/{APConnection.CheckTotal}";
             // OnSaveReady can run twice for one load ("slot chosen" from the menu and the save guard): show once.
             if (status == _lastStatus && Time.unscaledTime - _lastStatusAt < 3f) return;
             _lastStatus = status;

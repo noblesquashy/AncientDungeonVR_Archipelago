@@ -15,7 +15,17 @@ namespace ADVRSetup
         {
             public string Key, Name, Kind, Description;
             public int Default, Min, Max;
+            public List<KeyValuePair<string, int>> Choices = new List<KeyValuePair<string, int>>(); // name, value
             public bool IsToggle => Kind == "toggle";
+            public bool IsChoice => Kind == "choice";
+
+            /// <summary>What the YAML says for a value: true/false, the choice's name, or the number.</summary>
+            public string YamlValue(int v)
+            {
+                if (IsToggle) return v != 0 ? "true" : "false";
+                if (IsChoice) { foreach (var c in Choices) if (c.Value == v) return c.Key; }
+                return v.ToString();
+            }
         }
 
         public sealed class Group
@@ -56,6 +66,10 @@ namespace ADVRSetup
                         Default = Convert.ToInt32(o["default"]),
                         Min = o.ContainsKey("min") ? Convert.ToInt32(o["min"]) : 0,
                         Max = o.ContainsKey("max") ? Convert.ToInt32(o["max"]) : 1,
+                        Choices = o.ContainsKey("choices")
+                            ? ((object[])o["choices"]).Cast<Dictionary<string, object>>()
+                                .Select(c => new KeyValuePair<string, int>((string)c["name"], Convert.ToInt32(c["value"]))).ToList()
+                            : new List<KeyValuePair<string, int>>(),
                     });
                 set.Groups.Add(group);
             }
@@ -95,7 +109,7 @@ namespace ADVRSetup
                 foreach (var o in g.Options)
                 {
                     int v = values.TryGetValue(o.Key, out var x) ? x : o.Default;
-                    sb.AppendLine($"  {o.Key}: {(o.IsToggle ? (v != 0 ? "true" : "false") : v.ToString())}   # {o.Name}");
+                    sb.AppendLine($"  {o.Key}: {o.YamlValue(v)}   # {o.Name}");
                 }
             }
             return sb.ToString();

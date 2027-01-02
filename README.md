@@ -189,6 +189,7 @@ Open the **2. Make my YAML** tab.
 | Augment Crystal Injections | 0 | Extra "Augment Crystal" items (0 to 10), for the Blacksmith's augment slots. |
 | Trap Chance | 0 % | Chance that each filler item becomes a trap: a Damage Trap (half a heart, never lethal) or a Slow Trap (30 seconds). |
 | Skip Tutorial Rooms | off | Start a new save's first runs in a normal starting room instead of the tutorial rooms. |
+| Starting Coin Donation | none | Coins already in the home base donation glasses at the start: none, 45, or 90 (the anvil repair, so the anvil can be fixed before the first run). |
 | Death Link | off | When you die, everyone else with Death Link dies too, and the other way round. |
 | Death Link: Give Up Counts | on | With Death Link on, giving up a run (End Run) counts as a death. Closing the game never does. |
 
@@ -198,13 +199,17 @@ progression, 15 % traps), **Hard** (everything, only 2 Heart Containers, 30 % tr
 ### By hand
 
 Download `Ancient-Dungeon-VR-default.yaml` from the release, open it in Notepad, set `name:` to your player
-name and change the settings you want (`true`/`false` for on/off, a number for the others; the table above
-lists them). Then rename the file to your name, for example `Alex.yaml`.
+name and change the settings you want (`true`/`false` for on/off, a number for the others, and `none`, `45` or
+`90` for Starting Coin Donation; the table above lists them). Then rename the file to your name, for example
+`Alex.yaml`. A number outside its range is set to the nearest allowed value, a decimal is rounded, and anything
+that isn't a number falls back to the default, so a typo never stops the seed from generating (the generator
+prints a warning line for each one it fixed).
 
 ## 7. Joining a game
 
-The host generates the seed, starts a room and gives you its **address** (for example `archipelago.gg:38281`)
-and, if they set one, a **password**.
+The host generates the seed, starts a room and gives you its **address** and **port** (for example
+`archipelago.gg` and `38281`; archipelago.gg shows them together as `archipelago.gg:38281`) and, if they set
+one, a **password**.
 
 ### The first time
 
@@ -212,7 +217,10 @@ and, if they set one, a **password**.
 2. In the main menu, open the save slots and pick an **empty save slot**. Press **Start**.
 3. The game asks **"Is Save Slot N an Archipelago save slot?"**. Choose **Yes, Archipelago**.
 4. A window with an on-screen keyboard opens. Press a field, then type:
-   - **Server:** the room address, for example `archipelago.gg:38281`.
+   - **Server:** the room address. It starts filled in with `archipelago.gg`, so for an archipelago.gg room
+     leave it as it is.
+   - **Port:** the number after the colon, for example `38281`. (Typing `archipelago.gg:38281` in Server and
+     leaving Port empty works too.)
    - **Slot name:** your player name, exactly as in your YAML.
    - **Password:** only if the host gave you one.
 5. Press **Connect**. Once connected, the save starts and you see **"This save now belongs to this Archipelago
@@ -224,7 +232,7 @@ That save slot now belongs to this seed. Your other save slots aren't touched.
 
 Pick the same save slot and press **Start** or **Continue**. The connect window opens again, filled in with
 what you used last. If the room's port changed (archipelago.gg rooms get a new port when they restart), just
-type the new address: the save is tied to the seed and your player name, not to the address.
+type the new port: the save is tied to the seed and your player name, not to the address.
 
 If you choose **No** at the question, that save plays as normal vanilla Ancient Dungeon VR.
 

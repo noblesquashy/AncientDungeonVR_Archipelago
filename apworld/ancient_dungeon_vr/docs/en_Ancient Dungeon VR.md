@@ -30,7 +30,8 @@ The dungeon itself is still random every run, as in the normal game. What Archip
   (together more than the whole insight board costs), and each "10 Insight" item pays 10. The game-over screen still
   counts insight the vanilla way, but it isn't kept.
 - **Coin donations.** Each "20 Coin Donation" item adds 20 coins to the donation glasses at home base, which pay for
-  the Blacksmith's anvil repair and the coin augments. They're added when you're next at home base.
+  the Blacksmith's anvil repair and the coin augments. They're added when you're next at home base. The Starting
+  Coin Donation option puts 45 or 90 coins (the anvil repair) in the glasses from the start.
 - **Insight upgrades both ways.** Buying an upgrade on the Acolyte's insight board costs its normal price and sends a
   check. The upgrade itself only takes effect once its "Insight Upgrade: X" item arrives. A fresh save has none, and
   several of them switch things on: POIs (A Point of Interest), secret rooms (Hidden Passages), orbs (Orbs Galore),

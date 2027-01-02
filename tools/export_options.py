@@ -54,7 +54,8 @@ def main() -> None:
                     if isinstance(item, ast.AnnAssign) and isinstance(item.annotation, ast.Name):
                         fields[item.annotation.id] = item.target.id
                 continue
-            kind = "toggle" if "Toggle" in bases else "range" if "Range" in bases else None
+            kind = ("toggle" if "Toggle" in bases else "range" if {"Range", "SafeRange"} & set(bases)
+                    else "choice" if {"Choice", "SafeChoice"} & set(bases) else None)
             if kind is None:
                 continue
             info = {"kind": kind, "description": clean_doc(ast.get_docstring(node) or "")}
@@ -88,6 +89,10 @@ def main() -> None:
         }
         if src["kind"] == "range":
             out["min"], out["max"] = int(src["range_start"]), int(src["range_end"])
+        if src["kind"] == "choice":
+            # option_<name> = value, in class order (the YAML maker's dropdown; the YAML gets the name)
+            out["choices"] = [{"name": k[len("option_"):], "value": int(v)} for k, v in src.items()
+                              if k.startswith("option_")]
         return out
 
     grouped = [{"title": t, "options": [option(c) for c in members]} for t, members in groups]

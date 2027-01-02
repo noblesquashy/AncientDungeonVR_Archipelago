@@ -22,3 +22,7 @@ obj/
 
 # built apworld (tools/build_apworld.py); released on GitHub, not committed
 dist/
+
+# logs and saves sent in by testers (private: save files, client ids)
+*_TestRun/
+*_Testrun/

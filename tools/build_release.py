@@ -38,7 +38,7 @@ def default_yaml(version: str) -> str:
     lines = [
         f"# {game}: Archipelago player settings (all defaults).",
         f"# From the ADVR Archipelago {version} release. Set name to your player name, change what you like",
-        "# (true/false, or a number in the range given), and send this file to the person generating the seed.",
+        "# (true/false, a number in the range given, or one of the choices), and send this file to the person generating the seed.",
         "name: Player{number}",
         f"description: 'Default settings, ADVR Archipelago {version}'",
         f"game: {game}",
@@ -55,6 +55,10 @@ def default_yaml(version: str) -> str:
         for opt in g["options"]:
             if opt["kind"] == "toggle":
                 value, note = ("true" if opt["default"] else "false"), opt["display_name"]
+            elif opt["kind"] == "choice":
+                names = [c["name"] for c in opt["choices"]]
+                value = next(c["name"] for c in opt["choices"] if c["value"] == opt["default"])
+                note = f"{opt['display_name']} ({', '.join(names)})"
             else:
                 value, note = str(opt["default"]), f"{opt['display_name']} ({opt['min']} to {opt['max']})"
             lines.append(f"  {opt['key']}: {value}   # {note}")

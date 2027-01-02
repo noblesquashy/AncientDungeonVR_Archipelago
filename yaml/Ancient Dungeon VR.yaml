@@ -34,7 +34,7 @@ game: Ancient Dungeon VR
 requires:
   version: 0.6.7 # Version of Archipelago required for this yaml to work as expected.
   game:
-    Ancient Dungeon VR: 0.4.0 # Version of the world required for this yaml to work as expected.
+    Ancient Dungeon VR: 0.5.0 # Version of the world required for this yaml to work as expected.
 
 Ancient Dungeon VR:
   ################
@@ -166,6 +166,13 @@ Ancient Dungeon VR:
     # those runs in a normal starting room instead.
     'false': 50
     'true': 0
+
+  starting_coin_donation:
+    # Coins already in the home base donation glasses when the save starts. 90 is the Blacksmith's anvil repair, so
+    # with 90 the anvil can be repaired before the first run; 45 is half of it.
+    none: 50
+    '45': 0
+    '90': 0
 
   ###############
   # Multiplayer #

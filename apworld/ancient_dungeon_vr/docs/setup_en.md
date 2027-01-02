@@ -32,7 +32,7 @@ and `Hard` are ready to use. Set `name:` to the slot name you want.
 
 1. Start the game, pick an **empty save slot** in the save slot window and press Start.
 2. The game asks "Is Save Slot N an Archipelago save slot?". Choose **Yes, Archipelago**.
-3. Enter the room's address (for example `archipelago.gg:38281`), your slot name (the `name:` in your YAML) and
+3. Enter the room's address (Server, filled in with `archipelago.gg`) and port (for example `38281`), your slot name (the `name:` in your YAML) and
    the room's password, if it has one, with the on-screen keyboard. Press a field to type into it. Then press
    **Connect**.
 4. Once connected the save starts, and the mod binds it to your seed: "This save now belongs to this Archipelago

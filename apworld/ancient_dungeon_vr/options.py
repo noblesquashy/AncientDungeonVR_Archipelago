@@ -1,6 +1,113 @@
+import logging
+import math
+import typing
 from dataclasses import dataclass
+from fractions import Fraction
 
-from Options import DeathLink, OptionGroup, PerGameCommonOptions, Range, Toggle
+from Options import Choice, DeathLink, OptionGroup, PerGameCommonOptions, Range, Toggle
+
+
+def _number(data: typing.Any) -> float | None:
+    """A YAML value read as a number ("2", 2.5, "2.5", "5/2", "-1"), or None if it isn't one."""
+    if isinstance(data, bool):
+        return None
+    if isinstance(data, (int, float)):
+        return None if isinstance(data, float) and math.isnan(data) else float(data)
+    if isinstance(data, str):
+        text = data.strip()
+        try:
+            return float(Fraction(text))  # "5", "2.5", "5/2", "-1"
+        except (ValueError, ZeroDivisionError):
+            try:
+                number = float(text)  # "inf", "1e3"
+                return None if math.isnan(number) else number
+            except ValueError:
+                return None
+    return None
+
+
+def _warn(cls: type, data: typing.Any, used: typing.Any, why: str) -> None:
+    logging.warning(f"Ancient Dungeon VR: {getattr(cls, 'display_name', cls.__name__)}: {data!r} {why}; using {used}.")
+
+
+class SafeRange(Range):
+    """
+    A number option that never stops generation over a bad value (user, 2027-01-01): below the minimum becomes the
+    minimum, above the maximum becomes the maximum, decimals and fractions are rounded to the nearest whole number,
+    and anything that isn't a number becomes the default. Archipelago's own words still work (random,
+    random-low/middle/high, random-range-X-Y, low, high, default); a random-range outside the range is clamped.
+    """
+
+    @classmethod
+    def from_any(cls, data: typing.Any) -> Range:
+        if isinstance(data, bool):
+            data = str(data).lower()  # YAML true/false: Archipelago's meaning (default / 0), or the default
+        if isinstance(data, str) and data.strip().lower().startswith("random-range-"):
+            parts = data.strip().lower().split("-")
+            low, high = _number(parts[-2]) if len(parts) >= 4 else None, _number(parts[-1])
+            if low is None or high is None:
+                _warn(cls, data, cls.default, "isn't a valid random-range")
+                return cls(cls.default)
+            low, high = sorted((cls._fit(low), cls._fit(high)))
+            kind = parts[2] if len(parts) == 5 and parts[2] in ("low", "middle", "high") else None
+            return super().from_text(f"random-range-{kind + '-' if kind else ''}{low}-{high}")
+        if isinstance(data, str) and _number(data) is None:
+            try:
+                return super().from_text(data.strip().lower())  # random, low, high, default, true, false
+            except Exception:
+                _warn(cls, data, cls.default, "isn't a number")
+                return cls(cls.default)
+        number = _number(data)
+        if number is None:
+            _warn(cls, data, cls.default, "isn't a number")
+            return cls(cls.default)
+        value = cls._fit(number)
+        if value != number:
+            _warn(cls, data, value, f"isn't a whole number from {cls.range_start} to {cls.range_end}")
+        return cls(value)
+
+    @classmethod
+    def from_text(cls, text: str) -> Range:
+        return cls.from_any(text)
+
+    @classmethod
+    def _fit(cls, number: float) -> int:
+        if number <= cls.range_start:
+            return cls.range_start
+        if number >= cls.range_end:
+            return cls.range_end
+        return int(math.floor(number + 0.5))
+
+
+class SafeChoice(Choice):
+    """
+    A choice whose choices are amounts (their names are the numbers): the same rules as SafeRange. Below the smallest
+    becomes the smallest, above the largest becomes the largest, and anything else that isn't one of the choices
+    becomes the default.
+    """
+
+    @classmethod
+    def from_any(cls, data: typing.Any) -> Choice:
+        text = str(data).strip().lower()
+        if text == "default":
+            return cls(cls.default)
+        if text in cls.options or text == "random":
+            return super().from_text(text)
+        number = _number(data)
+        values = sorted(cls.options.values())
+        if number is not None and number in values:
+            return cls(int(number))
+        used = cls.default
+        if number is not None and number < values[0]:
+            used = values[0]
+        elif number is not None and number > values[-1]:
+            used = values[-1]
+        _warn(cls, data, cls.get_option_name(used), f"isn't one of {', '.join(cls.options)}")
+        return cls(used)
+
+    @classmethod
+    def from_text(cls, text: str) -> Choice:
+        return cls.from_any(text)
 
 
 class EasyQuests(Toggle):
@@ -23,7 +130,7 @@ class DifficultQuests(Toggle):
     default = 0
 
 
-class HeartContainers(Range):
+class HeartContainers(SafeRange):
     """
     You start every run with a single heart. This many permanent Heart Containers are shuffled into
     the item pool; each one adds a heart to every run from then on.
@@ -48,7 +155,7 @@ class RareCheckProgression(Toggle):
     default = 0
 
 
-class InsightInjections(Range):
+class InsightInjections(SafeRange):
     """
     How many "10 Insight" filler items are shuffled in (0 for none). Insight is only ever paid by items: every
     Bestiary Entry and POI Entry pays four times the game's amount, which already covers the whole insight
@@ -61,7 +168,7 @@ class InsightInjections(Range):
     default = 5
 
 
-class CoinDonations(Range):
+class CoinDonations(SafeRange):
     """
     How many "20 Coin Donation" filler items are shuffled in (0 for none). Each adds 20 coins to the home base
     donation glasses, which pay for the Blacksmith's anvil repair (90 coins) and the coin augments.
@@ -73,7 +180,7 @@ class CoinDonations(Range):
     default = 5
 
 
-class AugmentCrystalInjections(Range):
+class AugmentCrystalInjections(SafeRange):
     """
     How many extra "Augment Crystal" items are shuffled in (0 for none), on top of one for each crystal check.
     Crystals buy the Blacksmith's augment slots.
@@ -82,6 +189,19 @@ class AugmentCrystalInjections(Range):
     display_name = "Augment Crystal Injections"
     range_start = 0
     range_end = 10
+    default = 0
+
+
+class StartingCoinDonation(SafeChoice):
+    """
+    Coins already in the home base donation glasses when the save starts. 90 is the Blacksmith's anvil repair, so
+    with 90 the anvil can be repaired before the first run; 45 is half of it.
+    """
+
+    display_name = "Starting Coin Donation"
+    option_none = 0
+    option_45 = 45
+    option_90 = 90
     default = 0
 
 
@@ -95,7 +215,7 @@ class SkipTutorialRooms(Toggle):
     default = 0
 
 
-class TrapChance(Range):
+class TrapChance(SafeRange):
     """
     Percentage chance that each filler item (coins or a heal) is replaced by a trap instead:
     a Damage Trap (loses half a heart, never lethal) or a Slow Trap (slower movement for 30 seconds).
@@ -131,12 +251,13 @@ class AncientDungeonVROptions(PerGameCommonOptions):
     death_link: DeathLink
     death_link_give_up: DeathLinkGiveUp
     skip_tutorial_rooms: SkipTutorialRooms
+    starting_coin_donation: StartingCoinDonation
 
 
 option_groups = [
     OptionGroup("Checks", [EasyQuests, DifficultQuests, RareCheckProgression]),
     OptionGroup("Items", [HeartContainers, InsightInjections, CoinDonations, AugmentCrystalInjections, TrapChance]),
-    OptionGroup("Game", [SkipTutorialRooms]),
+    OptionGroup("Game", [SkipTutorialRooms, StartingCoinDonation]),
     OptionGroup("Multiplayer", [DeathLink, DeathLinkGiveUp]),
 ]
 

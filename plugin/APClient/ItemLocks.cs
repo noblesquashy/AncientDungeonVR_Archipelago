@@ -253,6 +253,16 @@ namespace ADVRArchipelago
                     try { harmony.Patch(mi, prefix: block); ok++; }
                     catch (Exception e) { APClientMod.Log.Warning($"[AP] locks: can't patch {t.Name}.{m}: {e.Message}"); }
                 }
+            // Locked food is not grabbable (MakeGhost), so the grab hooks above never run for it and no "Locked"
+            // message showed (friends test 2027-01-01). Touching it or pressing the trigger on it says so instead.
+            var foodTouch = Get(nameof(FoodTouch));
+            foreach (var (t, m) in new[] { (typeof(ItemBase), "OnTouchStart"), (typeof(BaseInteract), "OnUseStart") })
+                foreach (var mi in AccessTools.GetDeclaredMethods(t))
+                {
+                    if (mi.Name != m || mi.GetParameters().Length != (m == "OnUseStart" ? 0 : 1)) continue; // OnTouchStart(bool), OnUseStart()
+                    try { harmony.Patch(mi, prefix: foodTouch); ok++; }
+                    catch (Exception e) { APClientMod.Log.Warning($"[AP] locks: can't patch {t.Name}.{m}: {e.Message}"); }
+                }
             // Shops: the counter's BuyItem takes the coins when the trigger is pressed, before the relic's
             // own grab code runs (test 2026-12-26: coins spent on a ghost, relic not taken).
             var blockBuy = Get(nameof(BlockBuy));
@@ -348,6 +358,19 @@ namespace ADVRArchipelago
                 if (!IsGhost(__instance)) return true;
                 Refused(__instance, __originalMethod.Name);
                 return false;
+            }
+            catch { return true; }
+        }
+
+        /// <summary>Prefix: a touch or trigger press on locked food shows "Locked: Apple" (once per 2 s per item). The
+        /// trigger press on it is skipped; a touch goes on (it only highlights).</summary>
+        static bool FoodTouch(MethodBase __originalMethod, BaseInteract __instance)
+        {
+            try
+            {
+                if (!On || __instance == null || !IsGhost(__instance) || __instance.TryCast<ItemFood>() == null) return true;
+                Refused(__instance, __originalMethod.Name);
+                return __originalMethod.Name != "OnUseStart";
             }
             catch { return true; }
         }

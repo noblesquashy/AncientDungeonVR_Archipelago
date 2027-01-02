@@ -51,6 +51,28 @@ Where the project is and what's next. History is in `research-log.md`; unanswere
   on Infested Dungeon, Noxious Sewers, Sunken Courtyard, Gloaming Mines, Luminous Depths (the rule asks
   for Luminous Depths). The rules are stricter, so they're safe as they are.
 
+**Next session (user, 2027-01-01): test 0.8.0 in the game (checklist below), then build the starting weapon
+option (choose or randomize the starting weapon in the YAML).**
+
+## From the friends test (2027-01-01; findings in `research-log.md`)
+**Built 2027-01-01 as plugin 0.8.0 + apworld 0.5.0, not played yet** (user: "add everything but the starting
+weapon"). To see in the game:
+- [ ] No doubled NPC talks after a run (Weapon Parts, Crossbow, Insight Shop); restores that write more than
+  relics still bring the right talk.
+- [ ] "Locked: Apple" when touching or triggering locked food (new hooks: `ItemBase.OnTouchStart`,
+  `BaseInteract.OnUseStart()`, locked food only). If neither fires on ungrabbable food, find another hook.
+- [ ] A check not in the seed (e.g. a Difficult quest with the option off) logs "isn't in this seed" and
+  isn't counted.
+- [ ] Connect window: Server (prefilled archipelago.gg) and Port on separate rows; window still fits;
+  a number alone in Server gets the hint; an old "host:port" save prefills both boxes.
+- [ ] Starting Coin Donation 45 / 90 on a new save: the glasses show it once (not again after a reload).
+  No logic change needed: the anvil repair talk and quest never had a coin rule.
+Done and tested (apworld, 93 tests + generation): number options clamp/round/default with a warning
+(`SafeRange`, `SafeChoice` in options.py); a YAML full of bad numbers generates. Setup app YAML maker has
+the new dropdown.
+- **Next after the 0.8.0 test: starting weapon option (chosen or random)**: large. Touches the save setup, anvil/weapon locks,
+  the part items and `rules.py` (the starting weapon's checks move into sphere 0).
+
 ## Shared sheet: pending updates
 The user wants the shared "ADVR Archipelago" sheet kept in step with the build, updated in batches when
 they say so. **Last batch: 2026-12-28** (the user asked): Logic Guide B61 (Logic Items) got a sentence on

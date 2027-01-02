@@ -15,8 +15,8 @@ are in `advr-modding.md`.
    `custom_worlds\`). For `tools/build_apworld.py` (tests, YAML templates, packaging) also an AP
    **source checkout** of tag 0.6.7 with a Python 3.12 venv next to it named `venv312`
    (`uv venv -p 3.12 venv312`, then `uv pip install -r requirements.txt pytest` with that venv). Run
-   with `SKIP_REQUIREMENTS_UPDATE=1`. Last used: a sparse checkout in the session scratchpad
-   (temporary; make a lasting one, e.g. `E:\apsrc\ap`, when needed).
+   with `SKIP_REQUIREMENTS_UPDATE=1`. Lasting checkout (2027-01-01): `E:\apsrc\ap` with `E:\apsrc\venv312`
+   (`py tools/build_apworld.py --ap E:\apsrc\ap`; other worlds' import errors in its output are noise).
 6. **Git for Windows** (includes Git Bash).
 7. Optional: **VS Code** with the "ADVR Modding Tools" extension (`erthugames.advr-modding-tools`). We no
    longer write Lua mods, but its `lua-definitions/library/` folder

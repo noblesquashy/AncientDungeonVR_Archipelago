@@ -318,6 +318,8 @@ namespace ADVRArchipelago
 
         public static bool IsChecked(LocationEntry loc) => loc != null && _checked.Contains(loc.Id);
         public static int CheckedCount => _checked.Count;
+        /// <summary>Checks done that are in this seed (all of them until the server has listed the seed's locations).</summary>
+        public static int CheckedInSeed => APConnection.SlotLocations.Count > 0 ? _checked.Count(APConnection.SlotLocations.Contains) : _checked.Count;
         public static IEnumerable<long> CheckedIds => _checked;
 
         /// <summary>Records a check. Returns false if it was already done.</summary>

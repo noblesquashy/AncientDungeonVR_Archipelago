@@ -1,6 +1,6 @@
 {
   "game": "Ancient Dungeon VR",
-  "world_version": "0.4.0",
+  "world_version": "0.5.0",
   "minimum_ap_version": "0.6.7",
   "groups": [
     {
@@ -88,6 +88,27 @@
           "kind": "toggle",
           "default": 0,
           "description": "A new save's first runs start in the game's tutorial rooms, which are always the same. Turn this on to start those runs in a normal starting room instead."
+        },
+        {
+          "key": "starting_coin_donation",
+          "display_name": "Starting Coin Donation",
+          "kind": "choice",
+          "default": 0,
+          "description": "Coins already in the home base donation glasses when the save starts. 90 is the Blacksmith's anvil repair, so with 90 the anvil can be repaired before the first run; 45 is half of it.",
+          "choices": [
+            {
+              "name": "none",
+              "value": 0
+            },
+            {
+              "name": "45",
+              "value": 45
+            },
+            {
+              "name": "90",
+              "value": 90
+            }
+          ]
         }
       ]
     },

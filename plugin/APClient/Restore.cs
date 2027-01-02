@@ -104,14 +104,13 @@ namespace ADVRArchipelago
             }
 
             // Talks and the anvil.
-            bool talksChanged = false, boardShown = false;
+            bool boardShown = false;
             foreach (var (talk, flag) in TalkFlags)
                 if (Checked("talk", talk) && !GameHandler.LoadBool(flag, false))
                 {
                     BeforeWrite();
                     GameHandler.SaveBool(flag, true);
                     if (talk == "acolyte:insightshop") boardShown = true;
-                    talksChanged = true;
                     Count("talks");
                 }
             var quests = gh.achievementInterpreter;
@@ -124,7 +123,6 @@ namespace ADVRArchipelago
                 {
                     BeforeWrite();
                     GameHandler.SaveBool("story_augmentshop", true);
-                    talksChanged = true;
                     Count("talks");
                 }
             }
@@ -287,11 +285,15 @@ namespace ADVRArchipelago
 
             if (counts.Count == 0) return;
             var story = gh.homeBaseStoryHandler;
-            if (story != null)
+            // Relics alone (written after every run) change no talk, so the talks are left alone. Friends test
+            // 2027-01-01: refreshing after a relics-only write queued the talk the game had just queued a second
+            // time (SetCurrentEvents only adds), so the Weapon Parts, Crossbow and Insight Shop talks each played
+            // twice. Anything else may change which talk comes next: the queues are cleared, then rebuilt.
+            bool storyMayChange = counts.Keys.Any(k => k != "relics");
+            if (story != null && storyMayChange)
             {
-                if (talksChanged)
-                    foreach (var npc in new[] { "acolyte", "blacksmith", "seer" })
-                        try { story.GetStoryData(npc)?.Clear(); } catch { } // rebuilt below from the flags
+                foreach (var npc in new[] { "acolyte", "blacksmith", "seer" })
+                    try { story.GetStoryData(npc)?.Clear(); } catch { } // rebuilt below from the flags
                 if (boardShown || GameHandler.LoadBool("story_insightshop", false))
                 {
                     // What the insight shop talk's Lua does at its end.
